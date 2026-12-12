@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- The hero plate on its own: today's Drug of the Day complex, rotatable, in the house
+     design system. This page is the component's test bench and its documentation; the
+     component itself is /assets/hero-plate/. ?drug=<slug> shows another drug in the
+     rotation, which is how every structure in the series can be checked by eye. -->
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+})();
+</script>
+<title>Hero plate — Le Bonhomme Pharma</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/assets/hero-plate/hero-plate.css">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon-flexaid-ds.svg">
+<script src="/assets/dotd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); }
+  main { max-width: 52rem; margin: 0 auto; padding: var(--sp-12) var(--sp-6); display: grid; gap: var(--sp-6); }
+  .eyebrow { margin: 0; font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: var(--tracking-label);
+    text-transform: uppercase; color: var(--strawberry-fg); }
+  h1 { margin: 0; font-family: var(--font-mono); font-size: var(--fs-h2); line-height: var(--lh-snug); }
+  p { margin: 0; color: var(--fg-muted); }
+  label { font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: var(--tracking-label);
+    text-transform: uppercase; color: var(--fg-muted); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+  select { font: inherit; font-size: var(--fs-xs); color: var(--fg); background: var(--bg-panel);
+    border: 1px solid var(--violet-20); border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); }
+  select:focus-visible, a:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 2px; }
+  a { color: var(--mint-fg); text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">// Hero plate · component bench</p>
+  <h1>Today’s complex, in your hands.</h1>
+  <p>Drag to turn it, Flip to see the back, Pocket to stand next to the ligand.
+     The caption is read from the PDB entry itself.</p>
+  <label>Drug
+    <select id="pick"><option value="">Today (Montréal date)</option></select>
+  </label>
+  <figure class="plate" data-hero-plate></figure>
+  <p><a href="/drug-of-the-day/">The whole series</a></p>
+</main>
+<script>
+/* The page names no drug of its own: the list is LBP_DOTD.rotation, and "today" is the
+   plate's own call to LBP_DOTD.today(). ?drug= only pins a slug from that list. */
+(function () {
+  var q = new URLSearchParams(location.search).get('drug');
+  var fig = document.querySelector('[data-hero-plate]');
+  var sel = document.getElementById('pick');
+  var rows = (window.LBP_DOTD && LBP_DOTD.rotation) || [];
+  rows.forEach(function (r) {
+    var o = document.createElement('option');
+    o.value = r.slug; o.textContent = '#' + r.series + ' ' + r.name;
+    if (r.slug === q) o.selected = true;
+    sel.appendChild(o);
+  });
+  if (q && rows.some(function (r) { return r.slug === q; })) fig.setAttribute('data-drug', q);
+  sel.addEventListener('change', function () {
+    var u = new URL(location.href);
+    if (sel.value) u.searchParams.set('drug', sel.value); else u.searchParams.delete('drug');
+    location.href = u.toString();
+  });
+})();
+</script>
+<script src="/assets/hero-plate/hero-plate.js" defer></script>
+</body>
+</html>

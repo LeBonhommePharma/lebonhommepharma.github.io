@@ -1,0 +1,70 @@
+/* Hero plate — see hero-plate.js for the mount and the rules.
+   Every value is a /tokens.css custom property. Strawberry is the receptor and pocket
+   colour in palette 6A, so it marks the pressed view mode too; nothing else is tinted. */
+
+.hero-plate{margin:0;display:grid;grid-template-rows:auto auto auto;
+  border:1px solid var(--violet-20);border-radius:var(--r-lg);overflow:hidden;
+  background:var(--bg);color:var(--fg)}
+
+.hero-plate .label{font-family:var(--font-mono);font-size:var(--fs-tag);
+  letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--fg-muted)}
+
+/* The stage: the canvas, a status line, the touch hint. Square-ish on phones,
+   wider on desktop; height is fixed so the page never reflows when WebGL arrives. */
+.hp-stage{position:relative;height:clamp(280px,46vh,440px);background:var(--bg);
+  cursor:grab;outline-offset:-2px}
+.hp-stage:active{cursor:grabbing}
+.hp-stage:focus-visible{outline:2px solid var(--mint-fg)}
+.hp-canvas{position:absolute;inset:0}
+.hp-canvas canvas{display:block}
+.is-locked .hp-canvas{pointer-events:none}
+.is-locked .hp-stage{cursor:default;touch-action:pan-y}
+.is-static .hp-stage{cursor:default}
+
+.hp-status{position:absolute;left:var(--sp-4);bottom:var(--sp-3);right:var(--sp-4);margin:0;
+  font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--fg-muted)}
+.hp-status[hidden]{display:none}
+
+.hp-touch,.hp-load{position:absolute;top:var(--sp-3);right:var(--sp-3);
+  padding:var(--sp-2) var(--sp-3);border:1px solid var(--violet-20);border-radius:var(--r-pill);
+  background:var(--bg-panel);cursor:pointer}
+.hp-load{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);
+  padding:var(--sp-3) var(--sp-5);color:var(--fg)}
+.hp-touch[hidden],.hp-load[hidden]{display:none}
+
+/* Keyboard help: read by screen readers through aria-describedby, not shown. */
+.hp-keys{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Tools: mono, uppercase, the site's pill buttons at tag size. */
+.hp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);
+  padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--violet-20);background:var(--bg-panel)}
+.hp-sep{flex:1 1 auto}
+.hp-btn{min-height:2rem;padding:var(--sp-1) var(--sp-4);border:1px solid var(--violet-20);
+  border-radius:var(--r-pill);background:none;cursor:pointer;
+  transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.hp-btn:hover{color:var(--fg);border-color:var(--violet-35)}
+.hp-btn[aria-pressed="true"]{color:var(--strawberry-fg);border-color:var(--strawberry-35);
+  background:var(--strawberry-12)}
+.hp-btn:disabled{opacity:.45;cursor:default}
+.hp-btn:focus-visible,.hp-touch:focus-visible,.hp-load:focus-visible,.hp-cap a:focus-visible{
+  outline:2px solid var(--mint-fg);outline-offset:2px}
+.hp-lock[hidden]{display:none}
+
+/* Caption: eyebrow, drug, the entry's own facts, then what the ligand is. */
+.hp-cap{display:grid;gap:var(--sp-1);padding:var(--sp-4);border-top:1px solid var(--violet-20)}
+.hp-eyebrow{color:var(--strawberry-fg)}
+.hp-drug{font-family:var(--font-mono);font-size:var(--fs-h3);color:var(--fg);text-decoration:none}
+a.hp-drug:hover{text-decoration:underline;text-underline-offset:3px}
+.hp-meta a{color:inherit}
+.hp-note{font-size:var(--fs-sm);color:var(--fg-muted);line-height:1.5}
+
+@media (prefers-reduced-motion: reduce){
+  .hp-btn{transition:none}
+}
+@media print{
+  .hp-tools,.hp-touch,.hp-load{display:none}
+}
+@media (pointer: coarse){
+  .hp-btn,.hp-touch{min-height:44px}
+}
