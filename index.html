@@ -1458,8 +1458,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
             backwards. One blocks, one reverses. Knowing which is which is not trivia; it is the
             difference between a hazard you can manage and one you cannot see coming.</p>
           <p>That is the entire editorial policy of <em>Drug of the Day</em>. Full binding tables.
-            Real co-crystals, named by PDB code and loadable in the next section, and plainly
-            labelled when no pocket structure exists rather than shown as a plausible substitute.
+            Real structures, named by PDB code and loadable in the next section — a co-crystal where
+            one exists, and the receptor's own structure plainly marked a surrogate where no
+            drug-bound structure does, never passed off as a plausible substitute.
             Clinical tone on risk. Zero "just say no", because "just say no" has never once
             prevented an overdose and a half-life has.</p>
         </div>
@@ -1491,7 +1492,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
       </div>
       <h2>Twelve of eighty-two, and the pocket each one sits in.</h2>
       <p class="standfirst">The index is the control surface, not a table: pick a compound and the
-        viewer loads that co-crystal from the RCSB. The receptor is drawn uniform
+        viewer loads that structure from the RCSB — a co-crystal where one exists, the receptor's
+        own structure marked <em>surrogate</em> where no drug-bound structure does. The receptor is drawn uniform
         <span class="q-rec">strawberry</span> because strawberry means receptor — not chain-coloured,
         which is the most generic image in structural biology. The ligand stays neutral CPK so its
         nitrogen, oxygen and halogens keep their own meaning. Selected for mechanistic spread —
@@ -1515,7 +1517,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
       <div class="instr">
         <div class="instr-bar">
           <i class="dot-stage" aria-hidden="true"></i>
-          <span class="who">fig. 3 — binding pose · 3D</span>
+          <span class="who">fig. 3 — 3D structure</span>
           <span class="label" id="vPdb">PDB 4XP4</span>
           <span class="state" id="vState" data-held="1">● IDLE</span>
         </div>
@@ -1523,7 +1525,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
              #molstar-loading. The binding card is this page's own: it is what shows before the
              click, without JS, without WebGL and when the CDN is blocked — one state for all four. -->
         <div class="viewer-stage">
-          <div id="molstar-viewer" data-pdb="4XP4" role="img" aria-label="3D binding pose: Cocaine in DAT, PDB 4XP4"></div>
+          <div id="molstar-viewer" data-pdb="4XP4" role="img" aria-label="3D structure, PDB 4XP4: X-ray co-crystal — cocaine bound in DAT"></div>
           <div class="molstar-loading hidden" id="molstar-loading" inert>
             <div class="molstar-spinner"></div>
             <div class="molstar-loading-text">Loading structure from RCSB…</div>
@@ -1534,7 +1536,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
               <div class="vf-name" id="vfName">Cocaine</div>
             </div>
             <dl class="vf-rows" id="vfRows"></dl>
-            <p class="vf-msg" id="vfMsg">Press <b>Load structure</b> to fetch this co-crystal from
+            <p class="vf-msg" id="vfMsg">Press <b>Load structure</b> to fetch this structure from
               the RCSB and render it with Mol&#42; 4.5.0 — the viewer this site already ships. That
               is roughly 5 MB of WebGL plus the structure file, so it is never loaded before you ask.</p>
           </div>
@@ -3013,20 +3015,25 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
 
   /* 12 of 82, chosen for mechanistic spread rather than notoriety. 82 is the length of
      "series" in /drug-of-the-day/queue.json; every count of the series on this page restates it.
-     [id, name, receptor, Kᵢ/EC₅₀, mechanism, PDB, slug] */
+     Fields 7 and 8 state what the PDB entry actually is, checked against RCSB exptl.method and the
+     bound ligands. Three are real co-crystals of the named drug (X-ray); three are genuine cryo-EM
+     complexes of it; six are surrogates — the receptor (or enzyme) solved with a different ligand,
+     or none, and must never be shown as the drug in its pocket. kind drives the fig. 2 tag; struct
+     is the fig. 3 card line and the viewer's accessible name.
+     [id, name, receptor, Kᵢ/EC₅₀, mechanism, PDB, slug, kind, struct] */
   var C = [
-    ['001','Cocaine',      'DAT',    '~250 nM',    'reuptake blocker',            '4XP4','cocaine'],
-    ['002','MDMA',         'SERT',   '34 nM',      'substrate-releaser',          '6DZV','mdma'],
-    ['005','LSD',          '5-HT2A', '~1 nM',      'partial agonist · lid-lock',  '6WGT','lsd'],
-    ['007','Fentanyl',     'MOR',    '~1.1 nM',    'full agonist',                '8EF5','fentanyl'],
-    ['008','Salvinorin A', 'KOR',    '~1.8 nM',    'full agonist · zero 5-HT2A',  '4DJH','salvinorin-a'],
-    ['011','Ketamine',     'NMDA',   '~420 nM',    'use-dependent channel block', '7EU7','ketamine'],
-    ['014','Caffeine',     'A2A',    '~2.4 µM',    'antagonist',                  '5MZP','caffeine'],
-    ['015','Diazepam',     'GABA-A', '~14 nM',     'positive allosteric mod.',    '6HUP','diazepam'],
-    ['020','Buprenorphine','MOR',    '~0.2 nM',    'partial agonist · ceiling',   '5C1M','buprenorphine'],
-    ['056','Aripiprazole', 'D2',     '~0.34 nM',   'partial agonist',             '7E2Z','aripiprazole'],
-    ['058','Lithium',      'GSK-3β', '0.6–1.2 mM', 'Mg²⁺-site displacement',      '1PYX','lithium'],
-    ['060','Cannabidiol',  'CB1',    '~4.4 µM',    'negative allosteric mod.',    '5U09','cbd']
+    ['001','Cocaine',      'DAT',    '~250 nM',    'reuptake blocker',            '4XP4','cocaine',       'co-crystal','X-ray co-crystal — cocaine bound in DAT'],
+    ['002','MDMA',         'SERT',   '34 nM',      'substrate-releaser',          '6DZV','mdma',          'surrogate', 'Cryo-EM surrogate — SERT bound to ibogaine, not MDMA'],
+    ['005','LSD',          '5-HT2A', '~1 nM',      'partial agonist · lid-lock',  '6WGT','lsd',           'co-crystal','X-ray co-crystal — LSD bound in 5-HT2A'],
+    ['007','Fentanyl',     'MOR',    '~1.1 nM',    'full agonist',                '8EF5','fentanyl',      'cryo-EM',   'Cryo-EM complex — fentanyl bound in MOR'],
+    ['008','Salvinorin A', 'KOR',    '~1.8 nM',    'full agonist · zero 5-HT2A',  '4DJH','salvinorin-a',  'surrogate', 'X-ray surrogate — KOR bound to JDTic, not salvinorin A'],
+    ['011','Ketamine',     'NMDA',   '~420 nM',    'use-dependent channel block', '7EU7','ketamine',      'cryo-EM',   'Cryo-EM complex — (S)-ketamine bound in NMDA receptor'],
+    ['014','Caffeine',     'A2A',    '~2.4 µM',    'antagonist',                  '5MZP','caffeine',      'co-crystal','X-ray co-crystal — caffeine bound in A2A'],
+    ['015','Diazepam',     'GABA-A', '~14 nM',     'positive allosteric mod.',    '6HUP','diazepam',      'cryo-EM',   'Cryo-EM complex — diazepam bound in GABA-A'],
+    ['020','Buprenorphine','MOR',    '~0.2 nM',    'partial agonist · ceiling',   '5C1M','buprenorphine', 'surrogate', 'X-ray surrogate — active MOR bound to BU72, not buprenorphine'],
+    ['056','Aripiprazole', 'D2',     '~0.34 nM',   'partial agonist',             '7E2Z','aripiprazole',  'surrogate', 'Cryo-EM — aripiprazole bound in 5-HT1A, not the D2 pocket named here'],
+    ['058','Lithium',      'GSK-3β', '0.6–1.2 mM', 'Mg²⁺-site displacement',      '1PYX','lithium',       'surrogate', 'X-ray surrogate — GSK-3β with AMP-PNP; no lithium bound'],
+    ['060','Cannabidiol',  'CB1',    '~4.4 µM',    'negative allosteric mod.',    '5U09','cbd',           'surrogate', 'X-ray surrogate — CB1 bound to an antagonist, not CBD']
   ];
   var current = C[0];
 
@@ -3038,7 +3045,7 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
     b.innerHTML = '<span class="id">' + c[0] + '</span>' +
                   '<span class="nm">' + c[1] + '</span>' +
                   '<span class="pdb">' + c[5] + '</span>' +
-                  '<span class="sub"><em>' + c[2] + '</em> · ' + c[3] + ' · ' + c[4] + '</span>';
+                  '<span class="sub"><em>' + c[2] + '</em> · ' + c[3] + ' · ' + c[4] + ' · ' + c[7] + '</span>';
     b.addEventListener('click', function(){
       [].forEach.call(list.querySelectorAll('.cmp-btn'), function(x){ x.setAttribute('aria-current','false'); });
       b.setAttribute('aria-current','true');
@@ -3055,11 +3062,11 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
       '<div><dt>Receptor</dt><dd class="q-rec">' + c[2] + '</dd></div>' +
       '<div><dt>Kᵢ / EC₅₀</dt><dd>' + c[3] + '</dd></div>' +
       '<div><dt>Mechanism</dt><dd>' + c[4] + '</dd></div>' +
-      '<div><dt>Co-crystal</dt><dd>' + c[5] + '</dd></div>' +
+      '<div><dt>Structure</dt><dd>' + c[8] + ' · PDB ' + c[5] + '</dd></div>' +
       '<div><dt>Full entry</dt><dd><a href="/drug-of-the-day/' + c[6] + '/">Drug of the Day →</a></dd></div>';
     var v = $('molstar-viewer');
     if (v) {
-      v.setAttribute('aria-label', '3D binding pose: ' + c[1] + ' in ' + c[2] + ', PDB ' + c[5]);
+      v.setAttribute('aria-label', '3D structure, PDB ' + c[5] + ': ' + c[8]);
       if (!booted) v.setAttribute('data-pdb', c[5]);
     }
   }
@@ -3071,7 +3078,7 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
     if (booted || busy) go(c[5]);
     else {
       $('vfMsg').removeAttribute('data-err');
-      $('vfMsg').innerHTML = 'Press <b>Load structure</b> to fetch this co-crystal from the RCSB ' +
+      $('vfMsg').innerHTML = 'Press <b>Load structure</b> to fetch this structure from the RCSB ' +
         'and render it with Mol&#42; 4.5.0 — the viewer this site already ships. That is roughly ' +
         '5 MB of WebGL plus the structure file, so it is never loaded before you ask.';
     }
@@ -3122,7 +3129,7 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
     var d = document.createElement('div');
     d.id = MOL.containerId; d.setAttribute('data-pdb', current[5]);
     d.setAttribute('role', 'img');
-    d.setAttribute('aria-label', '3D binding pose: ' + current[1] + ' in ' + current[2] + ', PDB ' + current[5]);
+    d.setAttribute('aria-label', '3D structure, PDB ' + current[5] + ': ' + current[8]);
     if (err) err.parentNode.replaceChild(d, err);
     else document.querySelector('.viewer-stage').insertBefore(d, $(MOL.loadingId));
   }

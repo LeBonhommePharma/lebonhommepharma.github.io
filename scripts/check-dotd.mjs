@@ -158,5 +158,42 @@ check(D.dateKey(new Date(Date.parse('2027-11-07T03:59:59Z'))) === '2027-11-06' &
   }
 }
 
+// 7. Homepage series count ↔ queue.json, and honest per-structure labels on the index.
+//    The count was "seventy" in seven places while the queue held 82; this fails the moment the
+//    stated count drifts from queue.json again, in digits or in words. It also fails if the fig. 3
+//    card ever goes back to calling every PDB entry a "Co-crystal" — six of the twelve are not.
+{
+  const queue = JSON.parse(readFileSync(join(ROOT, 'drug-of-the-day/queue.json'), 'utf8')).series;
+  const N = queue.length;
+  const WORDS = { 62: 'sixty-two', 63: 'sixty-three', 70: 'seventy', 82: 'eighty-two', 83: 'eighty-three' };
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const bad = [];
+
+  // (a) every digit count, in the two contexts the page writes them, equals N.
+  const digits = [...html.matchAll(/\bof\s+(\d{2,3})\b/gi), ...html.matchAll(/·\s*(\d{2,3})\s+entries/gi)];
+  for (const m of digits) if (Number(m[1]) !== N) bad.push(`"${m[0].trim()}" ≠ ${N}`);
+
+  // (b) the English word for N is present; stale series words are gone.
+  const want = WORDS[N];
+  if (!want) bad.push(`no word form mapped for N=${N}; extend WORDS in check-dotd.mjs`);
+  else if (!new RegExp(want, 'i').test(html)) bad.push(`word form "${want}" for ${N} is missing`);
+  for (const stale of ['seventy', 'sixty-three']) {
+    if (stale !== want && new RegExp('\\b' + stale + '\\b', 'i').test(html)) bad.push(`stale series word "${stale}" present`);
+  }
+
+  check(digits.length > 0, 'homepage states the series count', `${digits.length} digit mentions, all ${N}`);
+  check(bad.length === 0, `every homepage series count equals queue.json (${N})`, bad.slice(0, 6).join('; '));
+
+  // (c) the compound index tags each structure co-crystal | cryo-EM | surrogate, and the card
+  //     no longer blanket-labels them "Co-crystal".
+  const block = html.match(/var C = \[([\s\S]*?)\n {2}\];/);
+  const rows = block ? [...block[1].matchAll(/\['(\d{3})',[^\n]*\]/g)] : [];
+  const labelled = rows.filter((r) => /'(co-crystal|cryo-EM|surrogate)'/.test(r[0])).length;
+  check(rows.length === 12 && labelled === rows.length,
+    'all 12 index structures carry a kind tag (co-crystal | cryo-EM | surrogate)', `${labelled}/${rows.length}`);
+  check(!/<dt>Co-crystal<\/dt>/.test(html),
+    'the fig. 3 card no longer labels every structure a "Co-crystal"');
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (passed === 0 || failed > 0) process.exit(1);
