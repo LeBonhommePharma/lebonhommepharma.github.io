@@ -3016,8 +3016,8 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
   /* 12 of 82, chosen for mechanistic spread rather than notoriety. 82 is the length of
      "series" in /drug-of-the-day/queue.json; every count of the series on this page restates it.
      Fields 7 and 8 state what the PDB entry actually is, checked against RCSB exptl.method and the
-     bound ligands. Three are real co-crystals of the named drug (X-ray); three are genuine cryo-EM
-     complexes of it; six are surrogates — the receptor (or enzyme) solved with a different ligand,
+     bound ligands. Three are real co-crystals of the named drug (X-ray); four are genuine cryo-EM
+     complexes of it; five are surrogates — the receptor (or enzyme) solved with a different ligand,
      or none, and must never be shown as the drug in its pocket. kind drives the fig. 2 tag; struct
      is the fig. 3 card line and the viewer's accessible name.
      [id, name, receptor, Kᵢ/EC₅₀, mechanism, PDB, slug, kind, struct] */
@@ -3031,7 +3031,7 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
     ['014','Caffeine',     'A2A',    '~2.4 µM',    'antagonist',                  '5MZP','caffeine',      'co-crystal','X-ray co-crystal — caffeine bound in A2A'],
     ['015','Diazepam',     'GABA-A', '~14 nM',     'positive allosteric mod.',    '6HUP','diazepam',      'cryo-EM',   'Cryo-EM complex — diazepam bound in GABA-A'],
     ['020','Buprenorphine','MOR',    '~0.2 nM',    'partial agonist · ceiling',   '5C1M','buprenorphine', 'surrogate', 'X-ray surrogate — active MOR bound to BU72, not buprenorphine'],
-    ['056','Aripiprazole', 'D2',     '~0.34 nM',   'partial agonist',             '7E2Z','aripiprazole',  'surrogate', 'Cryo-EM — aripiprazole bound in 5-HT1A, not the D2 pocket named here'],
+    ['056','Aripiprazole', '5-HT1A', '~5.6 nM',    'partial agonist',             '7E2Z','aripiprazole',  'cryo-EM',   'Cryo-EM complex — aripiprazole bound in 5-HT1A'],
     ['058','Lithium',      'GSK-3β', '0.6–1.2 mM', 'Mg²⁺-site displacement',      '1PYX','lithium',       'surrogate', 'X-ray surrogate — GSK-3β with AMP-PNP; no lithium bound'],
     ['060','Cannabidiol',  'CB1',    '~4.4 µM',    'negative allosteric mod.',    '5U09','cbd',           'surrogate', 'X-ray surrogate — CB1 bound to an antagonist, not CBD']
   ];
