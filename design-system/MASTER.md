@@ -290,9 +290,78 @@ be able to report a pass.
 | radius | `--r-xs … --r-pill` | 3 / 6 / 8 / 12 / 9999 |
 | motion | `--ease-out`, `--dur-fast … --dur-spectrum` | |
 
-Two families. JetBrains Mono carries headings, stats, badges, eyebrows, code and
-**every number**; the sans is for prose only. Serif prose was explicitly
-rejected.
+## Type
+
+Four roles, four families, all self-hosted from `/assets/fonts/` and registered
+by the `@font-face` block at the top of `tokens.css`. No page needs a font
+`<link>` of its own, and nothing is fetched from a third party.
+
+| role | token | family | weights | sets |
+|---|---|---|---|---|
+| mono | `--font-mono` | JetBrains Mono | 100–800 (axis) | headings, stats, badges, eyebrows, uppercase labels, code and **every number** |
+| body | `--font-body` | Manrope | 500, 700 (axis 200–800) | prose, and nothing else |
+| display | `--font-display` | Space Grotesk | 500, 700 (axis 300–700) | large display setting: a hero line, a poster title, the Bonhomme wordmark |
+| editorial | `--font-editorial` | Instrument Serif *italic* | 400 | one emphasised clause or a pull quote, always `font-style: italic` |
+
+- Mono headings stay. They are the move that defines the brand, and `--font-display`
+  does not replace them on `h1`–`h6`; it is opt-in, per element.
+- Serif **prose** stays rejected. Instrument Serif is an accent of a few words, never
+  a paragraph face.
+- SF Pro Display is still in the body stack, after Manrope, because it was the body
+  face before. Apple's licence forbids serving it, so it is never `@font-face`'d.
+- Each family ships as its variable font cut into Unicode subsets (latin,
+  latin-ext, plus greek for Manrope and JetBrains Mono), so one file per script
+  covers every weight, and a page downloads only the subsets its text uses.
+- Space Grotesk has no Greek. A Δ in display type falls through to Manrope, the next
+  family in the stack. Write Δ as U+0394.
+- Licences: all four are SIL Open Font License 1.1. The texts are in
+  `/assets/fonts/licenses/`; keep them next to the files when copying fonts out.
+
+---
+
+## The Bonhomme mark
+
+The company mark is a cat. It was drawn in a GPT preview and refined into v2 so
+that every coloured part carries the quantity its crayon is already bound to: the
+face is the equation.
+
+    ΔG = ΔH − TΔS − TΔS_vib
+
+| part | colour | reads as |
+|---|---|---|
+| nose, a ∇ | `--tangerine` | ΔG: the gradient points down to the free energy, centre of the face |
+| upper-left whisker | `--mint` | ΔH |
+| lower-left whisker | `--firetruck` | T |
+| upper-right whisker | `--violet` | ΔS |
+| lower-right whisker | `--aqua` | ΔS_vib |
+| head | `--fg` | neutral, so the five quantities read |
+| crown | — | an energy well: the ears are two barriers, the head dips into the bound state between them |
+| eyes | — | true cut-outs, so the ground shows through on any surface |
+
+No key colour changes quantity, and no new hue is introduced.
+
+Files, all in `/assets/brand/`:
+
+| file | use |
+|---|---|
+| `bonhomme-mark.svg` | the mark on a dark ground |
+| `bonhomme-mark-light.svg` | on a light ground: head `--fg` light, accents in the `-fg` twins |
+| `bonhomme-mark-mono.svg` | one colour, follows `currentColor`; eyes and nose are cut-outs |
+| `bonhomme-lockup.svg`, `bonhomme-lockup-light.svg` | mark + "Le Bonhomme Pharma" in Space Grotesk 700, outlined so it needs no font |
+| `bonhomme-favicon.svg`, `.ico`, `-32.png`, `bonhomme-apple-touch-icon.png`, `bonhomme-icon-512.png` | tab and home-screen sizes |
+
+- At tab size the whiskers drop: under about 32 px they are sub-pixel noise. The
+  favicon is head, cut-out eyes and the tangerine nose on an ink tile.
+- Keep clear space of one ear width (about a sixth of the mark's height) on every side.
+- Never recolour a whisker or the nose to anything but its quantity, never set the
+  mark in a single crayon, and never redraw it: use the files.
+- The FlexAIDΔS mark and wordmark (`logo-flexaid-ds.svg`, `.brand`) are unchanged.
+  The cat is the company; the superposed ligand is the product.
+- Favicons: company pages (home, 404, Drug of the Day, periodic, rx) use
+  `/assets/brand/bonhomme-favicon.svg`. The FlexAIDΔS product pages (`/flexaid/`,
+  `/flexaid-ds/`, `/FlexAIDdS/`, `/entropy-docking/`) keep `favicon-flexaid-ds.svg`.
+- Set the wordmark live with `.lbp-wordmark` from `elements.css`: inline the
+  mono mark, then the name, in `--font-display` 700.
 
 ### Series ramp
 

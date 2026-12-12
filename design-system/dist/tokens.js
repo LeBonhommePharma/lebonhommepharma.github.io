@@ -94,7 +94,7 @@ export const tokens = {
     "kwRescue": "#FFC773"
   },
   "type": {
-    "fontBody": "'SF Pro Display', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif",
+    "fontBody": "'Manrope', 'SF Pro Display', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif",
     "fontMono": "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
     "size": {
       "fsHero": "7rem",

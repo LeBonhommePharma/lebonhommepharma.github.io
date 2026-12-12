@@ -145,6 +145,33 @@ code, .mono, kbd, samp {
 
 .brand .delta { color: var(--tangerine-fg); }
 
+/* Display and editorial type: opt-in, per element. Headings stay mono. */
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--fw-700);
+  letter-spacing: var(--tracking-tight);
+}
+.editorial {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: var(--fw-400);
+}
+
+/* Le Bonhomme Pharma wordmark — the cat mark inline, then the name in the
+   display face. Inline assets/brand/bonhomme-mark-mono.svg (or the colour
+   mark) as the first child; it sizes to the text. */
+.lbp-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-display);
+  font-weight: var(--fw-700);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  text-decoration: none;
+}
+.lbp-wordmark svg { height: 1.25em; width: auto; flex: none; }
+
 /* Tables put their numbers on a tabular figure. */
 table { font-variant-numeric: tabular-nums; }
 
