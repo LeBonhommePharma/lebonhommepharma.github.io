@@ -28,6 +28,9 @@ jobs:
     name: phone · tablet · desktop
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,12 +40,17 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Playwright and Chromium
+      # The runner image ships Google Chrome; drive it with playwright-core so
+      # nothing is downloaded but the library itself.
+      - name: Playwright driving the runner's Chrome
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null
-          npm i --no-audit --no-fund playwright@1.57.0 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
+          npm i --no-audit --no-fund playwright-core@1.57.0 2>&1 | tee /tmp/setup.log
           ln -s /tmp/pw/node_modules "$GITHUB_WORKSPACE/node_modules"
+          echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Setup log
+        if: failure()
+        run: echo "::error title=setup::$(tail -c 3000 /tmp/setup.log | tr '\n' ' ')"
 
       - name: Base tree
         if: github.event_name == 'pull_request'
@@ -50,14 +58,18 @@ jobs:
 
       - name: Audit base (before)
         if: github.event_name == 'pull_request'
-        run: node tools/responsive/audit.mjs --root /tmp/base --out out/before --shots
+        run: node tools/responsive/audit.mjs --root /tmp/base --out out/before --shots 2>&1 | tee /tmp/before.log
 
       - name: Audit this tree (after)
-        run: node tools/responsive/audit.mjs --root . --out out/after --shots
+        run: node tools/responsive/audit.mjs --root . --out out/after --shots 2>&1 | tee /tmp/after.log
 
       - name: External links
         run: node tools/responsive/extlinks.mjs --root . --out out/extlinks.json
 
+      - name: Audit logs
+        if: failure()
+        run: |
+          for f in /tmp/before.log /tmp/after.log; do [ -f "$f" ] && echo "::error title=$(basename $f)::$(tail -c 3000 $f | tr '\n' ' ')"; done; true
       - name: Overflow before
         if: always() && github.event_name == 'pull_request'
         run: node tools/responsive/annotate.mjs out/before/report.json before overflow

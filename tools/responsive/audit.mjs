@@ -13,10 +13,10 @@
  * in dark (all widths) and light (phone + desktop). Writes report.json, and with
  * --shots, viewport PNGs of the key pages.
  *
- * Needs Playwright with Chromium. Exit code is always 0: this is a measurement,
+ * Needs playwright-core and a Chrome (CHROME_BIN, else Playwright's own). Exit code is always 0: this is a measurement,
  * the gate is whoever reads the report.
  */
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { readdirSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { listen } from '../linkcheck/serve.mjs';
@@ -155,7 +155,7 @@ const pages = (ONLY ? ONLY.split(',') : walk(ROOT)).sort();
 mkdirSync(OUT, { recursive: true });
 const { server, port } = await listen(ROOT, 0);
 const BASE = `http://127.0.0.1:${port}/`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
 const report = { root: ROOT, generated: new Date().toISOString(), pages: {} };
 
 const runs = [];
