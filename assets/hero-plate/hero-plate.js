@@ -181,23 +181,23 @@
     while (fig.firstChild) fig.removeChild(fig.firstChild);
 
     var uid = 'hp' + Math.random().toString(36).slice(2, 8);
-    this.stage = el('div', 'hp-stage');
+    this.stage = el('div', 'hpl-stage');
     this.stage.tabIndex = 0;
     this.stage.setAttribute('role', 'application');
     this.stage.setAttribute('aria-roledescription', '3D structure viewer');
     this.stage.setAttribute('aria-describedby', uid + '-keys');
     this.stage.setAttribute('aria-label', 'Molecular structure');
-    this.canvas = el('div', 'hp-canvas');
-    this.status = el('p', 'hp-status', 'Loading structure…');
+    this.canvas = el('div', 'hpl-canvas');
+    this.status = el('p', 'hpl-status', 'Loading structure…');
     this.status.setAttribute('role', 'status');
     this.status.setAttribute('aria-live', 'polite');
-    this.touchHint = el('button', 'hp-touch label', 'Tap to move');
+    this.touchHint = el('button', 'hpl-touch label', 'Tap to move');
     this.touchHint.type = 'button';
     this.touchHint.hidden = true;
-    this.loadBtn = el('button', 'hp-load label', 'Load 3D structure');
+    this.loadBtn = el('button', 'hpl-load label', 'Load 3D structure');
     this.loadBtn.type = 'button';
     this.loadBtn.hidden = true;
-    var keys = el('p', 'hp-keys', 'Drag to rotate. Click inside, then scroll or pinch to zoom. ' +
+    var keys = el('p', 'hpl-keys', 'Drag to rotate. Click inside, then scroll or pinch to zoom. ' +
       'Keys: arrows rotate, Shift for small steps, plus and minus zoom, F flips, 0 resets.');
     keys.id = uid + '-keys';
     this.stage.appendChild(this.canvas);
@@ -206,28 +206,28 @@
     this.stage.appendChild(this.loadBtn);
     this.stage.appendChild(keys);
 
-    this.tools = el('div', 'hp-tools');
+    this.tools = el('div', 'hpl-tools');
     this.tools.setAttribute('role', 'toolbar');
     this.tools.setAttribute('aria-label', 'Structure view');
     this.modeBtns = {};
     [['ribbon', 'Ribbon'], ['surface', 'Surface'], ['pocket', 'Pocket']].forEach(function (m) {
-      var b = el('button', 'hp-btn label', m[1]);
+      var b = el('button', 'hpl-btn label', m[1]);
       b.type = 'button';
       b.setAttribute('aria-pressed', m[0] === self.mode ? 'true' : 'false');
       b.addEventListener('click', function () { self.setMode(m[0]); });
       self.modeBtns[m[0]] = b;
       self.tools.appendChild(b);
     });
-    this.tools.appendChild(el('span', 'hp-sep'));
-    var flip = el('button', 'hp-btn label', 'Flip');
+    this.tools.appendChild(el('span', 'hpl-sep'));
+    var flip = el('button', 'hpl-btn label', 'Flip');
     flip.type = 'button';
     flip.setAttribute('aria-label', 'Flip the view 180 degrees');
     flip.addEventListener('click', function () { self.turn(180, 'y'); });
-    var reset = el('button', 'hp-btn label', 'Reset');
+    var reset = el('button', 'hpl-btn label', 'Reset');
     reset.type = 'button';
     reset.setAttribute('aria-label', 'Reset the view');
     reset.addEventListener('click', function () { self.reset(); });
-    this.lockBtn = el('button', 'hp-btn label hp-lock', 'Lock');
+    this.lockBtn = el('button', 'hpl-btn label hpl-lock', 'Lock');
     this.lockBtn.type = 'button';
     this.lockBtn.hidden = true;
     this.lockBtn.setAttribute('aria-label', 'Lock the figure so swipes scroll the page');
@@ -237,7 +237,7 @@
     this.tools.appendChild(this.lockBtn);
     this.setToolsEnabled(false);
 
-    this.cap = el('figcaption', 'hp-cap');
+    this.cap = el('figcaption', 'hpl-cap');
     fig.appendChild(this.stage);
     fig.appendChild(this.tools);
     fig.appendChild(this.cap);
@@ -257,12 +257,12 @@
   Plate.prototype.caption = function (e) {
     var d = e.d, s = e.s, cap = this.cap;
     while (cap.firstChild) cap.removeChild(cap.firstChild);
-    var eyebrow = el('span', 'hp-eyebrow label',
+    var eyebrow = el('span', 'hpl-eyebrow label',
       e.fallback ? 'Reference structure' : 'Drug of the Day' + (d.series ? ' · #' + d.series : ''));
-    var name = e.fallback ? el('span', 'hp-drug', 'Streptavidin–biotin') : el('a', 'hp-drug', d.drug);
+    var name = e.fallback ? el('span', 'hpl-drug', 'Streptavidin–biotin') : el('a', 'hpl-drug', d.drug);
     if (!e.fallback) name.href = '/drug-of-the-day/' + e.slug + '/';
     var res = s.resolution != null ? s.resolution.toFixed(2) + ' Å resolution' : 'resolution not reported';
-    var meta = el('span', 'hp-meta label');
+    var meta = el('span', 'hpl-meta label');
     var pdbLink = el('a', null, 'PDB ' + d.pdb);
     pdbLink.href = 'https://www.rcsb.org/structure/' + d.pdb;
     pdbLink.rel = 'noopener';
@@ -275,7 +275,7 @@
     cap.appendChild(eyebrow);
     cap.appendChild(name);
     cap.appendChild(meta);
-    cap.appendChild(el('span', 'hp-note', note));
+    cap.appendChild(el('span', 'hpl-note', note));
     this.stage.setAttribute('aria-label', (e.fallback ? 'Streptavidin–biotin' : d.drug) + ', PDB ' + d.pdb +
       ', ' + methodLabel(s.method) + ' structure, ' + this.mode + ' view');
   };
