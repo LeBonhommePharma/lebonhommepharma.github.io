@@ -703,9 +703,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 [data-theme="light"] .kw {
   background-image: linear-gradient(90deg, var(--violet-fg), var(--tangerine-fg), var(--mint-fg), var(--violet-fg));
 }
-[data-theme="light"] .gradient-tg,
-[data-theme="light"] .stat-item .stat-value--milestone {
+[data-theme="light"] .gradient-tg {
   background-image: linear-gradient(135deg, var(--mint-fg), var(--tangerine-fg));
+}
+[data-theme="light"] .stat-item .stat-value--milestone {
+  background-image: linear-gradient(135deg, var(--tangerine-fg), var(--mint-fg));
 }
 [data-theme="light"] .gradient-rg { background-image: linear-gradient(135deg, var(--violet-fg), var(--tangerine-fg)); }
 [data-theme="light"] .hero-title .gold { background-image: linear-gradient(135deg, var(--tangerine-fg), var(--tangerine-fg)); }

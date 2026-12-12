@@ -108,7 +108,8 @@
     .dotd-name { font-size: 1.35rem; font-weight: 700; margin: .15rem 0; }
     .dotd-meta { color: var(--muted); font-size: .9rem; }
 
-    .links { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .links { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    @media (max-width: 640px) { .links { justify-content: center; } }
     .btn {
       display: inline-flex; align-items: center; padding: .55rem 1.1rem; border-radius: 8px;
       font-size: .9rem; font-weight: 600; border: 1px solid var(--border);

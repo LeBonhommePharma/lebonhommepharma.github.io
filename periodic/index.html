@@ -217,18 +217,20 @@
        where the table fits, it keeps a readable tile and scrolls sideways
        inside its own frame; the page itself never scrolls sideways. The
        tiles are focusable, so keyboard focus scrolls the frame too. */
-    .periodic-container {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
+    @media (max-width: 767px) {
+      .periodic-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+      }
+      .periodic-container .periodic-grid { min-width: 720px; }
+      .periodic-container .f-block { min-width: 720px; }
     }
-    .periodic-container .periodic-grid { min-width: 720px; }
-    .periodic-container .f-block { min-width: 720px; }
 
     .element:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; z-index: 10; }
 
     /* The close control is a bare glyph; give it a real target. */
-    #detail-close { min-width: 44px; min-height: 44px; }
+    @media (pointer: coarse), (max-width: 767px) { #detail-close { min-width: 44px; min-height: 44px; } }
 
     @media (max-width: 767px) {
       /* 16px stops iOS zooming the page when the field takes focus; the
@@ -589,7 +591,7 @@
       if (elParam) {
         // Symbols are mixed case (Fe, Pt). Upper-casing the parameter only ever
         // matched the one-letter ones, so the link "Copy link" writes did not open.
-        let el = elementBySymbol[elParam] || ELEMENTS.find(e => e.s.toLowerCase() === elParam.toLowerCase());
+        let el = (Object.prototype.hasOwnProperty.call(elementBySymbol, elParam) && elementBySymbol[elParam]) || ELEMENTS.find(e => e.s.toLowerCase() === elParam.toLowerCase());
         if (!el && /^\d+$/.test(elParam)) el = ELEMENTS.find(e => e.n === parseInt(elParam));
         if (el) setTimeout(() => showDetail(el), 400);
       }
