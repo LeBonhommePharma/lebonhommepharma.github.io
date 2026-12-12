@@ -113,16 +113,20 @@ terminal, amber as primary.
 
 ## Type
 
-Two families. JetBrains Mono carries headings, stats, badges, eyebrows, code
-and every number; the sans carries prose only. That mono-headings rule is the
-move that defines the brand — don't quietly relax it.
+Four roles, all self-hosted from `/assets/fonts/` by the `@font-face` block in
+`tokens.css` (SIL OFL 1.1; licences in `/assets/fonts/licenses/`). JetBrains Mono
+still carries headings, stats, badges, eyebrows, code and every number; that
+mono-headings rule is the move that defines the brand — don't quietly relax it.
 
 ```
---font-body   'SF Pro Display', 'IBM Plex Sans', -apple-system, …
---font-mono   'JetBrains Mono', 'Fira Code', 'Consolas', monospace
+--font-mono       'JetBrains Mono', 'Fira Code', 'Consolas', monospace
+--font-body       'Manrope', 'SF Pro Display', 'IBM Plex Sans', -apple-system, …
+--font-display    'Space Grotesk', 'Manrope', -apple-system, …     opt-in display
+--font-editorial  'Instrument Serif', 'Iowan Old Style', Georgia, serif   italic accent only
 ```
 
-Numbers use `font-variant-numeric: tabular-nums` in stats and tables.
+Numbers use `font-variant-numeric: tabular-nums` in stats and tables. Roles,
+weights and the Bonhomme mark: `design-system/MASTER.md`.
 
 ## Files
 
