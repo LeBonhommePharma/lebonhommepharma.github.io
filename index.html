@@ -100,10 +100,7 @@
      against the served font), so those stay on the local fallback: glyph tiles and sub- and
      superscripts, not running text. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&text=%E2%86%92%E2%86%97%E2%97%8F%E2%96%88%E2%96%91%E2%96%B8%E2%81%BA%E2%82%80%E2%82%82%E2%82%85&display=swap">
-<!-- Display face. Barlow Condensed at the weights the page sets: 300 (the thesis's quiet clause),
-     400 (the binding card's compound name), 500 (the legend), 600 (headings, the bar's identity,
-     the pull quote), 700 (the wordmark). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&display=swap">
+<!-- Display face: Space Grotesk, self-hosted and registered by /tokens.css (--font-display). -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -150,7 +147,10 @@
 :root{
   /* native controls (the range sliders, scrollbars) follow data-theme, not only the OS */
   color-scheme:dark;
-  --display:"Barlow Condensed",Impact,sans-serif;
+  /* Display: Space Grotesk from tokens.css. It sets about 1.36x wider than the Barlow Condensed
+     the page was laid out in, so display sizes take --display-k: same measure, wider face. */
+  --display:var(--font-display);
+  --display-k:.78;
   /* JetBrains Mono, then the metric-matched local face, then the token's own stack */
   --hp-mono:'JetBrains Mono','JBM Fallback',var(--font-mono);
   --depth-haze:.9;
@@ -190,7 +190,7 @@ html:not([data-smooth-scroll]){scroll-behavior:auto}
 
 body{
   margin:0;background:var(--bg);color:var(--fg);
-  font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);
+  font-family:var(--font-body);font-weight:var(--fw-body);font-size:var(--fs-body);line-height:var(--lh-body);
   -webkit-font-smoothing:antialiased;
 }
 /* The graph paper is on a fixed pseudo-element, not on body, so it never
@@ -263,10 +263,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
 .masthead[data-lifted]{border-bottom-color:var(--rule)}
 .mast-in{display:flex;align-items:center;justify-content:space-between;
   gap:var(--sp-5) var(--sp-8);padding:var(--sp-4) 0;flex-wrap:wrap}
-.wordmark{display:flex;align-items:center;gap:var(--sp-3);font-family:var(--display);
-  font-size:var(--fs-h3);font-weight:var(--fw-600);letter-spacing:var(--tracking-tight);
-  text-transform:lowercase;text-decoration:none;white-space:nowrap}
-.wordmark b{font-weight:var(--fw-700)}
+/* The lockup: cat mark, then the name in Space Grotesk 700. 15px keeps the desktop row
+   inside the 84rem budget the nav comment below measures (about 190px, Barlow's was 170). */
+.wordmark{display:flex;align-items:center;gap:var(--sp-2);font-family:var(--display);
+  font-size:.9375rem;font-weight:var(--fw-700);letter-spacing:var(--tracking-tight);
+  color:var(--fg);text-decoration:none;white-space:nowrap}
+.wordmark .cat{height:1.4em;width:auto;flex:none}
 /* The links: the six stages of the binding coordinate (in-page), then the
    site's primary links, set apart by a hairline. The primary links sit on the
    row only where the whole masthead still fits on one line with the longest
@@ -343,6 +345,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
 @media(min-width:84rem){.menu-list .menu-dup{display:none}}
 @media(max-width:56.1875rem){
   .mast-in{column-gap:10px}
+  .wordmark{font-size:.875rem}
   .mast-tools{order:2;margin-left:auto;gap:6px}
   .mast-links{order:3;flex:1 1 100%;justify-content:flex-start}
   .mast-stages{column-gap:var(--sp-5)}
@@ -350,7 +353,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
   .hp-nav-menu > summary{min-width:42px;min-height:42px}
 }
 @media(max-width:23.375rem){
-  .wordmark{font-size:1rem;gap:var(--sp-2)}
+  .wordmark{font-size:.8125rem;gap:6px}
   .mast-in{column-gap:8px}
   .mast-tools{gap:4px}
 }
@@ -385,7 +388,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
    half of the identity is NOT repeated here — it lives at display scale in
    the hero legend and the panel prints it itself, and carrying it in the bar
    forced a 15px subscript that measured 4.36:1. */
-.coord-eq{margin:0;font-family:var(--display);font-size:clamp(1.5rem,1.9vw,1.75rem);
+.coord-eq{margin:0;font-family:var(--display);font-size:calc(clamp(1.5rem,1.9vw,1.75rem)*var(--display-k));
   font-weight:var(--fw-600);white-space:nowrap;display:flex;align-items:baseline;
   gap:.2em;letter-spacing:var(--tracking-tight);line-height:1}
 .coord-eq .op{color:var(--fg-muted)}
@@ -412,7 +415,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
         containing block — safe above the fixed maximised panel */
   padding-block:clamp(var(--sp-10),7vh,var(--sp-16)) clamp(var(--sp-12),8vh,var(--sp-20))}
 
-h1.thesis{font-size:clamp(2.4rem,7.4vw,5.6rem);line-height:.92;
+h1.thesis{font-size:calc(clamp(2.4rem,7.4vw,5.6rem)*var(--display-k));line-height:.92;
   letter-spacing:var(--tracking-tight);font-weight:var(--fw-600);text-transform:uppercase;
   max-width:18ch;text-wrap:balance;margin-block:clamp(var(--sp-6),4vw,var(--sp-10)) 0}
 h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
@@ -427,8 +430,8 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
 .eq{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-4) clamp(6px,1.3vw,16px);
   font-family:var(--display);font-weight:var(--fw-500);margin:0}
 .eq .term{display:flex;flex-direction:column;gap:var(--sp-2)}
-.eq .sym{font-size:clamp(1.9rem,5.6vw,3.6rem);line-height:.9;letter-spacing:var(--tracking-tight)}
-.eq .op{font-size:clamp(1.4rem,3.2vw,2.4rem);line-height:1.2;color:var(--fg-muted);align-self:flex-start}
+.eq .sym{font-size:calc(clamp(1.9rem,5.6vw,3.6rem)*var(--display-k));line-height:.9;letter-spacing:var(--tracking-tight)}
+.eq .op{font-size:calc(clamp(1.4rem,3.2vw,2.4rem)*var(--display-k));line-height:1.2;color:var(--fg-muted);align-self:flex-start}
 .eq .label{white-space:nowrap}
 .eq .split{margin-left:clamp(var(--sp-4),3vw,var(--sp-10));padding-left:clamp(var(--sp-4),3vw,var(--sp-10));
   border-left:1px solid var(--rule);display:flex;gap:clamp(6px,1.3vw,16px);align-items:flex-start;flex-wrap:wrap}
@@ -447,7 +450,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
 .hero-figure:empty{display:none}
 @media(min-width:64rem){
   .hero-top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--sp-10)}
-  .hero-top h1.thesis{font-size:clamp(2.4rem,4.4vw,4.4rem)}
+  .hero-top h1.thesis{font-size:calc(clamp(2.4rem,4.4vw,4.4rem)*var(--display-k))}
 }
 .btn{display:inline-flex;align-items:center;gap:var(--sp-2);font-family:var(--font-mono);
   font-size:var(--fs-xs);letter-spacing:var(--tracking-wide);text-transform:uppercase;
@@ -581,7 +584,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
 .section{padding-block:clamp(var(--sp-12),8vw,var(--sp-20));border-top:1px solid var(--rule)}
 .section--band{background:var(--bg-alt)}
 .section-head{margin-bottom:clamp(var(--sp-8),5vw,var(--sp-12))}
-.section-head h2{font-size:clamp(1.8rem,4.4vw,3rem);letter-spacing:var(--tracking-tight);
+.section-head h2{font-size:calc(clamp(1.8rem,4.4vw,3rem)*var(--display-k));letter-spacing:var(--tracking-tight);
   text-transform:uppercase;max-width:22ch;text-wrap:balance;margin-top:var(--sp-4)}
 .section-head .standfirst{margin-top:var(--sp-5);color:var(--fg-muted);
   font-size:var(--fs-sm);line-height:var(--lh-body);max-width:62ch}
@@ -614,7 +617,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
    (6.12 dark); the former opacity:.7 took it to 3.51 dark and 2.97 light. */
 .thesis-block .n small{display:block;margin-top:var(--sp-2);letter-spacing:var(--tracking-wide);
   text-transform:uppercase;font-size:var(--fs-meta)}
-h2.head{font-size:clamp(1.8rem,4.4vw,3rem);letter-spacing:var(--tracking-tight);
+h2.head{font-size:calc(clamp(1.8rem,4.4vw,3rem)*var(--display-k));letter-spacing:var(--tracking-tight);
   text-transform:uppercase;font-weight:var(--fw-600);margin-bottom:var(--sp-8);
   max-width:20ch;text-wrap:balance}
 .thesis-block .body{font-size:1.02rem}
@@ -807,7 +810,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
   justify-content:center;justify-content:safe center;overflow-y:auto;
   gap:var(--sp-4);padding:clamp(var(--sp-5),4vw,var(--sp-8));background:var(--bg)}
 .viewer-fallback[hidden]{display:none}
-.vf-name{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.4rem);text-transform:uppercase;
+.vf-name{font-family:var(--display);font-size:calc(clamp(1.6rem,4vw,2.4rem)*var(--display-k));text-transform:uppercase;
   letter-spacing:var(--tracking-tight);line-height:1}
 .vf-rows{display:grid;gap:var(--sp-2);margin:0}
 .vf-rows div{display:flex;gap:var(--sp-4);font-family:var(--font-mono);font-size:var(--fs-xs)}
@@ -865,7 +868,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
    same reason as the stage number. Default is muted: NO quantity, NO colour. */
 .work-glyph{font-family:var(--font-mono);font-size:1.2rem;font-weight:var(--fw-700);
   line-height:1;letter-spacing:var(--tracking-tight);color:var(--fg-muted)}
-.work h3{font-family:var(--display);font-size:1.4rem;text-transform:uppercase;
+.work h3{font-family:var(--display);font-size:calc(1.4rem*var(--display-k));text-transform:uppercase;
   letter-spacing:var(--tracking-tight);margin:var(--sp-3) 0 var(--sp-2)}
 .work p{margin:0;font-size:var(--fs-sm);color:var(--fg-muted);line-height:var(--lh-body)}
 .work > p{flex:1 1 auto}
@@ -925,7 +928,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
 
 .pull{border-block:1px solid var(--rule);padding-block:clamp(var(--sp-12),8vw,var(--sp-20))}
 .pull blockquote{margin:0;font-family:var(--display);text-transform:uppercase;
-  font-size:clamp(1.9rem,6vw,4rem);line-height:.94;letter-spacing:var(--tracking-tight);
+  font-size:calc(clamp(1.9rem,6vw,4rem)*var(--display-k));line-height:.94;letter-spacing:var(--tracking-tight);
   font-weight:var(--fw-600);max-width:18ch}
 .pull .always{color:var(--firetruck-fg)}   /* display scale only */
 .pull cite{display:block;margin-top:var(--sp-6);font-style:normal;font-family:var(--font-mono);
@@ -933,7 +936,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
 
 .colophon{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-8)}
 @media(min-width:56rem){.colophon{grid-template-columns:minmax(0,19rem) minmax(0,1fr)}}
-.colophon h2{font-size:clamp(1.7rem,4vw,2.6rem);text-transform:uppercase;letter-spacing:var(--tracking-tight)}
+.colophon h2{font-size:calc(clamp(1.7rem,4vw,2.6rem)*var(--display-k));text-transform:uppercase;letter-spacing:var(--tracking-tight)}
 .colophon .role{margin-top:var(--sp-3);font-family:var(--font-mono);font-size:var(--fs-xs);
   color:var(--fg-muted);line-height:var(--lh-body)}
 .cv-links{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-6)}
@@ -1071,13 +1074,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
   <div class="shell">
     <div class="mast-in">
       <a class="wordmark" href="#top">
-        <!-- The mark is already a Δ: mint triangle is ΔH, tangerine node is ΔG.
-             Same two crayons, same binding. -->
-        <svg width="20" height="23" viewBox="0 0 30 34" fill="none" aria-hidden="true" focusable="false">
-          <path d="M15 12.5 L27 31 H3 Z" fill="var(--mint)" stroke="var(--mint)" stroke-width="2.6" stroke-linejoin="round"/>
-          <circle cx="15" cy="5.6" r="4.6" fill="var(--tangerine)"/>
+        <!-- The Bonhomme cat, mark v2 (design-system/MASTER.md): the face is the equation.
+             Nose ΔG, whiskers ΔH and T (left), ΔS and ΔS_vib (right); eyes are cut-outs. -->
+        <svg class="cat" viewBox="-8 0 64 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke-width="2.4" stroke-linecap="round"><path stroke="var(--mint-fg)" d="M4 29.6L-6.5 27.4"/><path stroke="var(--firetruck-fg)" d="M4.4 34.6L-5.5 37"/><path stroke="var(--violet-fg)" d="M44 29.6L54.5 27.4"/><path stroke="var(--aqua-fg)" d="M43.6 34.6L53.5 37"/></g>
+          <path fill="currentColor" fill-rule="evenodd" d="M4 6Q4 3 7 5Q13 7.5 16.5 11.2Q24 15.2 31.5 11.2Q35 7.5 41 5Q44 3 44 6L43 21C49 39 33 43 24 43S-1 39 5 21ZM9 21Q18 21 20 28Q11 30 9 21ZM39 21Q30 21 28 28Q37 30 39 21Z"/>
+          <path fill="var(--tangerine-fg)" stroke="var(--tangerine-fg)" stroke-width=".9" stroke-linejoin="round" d="M20.6 30.6L24 34.4L27.4 30.6Z"/>
         </svg>
-        le <b>bonhommepharma.</b>
+        Le Bonhomme Pharma
       </a>
       <div class="mast-links">
         <nav class="mast-stages" aria-label="Stages of the binding coordinate">

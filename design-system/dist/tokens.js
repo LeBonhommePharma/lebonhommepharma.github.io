@@ -112,7 +112,8 @@ export const tokens = {
       "fw400": "400",
       "fw500": "500",
       "fw600": "600",
-      "fw700": "700"
+      "fw700": "700",
+      "fwBody": "500"
     },
     "tracking": {
       "trackingTight": "-0.02em",

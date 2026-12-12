@@ -27,6 +27,7 @@ html {
 
 body {
   font-family: var(--font-body);
+  font-weight:var(--fw-body);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--fg);
