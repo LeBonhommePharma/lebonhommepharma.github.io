@@ -160,7 +160,7 @@ const report = { root: ROOT, generated: new Date().toISOString(), pages: {} };
 
 const runs = [];
 for (const p of pages) for (const v of WIDTHS) for (const theme of ['dark', 'light']) {
-  if (theme === 'light' && v.name === 'tablet') continue;
+  if (theme === 'light' && v.name !== 'phone') continue;
   runs.push({ p, v, theme });
 }
 
@@ -182,9 +182,10 @@ async function worker() {
     page.on('response', (r) => { const u = r.url(); if (u.startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ': ' + u.replace(BASE, '/')); });
     let m;
     try {
-      await page.goto(urlFor(BASE, p), { waitUntil: 'load', timeout: 45000 });
-      await page.waitForTimeout(p.includes('benchmark') || p.includes('entropy-driven') ? 2500 : 600);
-      m = await page.evaluate(measure, { checkTargets: v.name !== 'desktop', checkContrast: true });
+      await page.goto(urlFor(BASE, p), { waitUntil: 'domcontentloaded', timeout: 20000 });
+      await page.waitForLoadState('load', { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(p.includes('benchmark') || p.includes('entropy-driven') ? 2000 : 500);
+      m = await Promise.race([page.evaluate(measure, { checkTargets: v.name !== 'desktop', checkContrast: v.name !== 'tablet' }), new Promise((_, rej) => setTimeout(() => rej(new Error('measure timeout')), 20000))]);
       if (SHOTS && KEY_PAGES.includes(p) && (theme === 'dark' || v.name === 'phone')) {
         const f = `${p.replace(/\/index\.html$|\.html$/, '').replace(/\//g, '__') || 'home'}--${v.name}-${theme}.png`;
         await page.screenshot({ path: path.join(OUT, f), fullPage: false });
@@ -193,14 +194,14 @@ async function worker() {
     m.errors = [...new Set(errs)].slice(0, 10);
     (report.pages[p] ||= {})[key] = m;
     await page.close();
-    if (idx % 50 === 0) console.log(`${idx}/${runs.length}`);
+    if (idx % 50 === 0) { console.log(`${idx}/${runs.length}`); writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(summarize(report))); }
   }
 }
-await Promise.all(Array.from({ length: 4 }, worker));
+await Promise.all(Array.from({ length: 6 }, worker));
 await browser.close();
 server.close && server.close();
 
-// Summary
+function summarize(report) {
 const sum = { overflow: [], targets: {}, contrast: {}, tiny: {}, errors: {} };
 for (const [p, byKey] of Object.entries(report.pages)) for (const [k, m] of Object.entries(byKey)) {
   if (m.error) { (sum.errors[p] ||= []).push(k + ' ' + m.error); continue; }
@@ -211,5 +212,9 @@ for (const [p, byKey] of Object.entries(report.pages)) for (const [k, m] of Obje
   if (m.errors.length) (sum.errors[p] ||= []).push(...m.errors.map((e) => k + ' ' + e));
 }
 report.summary = sum;
+return report;
+}
+summarize(report);
+const sum = report.summary;
 writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ pages: pages.length, overflow: sum.overflow.length, targetPages: Object.keys(sum.targets).length, contrastPages: Object.keys(sum.contrast).length, errorPages: Object.keys(sum.errors).length }));

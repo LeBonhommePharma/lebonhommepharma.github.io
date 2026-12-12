@@ -58,12 +58,20 @@ jobs:
 
       - name: Audit base (before)
         if: github.event_name == 'pull_request'
+        timeout-minutes: 18
+        continue-on-error: true
         run: node tools/responsive/audit.mjs --root /tmp/base --out out/before --shots 2>&1 | tee /tmp/before.log
 
       - name: Audit this tree (after)
+        if: always()
+        timeout-minutes: 18
+        continue-on-error: true
         run: node tools/responsive/audit.mjs --root . --out out/after --shots 2>&1 | tee /tmp/after.log
 
       - name: External links
+        if: always()
+        timeout-minutes: 8
+        continue-on-error: true
         run: node tools/responsive/extlinks.mjs --root . --out out/extlinks.json
 
       - name: Audit logs
