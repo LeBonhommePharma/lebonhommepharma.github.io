@@ -231,6 +231,7 @@ function validateStaticAssets() {
     'assets/molstar-drug-viewer.css',
     'assets/flexaid-logo.js',
     'assets/favicon-flexaid-ds.svg',
+    'assets/brand/bonhomme-favicon.svg',
     'assets/logo-flexaid-ds.svg',
     'FlexAIDdS/index.html',
     'flexaid-ds/index.html',

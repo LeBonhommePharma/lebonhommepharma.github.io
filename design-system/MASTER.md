@@ -357,6 +357,9 @@ Files, all in `/assets/brand/`:
   mark in a single crayon, and never redraw it: use the files.
 - The FlexAIDΔS mark and wordmark (`logo-flexaid-ds.svg`, `.brand`) are unchanged.
   The cat is the company; the superposed ligand is the product.
+- Favicons: company pages (home, 404, Drug of the Day, periodic, rx) use
+  `/assets/brand/bonhomme-favicon.svg`. The FlexAIDΔS product pages (`/flexaid/`,
+  `/flexaid-ds/`, `/FlexAIDdS/`, `/entropy-docking/`) keep `favicon-flexaid-ds.svg`.
 - Set the wordmark live with `.lbp-wordmark` from `elements.css`: inline the
   mono mark, then the name, in `--font-display` 700.
 
