@@ -22,9 +22,12 @@
   .mid  { font-family: var(--font-mono, ui-monospace); font-size: 1.1rem; font-weight: 600; }
   .small{ font-family: var(--font-mono, ui-monospace); font-size: .75rem; font-weight: 600; }
   .split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
   .lab { font-family: var(--font-mono, ui-monospace); font-size: .65rem; color: var(--fg-muted);
          letter-spacing: .1em; text-transform: uppercase; }
+  /* The 340px chart-label specimen is wider than a pane at 390px (one column)
+     and at 768px (two columns); scale it down instead of overflowing. */
+  .outlined-svg { max-width: 100%; height: auto; }
+  @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } .lab { font-size: .6875rem; } }
 </style>
 </head>
 <body>

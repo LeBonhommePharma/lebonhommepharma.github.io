@@ -225,6 +225,18 @@
   font-family: var(--font-mono);
   font-size: 0.9em;
   color: var(--exergy-chrome);
+  /* iCloud.com.lebonhommepharma.exergy is one unbroken token; let it wrap
+     on narrow phones rather than push the page sideways. */
+  overflow-wrap: anywhere;
+}
+/* Touch: the home link above the nav is a standalone target too. Coarse
+   pointers only, so the desktop header keeps its line height. */
+@media (pointer: coarse) {
+  .exergy-page header > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 @media (min-width: 768px) {
   .exergy-page {
