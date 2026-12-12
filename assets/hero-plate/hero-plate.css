@@ -68,3 +68,9 @@ a.hpl-drug:hover{text-decoration:underline;text-underline-offset:3px}
 @media (pointer: coarse){
   .hpl-btn,.hpl-touch{min-height:44px}
 }
+
+/* No WebGL, or the structure could not load: no empty 440px box and no dead buttons.
+   The stage shrinks to its one line of status and the caption carries the figure. */
+.is-static .hpl-stage{height:auto;min-height:0;padding:var(--sp-6) var(--sp-4);cursor:default}
+.is-static .hpl-status{position:static}
+.is-static .hpl-tools{display:none}

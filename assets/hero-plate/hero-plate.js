@@ -440,15 +440,26 @@
   };
 
   Plate.prototype.draw = function () {
-    var v = this.viewer, c = this.colours(), mode = this.mode;
+    var v = this.viewer, c = this.colours(), mode = this.mode, self = this;
+    var seq = this.drawSeq = (this.drawSeq || 0) + 1;
     v.removeAllSurfaces();
+    this.say('');
     v.setStyle({}, {});
     var rec = { chain: this.receptor, hetflag: false };
     if (mode === 'ribbon') {
       v.setStyle(rec, { cartoon: { color: c.receptor } });
     } else if (mode === 'surface') {
       v.setStyle(rec, { cartoon: { color: c.receptor, opacity: 0.35 } });
-      v.addSurface(this.$3D.SurfaceType.MS, { color: c.receptor, opacity: 0.8 }, rec, rec);
+      // Large receptors take a moment to mesh, so say so rather than show an empty stage.
+      var pending = v.addSurface(this.$3D.SurfaceType.MS, { color: c.receptor, opacity: 0.8 }, rec, rec);
+      if (pending && typeof pending.then === 'function') {
+        this.say('Computing the surface…');
+        pending.then(function () {
+          if (seq !== self.drawSeq) return;
+          self.say('');
+          v.render();
+        });
+      }
     } else if (mode === 'pocket') {
       v.setStyle(rec, { cartoon: { color: c.receptor, opacity: 0.22 } });
       if (this.pocketSel) v.addStyle(this.pocketSel, { stick: { radius: 0.16, colorscheme: c.pocket } });
