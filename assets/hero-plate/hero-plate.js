@@ -287,7 +287,14 @@
     stage.addEventListener('wheel', function (ev) {
       if (!(self.engaged || ev.ctrlKey || ev.metaKey)) ev.stopPropagation();
     }, { capture: true, passive: true });
-    stage.addEventListener('pointerdown', function () { self.engaged = true; });
+    // 3Dmol cancels mousedown, which also cancels the browser's own focus-on-click, so the
+    // arrow keys would do nothing after a click. Focus the stage by hand.
+    stage.addEventListener('pointerdown', function (ev) {
+      self.engaged = true;
+      if (ev.target !== stage && !(ev.target.closest && ev.target.closest('button'))) {
+        try { stage.focus({ preventScroll: true }); } catch (e) { stage.focus(); }
+      }
+    });
     stage.addEventListener('focusout', function (ev) {
       if (!stage.contains(ev.relatedTarget)) self.engaged = false;
     });
@@ -334,9 +341,12 @@
     if (!dur(1)) this.viewer.render();
   };
 
+  // Back to the view the plate opened on: orientation as well as zoom. 3Dmol's zoomTo keeps
+  // the current rotation, so the starting quaternion is restored first.
   Plate.prototype.reset = function () {
     if (!this.viewer) return;
-    this.frame(dur(500));
+    if (this.home) this.viewer.setView(this.home);
+    this.frame();
   };
 
   // ── loading ───────────────────────────────────────────────────────────────
@@ -371,7 +381,8 @@
         self.model = self.viewer.addModel(text, 'cif');
         self.analyse($3D);
         self.draw();
-        self.frame(0);
+        self.frame();
+        self.home = self.viewer.getView();
         self.say('');
         self.fig.classList.add('is-ready');
         self.setToolsEnabled(true);
@@ -419,6 +430,11 @@
     // Frame on the first copy of the ligand (homo-oligomers carry several).
     var first = this.lig ? v.selectedAtoms(this.lig)[0] : null;
     this.ligFocus = first ? { resn: d.ligand, chain: first.chain, resi: first.resi } : null;
+    // Pocket view stands next to that one copy: its own lining residues, not every site's.
+    this.siteSel = this.ligFocus ? {
+      chain: this.receptor, hetflag: false, byres: true,
+      within: { distance: POCKET_A, sel: this.ligFocus },
+    } : null;
   };
 
   Plate.prototype.colours = function () {
@@ -462,26 +478,33 @@
       }
     } else if (mode === 'pocket') {
       v.setStyle(rec, { cartoon: { color: c.receptor, opacity: 0.22 } });
-      if (this.pocketSel) v.addStyle(this.pocketSel, { stick: { radius: 0.16, colorscheme: c.pocket } });
+      if (this.siteSel) v.addStyle(this.siteSel, { stick: { radius: 0.16, colorscheme: c.pocket } });
     }
     if (this.others.length && mode !== 'pocket') {
       v.setStyle({ chain: this.others, hetflag: false }, { cartoon: { color: c.muted, opacity: 0.3 } });
     }
     if (this.lig) {
-      v.setStyle(this.lig, { stick: { radius: mode === 'pocket' ? 0.24 : 0.2, colorscheme: c.ligand } });
+      v.setStyle(this.lig, { stick: { radius: 0.2, colorscheme: c.ligand } });
+      if (mode === 'pocket' && this.ligFocus) v.setStyle(this.ligFocus, { stick: { radius: 0.24, colorscheme: c.ligand } });
     }
     v.render();
   };
 
   // Ribbon and surface frame the receptor; pocket frames the ligand and its neighbours.
-  Plate.prototype.frame = function (ms) {
+  // 3Dmol's zoomTo fits the vertical field of view only, so on a portrait stage (phones, the
+  // narrow hero column) the molecule ran off both sides. Zoom out by the aspect ratio when
+  // the stage is taller than wide, and leave a margin either way.
+  Plate.prototype.frame = function () {
     var v = this.viewer;
     if (this.mode === 'pocket' && this.ligFocus) {
-      v.zoomTo({ or: [this.ligFocus, this.pocketSel] }, ms);
+      v.zoomTo({ or: [this.ligFocus, this.siteSel] }, 0);
     } else {
-      v.zoomTo({ chain: this.receptor, hetflag: false }, ms);
+      v.zoomTo({ chain: this.receptor, hetflag: false }, 0);
     }
-    if (!ms) v.render();
+    var w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    var aspect = w && h ? w / h : 1;
+    v.zoom(0.92 * Math.min(1, aspect), 0);
+    v.render();
   };
 
   Plate.prototype.setMode = function (m) {
@@ -491,7 +514,7 @@
     for (var k in this.modeBtns) this.modeBtns[k].setAttribute('aria-pressed', k === m ? 'true' : 'false');
     this.fig.setAttribute('data-mode', m);
     this.draw();
-    if (reframe) this.frame(dur(500));
+    if (reframe) this.frame();
     if (this.entry) this.caption(this.entry);
   };
 
