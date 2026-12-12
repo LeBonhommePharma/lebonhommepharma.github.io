@@ -56,13 +56,19 @@
   </div>
 
   <script>
+    // The registry lives in FlexAIDdS (docs/entropy-help/audits/audits.json);
+    // this site has no docs/ tree, so read it from the engine repo's main.
+    const REGISTRY = 'https://raw.githubusercontent.com/LeBonhommePharma/FlexAIDdS/main/docs/entropy-help/audits/audits.json';
+    const REGISTRY_PAGE = 'https://github.com/LeBonhommePharma/FlexAIDdS/blob/main/docs/entropy-help/audits/audits.json';
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = (u) => (/^https:\/\//.test(u || '') ? esc(u) : '');
+
     async function loadAudits() {
       const tbody = document.getElementById('audits-tbody');
       try {
-        // Relative path works when served from the same directory structure
-        const response = await fetch('../docs/entropy-help/audits/audits.json');
-        if (!response.ok) throw new Error('Failed to load audits.json');
-        
+        const response = await fetch(REGISTRY, { cache: 'no-cache' });
+        if (!response.ok) throw new Error('registry returned ' + response.status);
+
         const data = await response.json();
         const audits = data.audits || [];
 
@@ -74,26 +80,32 @@
         }
 
         audits.forEach(audit => {
+          // Registry v2 records carry status/claim and no numbers until an
+          // artifact is deposited; v1 records carried the numbers directly.
+          const verdict = audit.verdict || audit.status || '';
+          const f = audit.f_config_kcal_mol != null ? audit.f_config_kcal_mol : '—';
+          const sc = audit.s_config_kcal_mol_K != null ? audit.s_config_kcal_mol_K : '—';
+          const links = [];
+          if (safeUrl(audit.json_url)) links.push(`<a href="${safeUrl(audit.json_url)}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">JSON</a>`);
+          if (safeUrl(audit.md_url)) links.push(`<a href="${safeUrl(audit.md_url)}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">MD</a>`);
+          if (!links.length) links.push(`<a href="${REGISTRY_PAGE}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">Registry</a>`);
+          const ok = /CORRECTION|REPRODUCIBLE|PUBLISHED|COMPLETE/.test(verdict);
           const row = document.createElement('tr');
           row.innerHTML = `
-            <td class="px-6 py-4 font-mono text-xs">${audit.id}</td>
-            <td class="px-6 py-4">${audit.target}</td>
-            <td class="px-6 py-4 font-medium text-emerald-700">${audit.f_config_kcal_mol}</td>
-            <td class="px-6 py-4">${audit.s_config_kcal_mol_K}</td>
+            <td class="px-6 py-4 font-mono text-xs">${esc(audit.id)}</td>
+            <td class="px-6 py-4">${esc(audit.target)}</td>
+            <td class="px-6 py-4 font-medium text-emerald-700">${esc(f)}</td>
+            <td class="px-6 py-4">${esc(sc)}</td>
             <td class="px-6 py-4">
-              <span class="text-xs px-2 py-0.5 rounded ${audit.verdict.includes('CORRECTION') ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}">
-                ${audit.verdict}
-              </span>
+              <span class="text-xs px-2 py-0.5 rounded ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${esc(verdict)}</span>
+              ${audit.claim ? `<div class="mt-1 text-[11px] text-slate-500">${esc(audit.claim)}</div>` : ''}
             </td>
-            <td class="px-6 py-4 text-xs space-x-2">
-              <a href="${audit.json_url}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">JSON</a>
-              <a href="${audit.md_url}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">MD</a>
-            </td>
+            <td class="px-6 py-4 text-xs space-x-2">${links.join(' ')}</td>
           `;
           tbody.appendChild(row);
         });
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-red-500">Failed to load audits: ${err.message}. <a href="https://github.com/LeBonhommePharma/FlexAIDdS/tree/main/docs/entropy-help/audits" class="underline">View on GitHub</a></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-red-500">Failed to load audits: ${esc(err.message)}. <a href="${REGISTRY_PAGE}" class="underline">View the registry on GitHub</a></td></tr>`;
       }
     }
 

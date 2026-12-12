@@ -33,15 +33,3 @@
 # the deck without bundling the runtime and this suppression evaporates.
 /benchmark/deck_assets/*.js	[requires=window\.FLEX_RAW\s*=]	dead fallback; live only if the bundled deck runtime disappears
 
-# ---------------------------------------------------------------------------
-# /entropy-help/ledger.html — KNOWN BROKEN, NOT a false positive.
-#
-# ledger.html does `await fetch('../docs/entropy-help/audits/audits.json')`.
-# There is no docs/ directory in this repo, so the audit table is permanently
-# empty. It fails soft (try/catch + response.ok), so it is not the 200-page-
-# renders-nothing class this gate exists to stop — but it IS broken.
-#
-# Allowlisted so the gate can ship green on a repo that already has this defect.
-# It is reprinted under [WARN] ALLOWLISTED on every single run. Delete this line
-# the moment the JSON is published or the fetch is removed.
-/docs/entropy-help/audits/audits.json	tracked defect: docs/ does not exist in this repo; ledger audit table is always empty
