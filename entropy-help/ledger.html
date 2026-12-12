@@ -13,25 +13,26 @@
 <link rel="stylesheet" href="/interaction.css">
 </head>
 <body class="bg-slate-50 text-slate-900">
-  <div class="max-w-5xl mx-auto px-6 py-8">
-    <div class="flex items-center justify-between mb-8">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-y-2 mb-8">
       <div>
-        <div class="flex items-center gap-x-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div class="font-semibold text-2xl tracking-tight">entropy.help</div>
           <div class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-mono">PUBLIC LEDGER v0</div>
         </div>
         <div class="text-slate-600 text-sm">Transparent thermodynamic audits for molecular docking</div>
       </div>
-      <a href="index.html" class="text-sm text-blue-600 hover:underline">← Back to landing</a>
-      <a href="request.html" class="text-sm text-emerald-600 hover:underline ml-4">Request new audit →</a>
+      <a href="index.html" class="inline-block py-1 text-sm text-blue-600 hover:underline">← Back to landing</a>
+      <a href="request.html" class="inline-block py-1 text-sm text-emerald-600 hover:underline ml-4">Request new audit →</a>
       <span class="text-xs text-emerald-600 ml-4">Domain: entropy.help (pending registration)</span>
     </div>
 
     <h1 class="text-3xl font-semibold tracking-tight mb-2">Public Audit Ledger</h1>
     <p class="text-slate-600 max-w-2xl mb-8">All audits are computed from the raw TotalSampledPartitionFunction over the complete conformational ensemble. Every report includes full provenance and Gate 5/6 verification.</p>
 
-    <div id="ledger-container" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <table class="w-full text-sm">
+    <!-- Six columns do not fit a phone: the frame scrolls, the page does not. -->
+    <div id="ledger-container" class="bg-white border border-slate-200 rounded-xl overflow-x-auto" tabindex="0" role="region" aria-label="Audit ledger table">
+      <table class="w-full min-w-[720px] text-sm">
         <thead>
           <tr class="bg-slate-100 text-left">
             <th class="px-6 py-3 font-medium">Audit ID</th>
@@ -50,7 +51,7 @@
 
     <div class="mt-6 text-xs text-slate-500">
       More audits will be added automatically when new reports are published. 
-      <a href="https://github.com/LeBonhommePharma/FlexAIDdS/tree/feature/thermo-totalsampled-a21/docs/entropy-help/audits" class="underline" target="_blank">Browse full audit directory on GitHub</a>.
+      <a href="https://github.com/LeBonhommePharma/FlexAIDdS/tree/feature/thermo-totalsampled-a21/docs/entropy-help/audits" class="underline" target="_blank" rel="noopener">Browse full audit directory on GitHub</a>.
     </div>
   </div>
 
@@ -85,8 +86,8 @@
               </span>
             </td>
             <td class="px-6 py-4 text-xs space-x-2">
-              <a href="${audit.json_url}" class="text-blue-600 hover:underline" target="_blank">JSON</a>
-              <a href="${audit.md_url}" class="text-blue-600 hover:underline" target="_blank">MD</a>
+              <a href="${audit.json_url}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">JSON</a>
+              <a href="${audit.md_url}" class="inline-block py-1 text-blue-600 hover:underline" target="_blank" rel="noopener">MD</a>
             </td>
           `;
           tbody.appendChild(row);

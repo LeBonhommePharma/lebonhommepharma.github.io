@@ -32,18 +32,18 @@ function HeroSection() {
 
         <div className="equation">
           <p className="equation-text">
-            <span style={{ color: "#FF9300" }}>ΔG</span>
-            <span style={{ color: "#8D8CB0" }}> = </span>
-            <span style={{ color: "#45E0A8" }}>ΔH</span>
-            <span style={{ color: "#8D8CB0" }}> − </span>
-            <span style={{ color: "#8B5CF6" }}>TΔS</span>
+            <span style={{ color: "var(--tangerine-fg)" }}>ΔG</span>
+            <span style={{ color: "var(--fg-muted)" }}> = </span>
+            <span style={{ color: "var(--mint-fg)" }}>ΔH</span>
+            <span style={{ color: "var(--fg-muted)" }}> − </span>
+            <span style={{ color: "var(--violet-fg)" }}>TΔS</span>
           </p>
         </div>
 
         <div className="hero-stats">
-          <FactStat value="CF" color="#45E0A8" label="RANKS POSES · VORONOI CONTACT FUNCTION" />
-          <FactStat value="tENCoM"   color="#00A2FF" label="VIBRATIONAL ENTROPY ΔS_vib" />
-          <FactStat value="CF units" color="#DCDCE4" label="ΔG · ΔH · −TΔS DIAGNOSTICS, NOT kcal/mol" />
+          <FactStat value="CF" color="var(--mint-fg)" label="RANKS POSES · VORONOI CONTACT FUNCTION" />
+          <FactStat value="tENCoM"   color="var(--aqua-fg)" label="VIBRATIONAL ENTROPY ΔS_vib" />
+          <FactStat value="CF units" color="var(--magnesium-fg)" label="ΔG · ΔH · −TΔS DIAGNOSTICS, NOT kcal/mol" />
         </div>
 
         <div className="hero-badges">
@@ -227,8 +227,8 @@ function BindingSection() {
           <p style={{ fontSize: "13px", color: "var(--fg-muted)", lineHeight: 1.6 }}>{p.desc}</p>
           <div className="thermo-row">
             <div><span style={{ color: "var(--fg-muted)" }}>TΔS = </span><span style={{ color: "#EC4899" }}>{p.ds}</span></div>
-            <div><span style={{ color: "var(--fg-muted)" }}>ΔH = </span><span style={{ color: "#45E0A8" }}>{p.dh}</span></div>
-            <div><span style={{ color: "var(--fg-muted)" }}>ΔG = </span><span style={{ color: "#FF9300", fontWeight: 700 }}>{p.dg}</span></div>
+            <div><span style={{ color: "var(--fg-muted)" }}>ΔH = </span><span style={{ color: "var(--mint-fg)" }}>{p.dh}</span></div>
+            <div><span style={{ color: "var(--fg-muted)" }}>ΔG = </span><span style={{ color: "var(--tangerine-fg)", fontWeight: 700 }}>{p.dg}</span></div>
           </div>
         </div>
       </div>

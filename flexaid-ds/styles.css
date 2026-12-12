@@ -61,9 +61,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .nav-brand img { width: 26px; height: 26px; }
 .nav-brand .word {
   font-family: var(--font-mono); font-weight: 700;
-  color: var(--teal); font-size: 14px; letter-spacing: 0.02em;
+  color: var(--mint-fg); font-size: 14px; letter-spacing: 0.02em;
 }
-.nav-brand .word .delta { color: var(--gold); }
+.nav-brand .word .delta { color: var(--tangerine-fg); }
 .nav-links { display: none; align-items: center; gap: 14px; }
 @media (min-width: 900px) { .nav-links { display: flex; } }
 .nav-link, .nav-links button.nav-link {
@@ -71,9 +71,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--fg-muted); transition: color 0.2s;
   background: none; border: none; padding: 0; cursor: pointer;
 }
-.nav-link:hover, .nav-links button.nav-link:hover, .nav-link.active { color: var(--teal); }
+.nav-link:hover, .nav-links button.nav-link:hover, .nav-link.active { color: var(--mint-fg); }
 .nav-links .gh { display: flex; align-items: center; color: var(--fg-muted); }
-.nav-links .gh:hover { color: var(--teal); }
+.nav-links .gh:hover { color: var(--mint-fg); }
 
 .nav-mobile-btn {
   display: flex; align-items: center; justify-content: center;
@@ -98,7 +98,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .nav-mobile-menu a:hover,
 .nav-mobile-menu button:hover,
-.nav-mobile-menu .active { color: var(--teal); background: var(--teal-06); }
+.nav-mobile-menu .active { color: var(--mint-fg); background: var(--teal-06); }
 
 /* ───── HERO ───── */
 .hero {
@@ -149,7 +149,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .hero-tagline-top {
   font-family: var(--font-mono); font-size: 10px;
-  letter-spacing: 0.30em; text-transform: uppercase; color: var(--terra);
+  letter-spacing: 0.30em; text-transform: uppercase; color: var(--violet-fg);
   margin-bottom: 1.5rem;
 }
 .hero-title {
@@ -200,21 +200,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .badge {
   font-family: var(--font-mono); font-size: 10px; padding: 4px 12px;
   border-radius: 3px; border: 1px solid var(--teal-20);
-  background: var(--teal-06); color: var(--teal); white-space: nowrap;
+  background: var(--teal-06); color: var(--mint-fg); white-space: nowrap;
 }
-.badge.terra { border-color: rgba(139,92,246,0.46); background: var(--terra-10); color: var(--terra); }
-.badge.gold  { border-color: rgba(255,147,0,0.46); background: var(--gold-10); color: var(--gold); }
+.badge.terra { border-color: rgba(139,92,246,0.46); background: var(--terra-10); color: var(--violet-fg); }
+.badge.gold  { border-color: rgba(255,147,0,0.46); background: var(--gold-10); color: var(--tangerine-fg); }
 .badge.ga    { border-color: rgba(58,166,179,0.46); background: rgba(58,166,179,0.10); color: #8EEFC9; }
 .badge.cuda  { border-color: rgba(118,185,0,0.46);  background: rgba(118,185,0,0.10);  color: #9AE635; }
 .badge.metal { border-color: rgba(90,200,250,0.46); background: rgba(90,200,250,0.10); color: #7DD3FC; }
 .badge.rocm  { border-color: rgba(237,28,36,0.46);  background: rgba(237,28,36,0.10);  color: #F87171; }
-.badge.avx   { border-color: rgba(69,224,168,0.46); background: rgba(69,224,168,0.10); color: #45E0A8; }
+.badge.avx   { border-color: rgba(69,224,168,0.46); background: rgba(69,224,168,0.10); color: var(--mint-fg); }
 
 /* Drug of the Day as a hero badge (same row as C++26, CUDA, etc.) */
 .badge.drug {
   border-color: rgba(255,147,0,0.55);
   background: rgba(255,147,0,0.12);
-  color: #FF9300;
+  color: var(--tangerine-fg);
   font-weight: 600;
   text-decoration: none;
 }
@@ -242,7 +242,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 0 24px color-mix(in srgb, #8B5CF6 50%, transparent); transform: translateY(-1px); }
 .btn-primary:active { transform: translateY(0); }
 .btn-outline { background: transparent; color: var(--fg); border: 1px solid var(--teal-20); }
-.btn-outline:hover { border-color: #45E0A8; color: #45E0A8; transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 0 18px color-mix(in srgb, #45E0A8 30%, transparent); }
+.btn-outline:hover { border-color: var(--mint-fg); color: var(--mint-fg); transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 0 18px color-mix(in srgb, #45E0A8 30%, transparent); }
 .btn-outline:active { transform: translateY(0); }
 
 /* ───── KEYWORD SPECTRUM ───── */
@@ -268,7 +268,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .section-divider { height: 1px; background: linear-gradient(to right, transparent, rgba(69,224,168,0.2), transparent); }
 .section-label {
   font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.20em;
-  text-transform: uppercase; color: var(--terra); margin-bottom: 12px;
+  text-transform: uppercase; color: var(--violet-fg); margin-bottom: 12px;
 }
 .section-h2 {
   font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700;
@@ -289,7 +289,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding: 14px 18px; border-radius: 0 8px 8px 0;
   font-size: 0.95rem; line-height: 1.7; color: var(--fg);
 }
-.note-callout strong { color: var(--gold); font-weight: 600; }
+.note-callout strong { color: var(--tangerine-fg); font-weight: 600; }
 
 /* Feature grid */
 .features-grid {
@@ -308,9 +308,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .feature-card.terra-card:hover { border-color: var(--terra-35);      box-shadow: 0 0 20px rgba(139,92,246,0.10); }
 .feature-card.gold-card:hover  { border-color: rgba(255,147,0,0.35); box-shadow: 0 0 20px rgba(255,147,0,0.10); }
 .feature-card h3 { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-.feature-card.teal-card h3  { color: var(--teal); }
-.feature-card.terra-card h3 { color: var(--terra); }
-.feature-card.gold-card h3  { color: var(--gold); }
+.feature-card.teal-card h3  { color: var(--mint-fg); }
+.feature-card.terra-card h3 { color: var(--violet-fg); }
+.feature-card.gold-card h3  { color: var(--tangerine-fg); }
 .feature-card ul { list-style: none; }
 .feature-card li {
   font-size: 12px; color: var(--fg-muted); line-height: 1.6;
@@ -334,7 +334,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .arch-step-num { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em; color: var(--fg-muted); text-transform: uppercase; margin-bottom: 6px; }
 .arch-step-title { font-family: var(--font-mono); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .arch-step-desc { font-size: 11px; color: var(--fg-muted); line-height: 1.5; }
-.arch-arrow { position: absolute; color: var(--teal); font-size: 14px; }
+.arch-arrow { position: absolute; color: var(--mint-fg); font-size: 14px; }
 .arch-step .arch-arrow { bottom: -12px; left: 50%; transform: translateX(-50%); }
 @media (min-width: 768px) {
   .arch-step .arch-arrow { bottom: auto; right: -10px; left: auto; top: 50%; transform: translateY(-50%); }
@@ -351,8 +351,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding: 8px 16px; color: var(--fg-muted);
   transition: all 0.2s; border-bottom: 2px solid transparent;
 }
-.install-tab:hover { color: #45E0A8; }
-.install-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+.install-tab:hover { color: var(--mint-fg); }
+.install-tab.active { color: var(--mint-fg); border-bottom-color: var(--mint-fg); }
 .code-box {
   font-family: var(--font-mono); font-size: 12px;
   background: var(--teal-06); border-left: 3px solid var(--teal);
@@ -360,9 +360,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   line-height: 1.8; overflow-x: auto;
 }
 .code-box .cmt { color: rgba(138,147,168,0.6); }
-.code-box .cmd { color: var(--teal); }
-.code-box .kw  { color: var(--terra); }
-.code-box .str { color: var(--gold); }
+.code-box .cmd { color: var(--mint-fg); }
+.code-box .kw  { color: var(--violet-fg); }
+.code-box .str { color: var(--tangerine-fg); }
 
 /* Benchmark table */
 .bench-table-wrap { overflow-x: auto; }
@@ -373,12 +373,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--fg-muted); font-weight: 600; font-size: 11px;
   letter-spacing: 0.08em; text-transform: uppercase;
 }
-.bench-table th.h { color: var(--gold); }
+.bench-table th.h { color: var(--tangerine-fg); }
 .bench-table td {
   padding: 12px 16px; border-bottom: 1px solid rgba(69,224,168,0.05); color: var(--fg-muted);
 }
 .bench-table td:first-child { color: var(--fg); font-size: 12px; }
-.bench-table td.h { color: var(--gold); font-weight: 700; text-shadow: 0 0 12px rgba(255,147,0,0.3); }
+.bench-table td.h { color: var(--tangerine-fg); font-weight: 700; text-shadow: 0 0 12px rgba(255,147,0,0.3); }
 .bench-table tr:hover { background: var(--teal-06); }
 
 /* Entropy meter (fixed side widget) */
@@ -413,15 +413,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .footer-inner { max-width: 1152px; margin: 0 auto; padding: 2rem 1.5rem; }
 .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
-.footer-brand .word { font-family: var(--font-mono); font-weight: 700; color: var(--teal); font-size: 14px; }
-.footer-brand .word .delta { color: var(--gold); }
+.footer-brand .word { font-family: var(--font-mono); font-weight: 700; color: var(--mint-fg); font-size: 14px; }
+.footer-brand .word .delta { color: var(--tangerine-fg); }
 .footer-links { display: flex; gap: 1rem; flex-wrap: wrap; }
 .footer-links a { font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); transition: color 0.2s; }
-.footer-links a:hover { color: var(--teal); }
+.footer-links a:hover { color: var(--mint-fg); }
 .footer-bottom { margin-top: 1.5rem; padding-top: 1rem; text-align: center; border-top: 1px solid rgba(69,224,168,0.08); }
 .footer-cite { font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); line-height: 1.6; }
 .footer-eq { font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted); margin-top: 6px; }
-.footer-eq .gold { color: var(--gold); }
+.footer-eq .gold { color: var(--tangerine-fg); }
 
 
 /* ─── Architecture sub-cards ─── */
@@ -436,7 +436,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .arch-sub-card h4 {
   font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-  color: var(--gold); margin-bottom: 6px;
+  color: var(--tangerine-fg); margin-bottom: 6px;
 }
 .arch-sub-card p { font-size: 11px; color: var(--fg-muted); line-height: 1.5; }
 
@@ -461,9 +461,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--fg-muted); transition: all 0.2s;
 }
 .binding-phase-btn:hover { border-color: rgba(69,224,168,0.3); color: var(--fg); }
-.binding-phase-btn.active-diff { background: rgba(139,92,246,0.18); color: var(--terra); border-color: rgba(139,92,246,0.55); }
-.binding-phase-btn.active-enc { background: rgba(69,224,168,0.12); color: var(--teal); border-color: rgba(69,224,168,0.5); }
-.binding-phase-btn.active-bind { background: rgba(255,147,0,0.12); color: var(--gold); border-color: rgba(255,147,0,0.5); }
+.binding-phase-btn.active-diff { background: rgba(139,92,246,0.18); color: var(--violet-fg); border-color: rgba(139,92,246,0.55); }
+.binding-phase-btn.active-enc { background: rgba(69,224,168,0.12); color: var(--mint-fg); border-color: rgba(69,224,168,0.5); }
+.binding-phase-btn.active-bind { background: rgba(255,147,0,0.12); color: var(--tangerine-fg); border-color: rgba(255,147,0,0.5); }
 .binding-desc {
   margin-top: 1rem; padding: 1rem; border-radius: 8px; transition: all 0.5s;
 }
@@ -484,7 +484,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .module-chip:hover { border-color: #45E0A8; transform: translateX(4px); background: color-mix(in srgb, #45E0A8 8%, transparent); }
 .module-chip .module-name {
   font-family: var(--font-mono); font-size: 12px;
-  font-weight: 600; color: var(--gold); margin-bottom: 2px;
+  font-weight: 600; color: var(--tangerine-fg); margin-bottom: 2px;
 }
 .module-chip .module-desc {
   font-size: 11px; color: var(--fg-muted); line-height: 1.4;
@@ -509,7 +509,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--tangerine-fg);
   background: rgba(255,147,0,0.14);
   border: 1px solid rgba(255,147,0,0.38);
   border-radius: 10px;
@@ -518,7 +518,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .stat-item .stat-value {
   font-family: var(--font-mono); font-size: 1.75rem;
-  font-weight: 700; color: var(--teal);
+  font-weight: 700; color: var(--mint-fg);
 }
 .stat-item .stat-value--milestone {
   background: linear-gradient(135deg, #FF9300 0%, #45E0A8 100%);
@@ -555,14 +555,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .cmake-table th {
   text-align: left; padding: 8px 12px;
   border-bottom: 1px solid var(--teal-15);
-  color: var(--teal); font-weight: 600;
+  color: var(--mint-fg); font-weight: 600;
 }
 .cmake-table td {
   padding: 8px 12px;
   border-bottom: 1px solid rgba(69,224,168,0.05);
   color: var(--fg-muted);
 }
-.cmake-table td:first-child { color: var(--gold); }
+.cmake-table td:first-child { color: var(--tangerine-fg); }
 .cmake-table td code {
   background: var(--teal-06); padding: 2px 6px; border-radius: 3px;
   font-size: 11px;
@@ -630,7 +630,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.05em;
-  color: var(--teal);
+  color: var(--mint-fg);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -653,14 +653,68 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .hero-stats { gap: 1.25rem; }
   .hero-stat-value { font-size: 1.85rem; }
   .hero-badges { gap: 6px; }
-  .badge { font-size: 9px; padding: 3px 8px; }
+  .badge { font-size: 11px; padding: 4px 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .badge.drug .drug-series { font-size: 10px; }
   .hero-ctas { flex-direction: column; align-items: stretch; }
   .hero-ctas .btn { justify-content: center; }
   .modules-grid { grid-template-columns: 1fr; }
   .entropy-meter { display: none !important; }
   .bench-table { font-size: 11px; }
   .bench-table th, .bench-table td { padding: 8px 10px; }
+
+  /* Labels the system sets at --fs-tag (10px) carry real content here, so on a
+     phone they sit at 11px. Desktop density is untouched. */
+  .hero-tagline-top, .hero-stat-label, .section-label, .arch-step-num,
+  .stat-item .stat-label, .stat-milestone-badge, .lang-legend-item, .footer-eq { font-size: 11px; }
+
+  /* CMake options: three mono columns in 342px. Tighter cells, and only the
+     prose column may break inside a word. */
+  .cmake-table { font-size: 11px; }
+  .cmake-table th, .cmake-table td { padding: 6px 8px; }
+  .cmake-table th:last-child, .cmake-table td:last-child { overflow-wrap: anywhere; }
+  .code-box { padding: 12px 14px; }
 }
+
+/* ─── Narrow nav: theme switch beside the menu button, menu never taller than the screen ─── */
+.nav-theme-mobile { display: inline-flex; align-items: center; margin-left: auto; margin-right: 10px; }
+@media (min-width: 900px) { .nav-theme-mobile { display: none; } }
+.nav-mobile-menu {
+  max-height: calc(100vh - 56px); max-height: calc(100svh - 56px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+
+/* ─── Touch targets (WCAG 2.2 SC 2.5.8). Coarse pointers only: mouse density is unchanged ─── */
+@media (pointer: coarse) {
+  .nav-link, .nav-links button.nav-link, .nav-links .gh {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px;
+  }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 32px; }
+  .install-tab, .binding-phase-btn { min-height: 40px; }
+  .badge.drug { display: inline-flex; align-items: center; min-height: 28px; }
+}
+
+/* ─── Light theme ───
+   Text colours above already resolve through the --*-fg twins. What is left
+   is what was typed for the ink ground: the gradients, the footer, and the
+   outline button, whose resting colour interaction.css pins to a dark-theme
+   fallback. Same hues, relit; nothing here applies in dark. */
+[data-theme="light"] .btn-outline { color: var(--fg); }
+[data-theme="light"] .site-footer { background: var(--bg-panel); }
+[data-theme="light"] .kw {
+  background-image: linear-gradient(90deg, var(--violet-fg), var(--tangerine-fg), var(--mint-fg), var(--violet-fg));
+}
+[data-theme="light"] .gradient-tg,
+[data-theme="light"] .stat-item .stat-value--milestone {
+  background-image: linear-gradient(135deg, var(--mint-fg), var(--tangerine-fg));
+}
+[data-theme="light"] .gradient-rg { background-image: linear-gradient(135deg, var(--violet-fg), var(--tangerine-fg)); }
+[data-theme="light"] .hero-title .gold { background-image: linear-gradient(135deg, var(--tangerine-fg), var(--tangerine-fg)); }
+[data-theme="light"] .badge.ga { color: var(--mint-fg); }
+[data-theme="light"] .badge.cuda,
+[data-theme="light"] .badge.metal,
+[data-theme="light"] .badge.rocm { color: var(--fg); }
+[data-theme="light"] .badge.drug:hover { color: var(--tangerine-fg); }
+[data-theme="light"] .code-box .cmt { color: var(--fg-muted); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

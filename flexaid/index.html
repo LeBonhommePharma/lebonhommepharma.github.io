@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/favicon-flexaid-ds.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=IBM\+Plex\+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/tokens.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,6 +25,7 @@
       color: var(--fg);
       line-height: 1.6;
       min-height: 100vh;
+      min-height: 100svh;
       overflow-x: hidden;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
@@ -65,8 +66,10 @@
     }
     @media (max-width: 860px) { .beat-mic { grid-template-columns: 1fr; } }
 
-    .beat-visual { position: relative; }
-    #beat-canvas { width: 100%; height: 220px; border-radius: 10px; background: #05080d; border: 1px solid rgba(69,224,168,0.1); }
+    /* min-width:0 — the script pins the canvas to a px width, and a grid item
+       will not shrink below its content without it (rotate, split view). */
+    .beat-visual { position: relative; min-width: 0; }
+    #beat-canvas { display: block; max-width: 100%; width: 100%; height: 220px; border-radius: 10px; background: #05080d; border: 1px solid rgba(69,224,168,0.1); }
     .beat-label { font-size: .7rem; color: var(--muted); margin-top: .5rem; letter-spacing: .08em; text-transform: uppercase; }
 
     .mic-col {
@@ -105,7 +108,7 @@
     .dotd-name { font-size: 1.35rem; font-weight: 700; margin: .15rem 0; }
     .dotd-meta { color: var(--muted); font-size: .9rem; }
 
-    .links { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .links { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
     .btn {
       display: inline-flex; align-items: center; padding: .55rem 1.1rem; border-radius: 8px;
       font-size: .9rem; font-weight: 600; border: 1px solid var(--border);
@@ -114,6 +117,27 @@
     .btn-ghost { color: var(--fg); }
 
     .footer { padding: 2rem 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; text-align: center; }
+
+    .mic:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+
+    /* Five mono links do not fit beside the brand below ~900px: the links take
+       their own row and wrap. On a phone that is three rows, too tall to keep
+       stuck to the top, so there the bar scrolls away with the page. */
+    @media (max-width: 900px) {
+      .nav { height: auto; min-height: 56px; flex-wrap: wrap; padding: .5rem 1rem; gap: 0 1rem; }
+      .nav-brand { display: inline-block; padding: .5rem 0; }
+      .nav-links { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 0 1.25rem; }
+      .nav-links a { display: inline-flex; align-items: center; min-height: 40px; }
+    }
+    @media (max-width: 640px) {
+      .nav { position: static; }
+      .hero { padding: 3rem 1rem 2.5rem; }
+      .section { padding: 2.5rem 1rem; }
+      .beat-mic { padding: 1rem; gap: 1.25rem; }
+      .dotd { padding: 1rem; }
+      .dotd-tag, .mic .live { font-size: 11px; }
+      .links .btn { min-height: 44px; }
+    }
   </style>
 <link rel="stylesheet" href="/interaction.css">
 </head>
@@ -125,7 +149,7 @@
       <a href="/entropy-driven/">Entropy-Driven</a>
       <a href="/entropy-docking/">Entropy Docking (full)</a>
       <a href="/drug-of-the-day/">Drug of the Day</a>
-      <a href="https://github.com/LeBonhommePharma/FlexAIDdS" target="_blank">GitHub</a>
+      <a href="https://github.com/LeBonhommePharma/FlexAIDdS" target="_blank" rel="noopener">GitHub</a>
     </div>
   </nav>
 
@@ -150,7 +174,7 @@
         </div>
 
         <div class="mic-col">
-          <div id="mic" class="mic" title="Click to activate live microphone mode — modulates beat amplitude and jitter (simulated signal)">
+          <div id="mic" class="mic" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle live microphone mode" title="Click to activate live microphone mode — modulates beat amplitude and jitter (simulated signal)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 1v11m0 0a3 3 0 0 1 3-3 3 3 0 0 1 3 3m-6 0a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3 3 3 0 0 0 3-3v-1a3 3 0 0 0-3-3"/>
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -161,7 +185,7 @@
             Microphone mode brings the docking ensemble to life.<br>
             Real-time signal → varying tempo &amp; amplitude.
           </div>
-          <div style="font-size:.65rem;color:#FF9300;text-align:center;margin-top:.25rem;">TEMPO SYNC + ENTROPY SIGNAL</div>
+          <div style="font-size:.7rem;color:#FF9300;text-align:center;margin-top:.25rem;">TEMPO SYNC + ENTROPY SIGNAL</div>
         </div>
       </div>
 
@@ -325,9 +349,14 @@
       resizeBeatCanvas();
 
       const mic = document.getElementById('mic');
+      // A div with a click handler is mouse-only; Enter and Space make it a button.
+      mic.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mic.click(); }
+      });
       mic.addEventListener('click', () => {
         micActive = !micActive;
         mic.classList.toggle('active', micActive);
+        mic.setAttribute('aria-pressed', micActive ? 'true' : 'false');
         amplitude = micActive ? 1.6 : 1.0;
         // subtle tempo shift when live
         tempo = micActive ? 118 : 110;
