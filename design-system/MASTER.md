@@ -114,19 +114,24 @@ lightness drops. Hue moves less than 0.3° in every case.
 
 | token | light value | on `#f4f6fb` | Δhue | chroma kept |
 |---|---|---|---|---|
-| `--mint-fg` | `#00815C` | 4.52:1 | +0.21° | 75% |
-| `--violet-fg` | `#8251EA` | 4.50:1 | +0.21° | 100% |
-| `--tangerine-fg` | `#A85F00` | 4.51:1 | +0.05° | 73% |
-| `--firetruck-fg` | `#E4001C` | 4.50:1 | +0.06° | 99% |
-| `--aqua-fg` | `#0076BB` | 4.51:1 | −0.27° | 79% |
-| `--strawberry-fg` | `#DC0078` | 4.50:1 | +0.28° | 96% |
-| `--magnesium-fg` | `#717078` | 4.53:1 | — | 100% |
+| `--mint-fg` | `#00805B` | 4.58:1 | +0.05° | 74% |
+| `--violet-fg` | `#8150E9` | 4.56:1 | +0.14° | 100% |
+| `--tangerine-fg` | `#A75E00` | 4.58:1 | −0.24° | 73% |
+| `--firetruck-fg` | `#E2001C` | 4.57:1 | +0.00° | 98% |
+| `--aqua-fg` | `#0075BB` | 4.56:1 | +0.27° | 79% |
+| `--strawberry-fg` | `#DA0078` | 4.57:1 | −0.13° | 95% |
+| `--magnesium-fg` | `#706F77` | 4.59:1 | — | 100% |
+
+These are the values `tokens.css` ships, solved at its `fg-solve-target` of
+**4.55:1**, a hair above the 4.5 bar so that rounding can never land a twin
+under it. `derive-light.mjs --check` holds this table's source to the solver.
 
 Magnesium is near-achromatic (C ≈ 0.006), so its OKLCH hue angle carries no
 perceptual meaning; the solver's 5.56° figure is numerical noise, not a visible
 change of colour.
 
-Re-solve at any target with `node design-system/derive-light.mjs 4.5`.
+To re-solve at another target, change the `/* fg-solve-target: … */` marker in
+`tokens.css`, then run `node design-system/derive-light.mjs --write`.
 
 The low-alpha washes (`--mint-10` &c.) deliberately stay built from the bright
 hue. As a translucent **background** tint that is correct, and they are never a
@@ -299,7 +304,7 @@ by the `@font-face` block at the top of `tokens.css`. No page needs a font
 | role | token | family | weights | sets |
 |---|---|---|---|---|
 | mono | `--font-mono` | JetBrains Mono | 100–800 (axis) | headings, stats, badges, eyebrows, uppercase labels, code and **every number** |
-| body | `--font-body` | Manrope | 500, 700 (axis 200–800) | prose, and nothing else |
+| body | `--font-body` | Manrope | `--fw-body` 500 for prose, 700 for `<strong>` (axis 200–800) | prose, and nothing else |
 | display | `--font-display` | Space Grotesk | 500, 700 (axis 300–700) | large display setting: a hero line, a poster title, the Bonhomme wordmark |
 | editorial | `--font-editorial` | Instrument Serif *italic* | 400 | one emphasised clause or a pull quote, always `font-style: italic` |
 
@@ -530,7 +535,8 @@ makes "one source of truth" a fact rather than an intention.
 ## Changing a colour
 
 1. Edit `tokens.css`. Nothing else.
-2. `node design-system/derive-light.mjs 4.5` — re-solve the light foreground.
+2. `node design-system/derive-light.mjs --write` — re-solve the light foreground at
+   the `fg-solve-target` marker in `tokens.css` (4.55).
 3. `node design-system/emit.mjs` — regenerate every target.
 4. `node design-system/check-contrast.mjs` — the annotated ratios must be true.
 5. `node design-system/check-raw-hex.mjs` — no colour born outside the source.

@@ -445,6 +445,10 @@
   --fw-500: 500;
   --fw-600: 600;
   --fw-700: 700;
+  /* Prose weight. Manrope's pair weights are 500 and 700; body text
+     sets 500, so it renders as the pairing was approved, and <strong>
+     steps up to 700. Every page's body rule reads this token. */
+  --fw-body: var(--fw-500);
 
   --tracking-tight: -0.02em;
   --tracking-flat:   0;
