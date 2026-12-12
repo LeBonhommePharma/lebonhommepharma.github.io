@@ -1,0 +1,809 @@
+{
+ "drugs": {
+  "2c-b": {
+   "bound": false,
+   "drug": "2C-B",
+   "ligand": "3IQ",
+   "ligandChain": "A",
+   "ligandName": "(3R)-3-methyl-5-(1H-pyrrolo[2,3-b]pyridin-3-yl)-1,2,3,6-tetrahydropyridin-1-ium",
+   "pdb": "7RAN",
+   "series": "026"
+  },
+  "_fallback": {
+   "bound": true,
+   "drug": "Biotin",
+   "ligand": "BTN",
+   "ligandChain": "A",
+   "ligandName": "BIOTIN",
+   "pdb": "1STP",
+   "series": ""
+  },
+  "alprazolam": {
+   "bound": true,
+   "drug": "Alprazolam",
+   "ligand": "08H",
+   "ligandChain": "D",
+   "ligandName": "8-chloro-1-methyl-6-phenyl-4H-[1,2,4]triazolo[4,3-a][1,4]benzodiazepine",
+   "pdb": "6HUO",
+   "series": "033"
+  },
+  "amphetamine": {
+   "bound": false,
+   "drug": "Amphetamine",
+   "ligand": null,
+   "ligandChain": null,
+   "ligandName": null,
+   "pdb": "7XNA",
+   "series": "006"
+  },
+  "aripiprazole": {
+   "bound": true,
+   "drug": "Aripiprazole",
+   "ligand": "9SC",
+   "ligandChain": "R",
+   "ligandName": "7-[4-[4-[2,3-bis(chloranyl)phenyl]piperazin-1-yl]butoxy]-3,4-dihydro-1H-quinolin-2-one",
+   "pdb": "7E2Z",
+   "series": "056"
+  },
+  "buprenorphine": {
+   "bound": false,
+   "drug": "Buprenorphine",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "020"
+  },
+  "bupropion": {
+   "bound": false,
+   "drug": "Bupropion",
+   "ligand": "21B",
+   "ligandChain": "A",
+   "ligandName": "Nortriptyline",
+   "pdb": "4M48",
+   "series": "049"
+  },
+  "buspirone": {
+   "bound": false,
+   "drug": "Buspirone",
+   "ligand": "SRO",
+   "ligandChain": "R",
+   "ligandName": "SEROTONIN",
+   "pdb": "7E2Y",
+   "series": "069"
+  },
+  "caffeine": {
+   "bound": true,
+   "drug": "Caffeine",
+   "ligand": "CFF",
+   "ligandChain": "A",
+   "ligandName": "CAFFEINE",
+   "pdb": "5MZP",
+   "series": "014"
+  },
+  "cbd": {
+   "bound": false,
+   "drug": "CBD",
+   "ligand": "7DY",
+   "ligandChain": "A",
+   "ligandName": "N-[(2S,3S)-4-(4-chlorophenyl)-3-(3-cyanophenyl)butan-2-yl]-2-methyl-2-{[5-(trifluoromethyl)pyridin-2-yl]oxy}propanamide",
+   "pdb": "5U09",
+   "series": "060"
+  },
+  "clonazepam": {
+   "bound": false,
+   "drug": "Clonazepam",
+   "ligand": "DZP",
+   "ligandChain": "B",
+   "ligandName": "7-CHLORO-1-METHYL-5-PHENYL-1,3-DIHYDRO-2H-1,4-BENZODIAZEPIN-2-ONE",
+   "pdb": "6HUP",
+   "series": "034"
+  },
+  "clozapine": {
+   "bound": true,
+   "drug": "Clozapine",
+   "ligand": "VBU",
+   "ligandChain": "R",
+   "ligandName": "Clozapine",
+   "pdb": "8JXV",
+   "series": "057"
+  },
+  "cocaine": {
+   "bound": true,
+   "drug": "Cocaine HCl",
+   "ligand": "COC",
+   "ligandChain": "A",
+   "ligandName": "COCAINE",
+   "pdb": "4XP4",
+   "series": "001"
+  },
+  "codeine": {
+   "bound": false,
+   "drug": "Codeine",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "075"
+  },
+  "diazepam": {
+   "bound": true,
+   "drug": "Diazepam",
+   "ligand": "DZP",
+   "ligandChain": "B",
+   "ligandName": "7-CHLORO-1-METHYL-5-PHENYL-1,3-DIHYDRO-2H-1,4-BENZODIAZEPIN-2-ONE",
+   "pdb": "6HUP",
+   "series": "015"
+  },
+  "diphenhydramine": {
+   "bound": false,
+   "drug": "Diphenhydramine",
+   "ligand": "5EH",
+   "ligandChain": "A",
+   "ligandName": "(3E)-3-(dibenzo[b,e]oxepin-11(6H)-ylidene)-N,N-dimethylpropan-1-amine",
+   "pdb": "3RZE",
+   "series": "067"
+  },
+  "dmt": {
+   "bound": false,
+   "drug": "DMT",
+   "ligand": "U0G",
+   "ligandChain": "A",
+   "ligandName": "4-(2-{[(2-hydroxyphenyl)methyl]amino}ethyl)-2,5-dimethoxybenzonitrile",
+   "pdb": "6WHA",
+   "series": "003"
+  },
+  "donepezil": {
+   "bound": true,
+   "drug": "Donepezil",
+   "ligand": "E20",
+   "ligandChain": "A",
+   "ligandName": "1-BENZYL-4-[(5,6-DIMETHOXY-1-INDANON-2-YL)METHYL]PIPERIDINE",
+   "pdb": "6O4W",
+   "series": "082"
+  },
+  "duloxetine": {
+   "bound": false,
+   "drug": "Duloxetine",
+   "ligand": "8PR",
+   "ligandChain": "A",
+   "ligandName": "Paroxetine",
+   "pdb": "5I6X",
+   "series": "078"
+  },
+  "dxm": {
+   "bound": false,
+   "drug": "Dextromethorphan",
+   "ligand": "JC9",
+   "ligandChain": "D",
+   "ligandName": "(2~{S})-2-(2-chlorophenyl)-2-(methylamino)cyclohexan-1-one",
+   "pdb": "7EU7",
+   "series": "041"
+  },
+  "escitalopram": {
+   "bound": true,
+   "drug": "Escitalopram",
+   "ligand": "68P",
+   "ligandChain": "A",
+   "ligandName": "(1S)-1-[3-(dimethylamino)propyl]-1-(4-fluorophenyl)-1,3-dihydro-2-benzofuran-5-carbonitrile",
+   "pdb": "5I73",
+   "series": "046"
+  },
+  "fentanyl": {
+   "bound": true,
+   "drug": "Fentanyl",
+   "ligand": "7V7",
+   "ligandChain": "M",
+   "ligandName": "N-phenyl-N-[1-(2-phenylethyl)piperidin-4-yl]propanamide",
+   "pdb": "8EF5",
+   "series": "007"
+  },
+  "fluoxetine": {
+   "bound": true,
+   "drug": "Fluoxetine",
+   "ligand": "RFX",
+   "ligandChain": "A",
+   "ligandName": "(3R)-N-methyl-3-phenyl-3-[4-(trifluoromethyl)phenoxy]propan-1-amine",
+   "pdb": "4MM8",
+   "series": "044"
+  },
+  "gabapentin": {
+   "bound": false,
+   "drug": "Gabapentin",
+   "ligand": null,
+   "ligandChain": null,
+   "ligandName": null,
+   "pdb": "7VFS",
+   "series": "080"
+  },
+  "ghb": {
+   "bound": false,
+   "drug": "GHB",
+   "ligand": "2C0",
+   "ligandChain": "A",
+   "ligandName": "baclofen",
+   "pdb": "7C7Q",
+   "series": "037"
+  },
+  "haloperidol": {
+   "bound": true,
+   "drug": "Haloperidol",
+   "ligand": "GMJ",
+   "ligandChain": "A",
+   "ligandName": "4-[4-(4-chlorophenyl)-4-hydroxypiperidin-1-yl]-1-(4-fluorophenyl)butan-1-one",
+   "pdb": "6LUQ",
+   "series": "052"
+  },
+  "hydromorphone": {
+   "bound": false,
+   "drug": "Hydromorphone",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "074"
+  },
+  "ibogaine": {
+   "bound": true,
+   "drug": "Ibogaine",
+   "ligand": "HJM",
+   "ligandChain": "A",
+   "ligandName": "(5beta)-12-methoxyibogamine",
+   "pdb": "6DZV",
+   "series": "031"
+  },
+  "ketamine": {
+   "bound": true,
+   "drug": "Ketamine",
+   "ligand": "JC9",
+   "ligandChain": "D",
+   "ligandName": "(2~{S})-2-(2-chlorophenyl)-2-(methylamino)cyclohexan-1-one",
+   "pdb": "7EU7",
+   "series": "011"
+  },
+  "kratom": {
+   "bound": false,
+   "drug": "Mitragynine",
+   "ligand": "EIG",
+   "ligandChain": "R",
+   "ligandName": "Mitragynine pseudoindoxyl",
+   "pdb": "7T2G",
+   "series": "071"
+  },
+  "lamotrigine": {
+   "bound": true,
+   "drug": "Lamotrigine",
+   "ligand": "IYJ",
+   "ligandChain": "A",
+   "ligandName": "(6M)-6-(2,3-dichlorophenyl)-1,2,4-triazine-3,5-diamine",
+   "pdb": "8THH",
+   "series": "059"
+  },
+  "lisdexamfetamine": {
+   "bound": false,
+   "drug": "Lisdexamfetamine",
+   "ligand": null,
+   "ligandChain": null,
+   "ligandName": null,
+   "pdb": "7XNA",
+   "series": "072"
+  },
+  "lithium": {
+   "bound": false,
+   "drug": "Lithium",
+   "ligand": "ANP",
+   "ligandChain": "A",
+   "ligandName": "PHOSPHOAMINOPHOSPHONIC ACID-ADENYLATE ESTER",
+   "pdb": "1PYX",
+   "series": "058"
+  },
+  "lsd": {
+   "bound": true,
+   "drug": "LSD",
+   "ligand": "7LD",
+   "ligandChain": "A",
+   "ligandName": "(8alpha)-N,N-diethyl-6-methyl-9,10-didehydroergoline-8-carboxamide",
+   "pdb": "6WGT",
+   "series": "005"
+  },
+  "mdma": {
+   "bound": false,
+   "drug": "MDMA",
+   "ligand": "HJM",
+   "ligandChain": "A",
+   "ligandName": "(5beta)-12-methoxyibogamine",
+   "pdb": "6DZV",
+   "series": "002"
+  },
+  "melatonin": {
+   "bound": false,
+   "drug": "Melatonin",
+   "ligand": "JEY",
+   "ligandChain": "A",
+   "ligandName": "N-[2-(5-methoxy-2-phenyl-1H-indol-3-yl)ethyl]acetamide",
+   "pdb": "6ME3",
+   "series": "081"
+  },
+  "memantine": {
+   "bound": true,
+   "drug": "Memantine",
+   "ligand": "377",
+   "ligandChain": "B",
+   "ligandName": "Memantine",
+   "pdb": "7SAD",
+   "series": "043"
+  },
+  "mescaline": {
+   "bound": false,
+   "drug": "Mescaline",
+   "ligand": "3IQ",
+   "ligandChain": "A",
+   "ligandName": "(3R)-3-methyl-5-(1H-pyrrolo[2,3-b]pyridin-3-yl)-1,2,3,6-tetrahydropyridin-1-ium",
+   "pdb": "7RAN",
+   "series": "016"
+  },
+  "methadone": {
+   "bound": false,
+   "drug": "Methadone",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "019"
+  },
+  "methamphetamine": {
+   "bound": true,
+   "drug": "Methamphetamine",
+   "ligand": "B40",
+   "ligandChain": "A",
+   "ligandName": "(2S)-N-methyl-1-phenylpropan-2-amine",
+   "pdb": "4XP6",
+   "series": "010"
+  },
+  "methylphenidate": {
+   "bound": false,
+   "drug": "Methylphenidate",
+   "ligand": "COC",
+   "ligandChain": "A",
+   "ligandName": "COCAINE",
+   "pdb": "4XP4",
+   "series": "023"
+  },
+  "modafinil": {
+   "bound": false,
+   "drug": "Modafinil",
+   "ligand": "COC",
+   "ligandChain": "A",
+   "ligandName": "COCAINE",
+   "pdb": "4XP4",
+   "series": "073"
+  },
+  "morphine": {
+   "bound": false,
+   "drug": "Morphine",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "009"
+  },
+  "naloxone": {
+   "bound": false,
+   "drug": "Naloxone",
+   "ligand": "BF0",
+   "ligandChain": "A",
+   "ligandName": "methyl 4-{[(5beta,6alpha)-17-(cyclopropylmethyl)-3,14-dihydroxy-4,5-epoxymorphinan-6-yl]amino}-4-oxobutanoate",
+   "pdb": "4DKL",
+   "series": "076"
+  },
+  "naltrexone": {
+   "bound": false,
+   "drug": "Naltrexone",
+   "ligand": "BF0",
+   "ligandChain": "A",
+   "ligandName": "methyl 4-{[(5beta,6alpha)-17-(cyclopropylmethyl)-3,14-dihydroxy-4,5-epoxymorphinan-6-yl]amino}-4-oxobutanoate",
+   "pdb": "4DKL",
+   "series": "070"
+  },
+  "nicotine": {
+   "bound": true,
+   "drug": "Nicotine",
+   "ligand": "NCT",
+   "ligandChain": "A",
+   "ligandName": "(S)-3-(1-METHYLPYRROLIDIN-2-YL)PYRIDINE",
+   "pdb": "5KXI",
+   "series": "013"
+  },
+  "nitrous-oxide": {
+   "bound": false,
+   "drug": "Nitrous Oxide",
+   "ligand": "QEL",
+   "ligandChain": "B",
+   "ligandName": "4-[(1R,2S)-2-(4-benzylpiperidin-1-yl)-1-hydroxypropyl]phenol",
+   "pdb": "4PE5",
+   "series": "042"
+  },
+  "olanzapine": {
+   "bound": false,
+   "drug": "Olanzapine",
+   "ligand": "8NU",
+   "ligandChain": "A",
+   "ligandName": "3-[2-[4-(6-fluoranyl-1,2-benzoxazol-3-yl)piperidin-1-yl]ethyl]-2-methyl-6,7,8,9-tetrahydropyrido[1,2-a]pyrimidin-4-one",
+   "pdb": "6CM4",
+   "series": "054"
+  },
+  "oxycodone": {
+   "bound": false,
+   "drug": "Oxycodone",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "018"
+  },
+  "pregabalin": {
+   "bound": false,
+   "drug": "Pregabalin",
+   "ligand": null,
+   "ligandChain": null,
+   "ligandName": null,
+   "pdb": "7VFS",
+   "series": "040"
+  },
+  "propofol": {
+   "bound": true,
+   "drug": "Propofol",
+   "ligand": "PFL",
+   "ligandChain": "B",
+   "ligandName": "2,6-BIS(1-METHYLETHYL)PHENOL",
+   "pdb": "6X3T",
+   "series": "077"
+  },
+  "psilocin": {
+   "bound": false,
+   "drug": "Psilocin",
+   "ligand": "H8G",
+   "ligandChain": "A",
+   "ligandName": "N,N-diethyl-N'-[(8alpha)-6-methyl-9,10-didehydroergolin-8-yl]urea",
+   "pdb": "7WC7",
+   "series": "004"
+  },
+  "psilocybin": {
+   "bound": false,
+   "drug": "Psilocybin",
+   "ligand": "91Q",
+   "ligandChain": "A",
+   "ligandName": "3-[2-(dimethylamino)ethyl]-1~{H}-indol-4-ol",
+   "pdb": "7WC5",
+   "series": "029"
+  },
+  "quetiapine": {
+   "bound": false,
+   "drug": "Quetiapine",
+   "ligand": "8NU",
+   "ligandChain": "A",
+   "ligandName": "3-[2-[4-(6-fluoranyl-1,2-benzoxazol-3-yl)piperidin-1-yl]ethyl]-2-methyl-6,7,8,9-tetrahydropyrido[1,2-a]pyrimidin-4-one",
+   "pdb": "6CM4",
+   "series": "055"
+  },
+  "risperidone": {
+   "bound": true,
+   "drug": "Risperidone",
+   "ligand": "8NU",
+   "ligandChain": "A",
+   "ligandName": "3-[2-[4-(6-fluoranyl-1,2-benzoxazol-3-yl)piperidin-1-yl]ethyl]-2-methyl-6,7,8,9-tetrahydropyrido[1,2-a]pyrimidin-4-one",
+   "pdb": "6CM4",
+   "series": "053"
+  },
+  "salvinorin-a": {
+   "bound": false,
+   "drug": "Salvinorin A",
+   "ligand": "JDC",
+   "ligandChain": "A",
+   "ligandName": "(3R)-7-hydroxy-N-{(2S)-1-[(3R,4R)-4-(3-hydroxyphenyl)-3,4-dimethylpiperidin-1-yl]-3-methylbutan-2-yl}-1,2,3,4-tetrahydroisoquinoline-3-carboxamide",
+   "pdb": "4DJH",
+   "series": "008"
+  },
+  "scopolamine": {
+   "bound": false,
+   "drug": "Scopolamine",
+   "ligand": "0HK",
+   "ligandChain": "A",
+   "ligandName": "(1R,2R,4S,5S,7S)-7-{[hydroxy(dithiophen-2-yl)acetyl]oxy}-9,9-dimethyl-3-oxa-9-azoniatricyclo[3.3.1.0~2,4~]nonane",
+   "pdb": "5CXV",
+   "series": "066"
+  },
+  "sertraline": {
+   "bound": true,
+   "drug": "Sertraline",
+   "ligand": "SRE",
+   "ligandChain": "A",
+   "ligandName": "(1S,4S)-4-(3,4-dichlorophenyl)-N-methyl-1,2,3,4-tetrahydronaphthalen-1-amine",
+   "pdb": "6AWO",
+   "series": "045"
+  },
+  "thc": {
+   "bound": false,
+   "drug": "THC",
+   "ligand": "8D3",
+   "ligandChain": "A",
+   "ligandName": "(6aR,10aR)-3-(8-bromanyl-2-methyl-octan-2-yl)-6,6,9-trimethyl-6a,7,10,10a-tetrahydrobenzo[c]chromen-1-ol",
+   "pdb": "5XRA",
+   "series": "012"
+  },
+  "tramadol": {
+   "bound": false,
+   "drug": "Tramadol",
+   "ligand": "VF1",
+   "ligandChain": "A",
+   "ligandName": "(2R,3S,3aR,5aR,6R,11bR,11cS)-3a-methoxy-3,14-dimethyl-2-phenyl-2,3,3a,6,7,11c-hexahydro-1H-6,11b-(epiminoethano)-3,5a-methanonaphtho[2,1-g]indol-10-ol",
+   "pdb": "5C1M",
+   "series": "021"
+  },
+  "valproate": {
+   "bound": false,
+   "drug": "Valproate",
+   "ligand": "IYJ",
+   "ligandChain": "A",
+   "ligandName": "(6M)-6-(2,3-dichlorophenyl)-1,2,4-triazine-3,5-diamine",
+   "pdb": "8THH",
+   "series": "079"
+  },
+  "varenicline": {
+   "bound": true,
+   "drug": "Varenicline",
+   "ligand": "QMR",
+   "ligandChain": "A",
+   "ligandName": "VARENICLINE",
+   "pdb": "6UR8",
+   "series": "068"
+  },
+  "venlafaxine": {
+   "bound": false,
+   "drug": "Venlafaxine",
+   "ligand": "8PR",
+   "ligandChain": "A",
+   "ligandName": "Paroxetine",
+   "pdb": "5I6X",
+   "series": "048"
+  },
+  "zolpidem": {
+   "bound": true,
+   "drug": "Zolpidem",
+   "ligand": "R5R",
+   "ligandChain": "A",
+   "ligandName": "Zolpidem",
+   "pdb": "8DD2",
+   "series": "035"
+  }
+ },
+ "fallback": "_fallback",
+ "source": "RCSB PDB data API (data.rcsb.org/graphql), built by scripts/build-hero-structures.py",
+ "structures": {
+  "1PYX": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.4,
+   "title": "GSK-3 Beta complexed with AMP-PNP"
+  },
+  "1STP": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.6,
+   "title": "STRUCTURAL ORIGINS OF HIGH-AFFINITY BIOTIN BINDING TO STREPTAVIDIN"
+  },
+  "3RZE": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.1,
+   "title": "Structure of the human histamine H1 receptor in complex with doxepin"
+  },
+  "4DJH": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.9,
+   "title": "Structure of the human kappa opioid receptor in complex with JDTic"
+  },
+  "4DKL": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.8,
+   "title": "Crystal structure of the mu-opioid receptor bound to a morphinan antagonist"
+  },
+  "4M48": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.96,
+   "title": "X-ray structure of dopamine transporter elucidates antidepressant mechanism"
+  },
+  "4MM8": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.31,
+   "title": "Crystal structure of LeuBAT (delta13 mutant) in complex with (R)-fluoxetine"
+  },
+  "4PE5": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.96,
+   "title": "Crystal Structure of GluN1a/GluN2B NMDA Receptor Ion Channel"
+  },
+  "4XP4": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.8,
+   "title": "X-ray structure of Drosophila dopamine transporter in complex with cocaine"
+  },
+  "4XP6": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.1,
+   "title": "X-ray structure of Drosophila dopamine transporter bound to psychostimulant methamphetamine"
+  },
+  "5C1M": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.07,
+   "title": "Crystal structure of active mu-opioid receptor bound to the agonist BU72"
+  },
+  "5CXV": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.7,
+   "title": "Structure of the human M1 muscarinic acetylcholine receptor bound to antagonist Tiotropium"
+  },
+  "5I6X": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.14,
+   "title": "X-ray structure of the ts3 human serotonin transporter complexed with paroxetine at the central site"
+  },
+  "5I73": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.24,
+   "title": "X-ray structure of the ts3 human serotonin transporter complexed with s-citalopram at the central and allosteric sites"
+  },
+  "5KXI": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.94,
+   "title": "X-ray structure of the human Alpha4Beta2 nicotinic receptor"
+  },
+  "5MZP": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.1,
+   "title": "Crystal structure of stabilized A2A adenosine receptor A2AR-StaR2-bRIL in complex with caffeine at 2.1A resolution"
+  },
+  "5U09": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.6,
+   "title": "High-resolution crystal structure of the human CB1 cannabinoid receptor"
+  },
+  "5XRA": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.8,
+   "title": "Crystal structure of the human CB1 in complex with agonist AM11542"
+  },
+  "6AWO": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.53,
+   "title": "X-ray structure of the ts3 human serotonin transporter complexed with sertraline at the central site"
+  },
+  "6CM4": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.87,
+   "title": "Structure of the D2 Dopamine Receptor Bound to the Atypical Antipsychotic Drug Risperidone"
+  },
+  "6DZV": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 4.2,
+   "title": "Wild type human serotonin transporter in complex with 15B8 Fab bound to ibogaine in occluded conformation"
+  },
+  "6HUO": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.26,
+   "title": "CryoEM structure of human full-length heteromeric alpha1beta3gamma2L GABA(A)R in complex with alprazolam (Xanax), GABA and megabody Mb38."
+  },
+  "6HUP": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.58,
+   "title": "CryoEM structure of human full-length alpha1beta3gamma2L GABA(A)R in complex with diazepam (Valium), GABA and megabody Mb38."
+  },
+  "6LUQ": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.1,
+   "title": "Haloperidol bound D2 dopamine receptor structure inspired discovery of subtype selective ligands"
+  },
+  "6ME3": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.9,
+   "title": "XFEL crystal structure of human melatonin receptor MT1 in complex with 2-phenylmelatonin"
+  },
+  "6O4W": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.35,
+   "title": "Binary complex of native hAChE with Donepezil"
+  },
+  "6UR8": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.71,
+   "title": "CryoEM structure of human alpha4beta2 nicotinic acetylcholine receptor in complex with varenicline"
+  },
+  "6WGT": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.4,
+   "title": "Crystal structure of HTR2A with hallucinogenic agonist"
+  },
+  "6WHA": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.36,
+   "title": "HTR2A bound to 25-CN-NBOH in complex with a mini-Galpha-q protein, beta/gamma subunits and an active-state stabilizing single-chain variable fragment (scFv16) obtained by cryo-electron microscopy (cryoEM)"
+  },
+  "6X3T": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 2.55,
+   "title": "Human GABAA receptor alpha1-beta2-gamma2 subtype in complex with GABA plus propofol"
+  },
+  "7C7Q": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.0,
+   "title": "Cryo-EM structure of the baclofen/BHFF-bound human GABA(B) receptor in active state"
+  },
+  "7E2Y": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.0,
+   "title": "Serotonin-bound Serotonin 1A (5-HT1A) receptor-Gi protein complex"
+  },
+  "7E2Z": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.1,
+   "title": "Aripiprazole-bound serotonin 1A (5-HT1A) receptor-Gi protein complex"
+  },
+  "7EU7": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.5,
+   "title": "Structure of the human GluN1-GluN2A NMDA receptor in complex with S-ketamine, glycine and glutamate"
+  },
+  "7RAN": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.45,
+   "title": "5-HT2AR bound to a novel agonist in complex with a mini-Gq protein and an active-state stabilizing single-chain variable fragment (scFv16) obtained by cryo-electron microscopy (cryoEM)"
+  },
+  "7SAD": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.96,
+   "title": "Memantine-bound GluN1a-GluN2B NMDA receptors"
+  },
+  "7T2G": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 2.5,
+   "title": "CryoEM structure of mu-opioid receptor - Gi protein complex bound to mitragynine pseudoindoxyl (MP)"
+  },
+  "7VFS": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 2.8,
+   "title": "Human N-type voltage gated calcium channel CaV2.2-alpha2/delta1-beta1 complex, apo state"
+  },
+  "7WC5": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 3.2,
+   "title": "Crystal structure of serotonin 2A receptor in complex with psilocin"
+  },
+  "7WC7": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.6,
+   "title": "Crystal structure of serotonin 2A receptor in complex with lisuride"
+  },
+  "7XNA": {
+   "method": "X-RAY DIFFRACTION",
+   "resolution": 2.65,
+   "title": "Crystal structure of somatostatin receptor 2 (SSTR2) with peptide antagonist CYN 154806"
+  },
+  "8DD2": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 2.9,
+   "title": "Human GABAA receptor alpha1-beta2-gamma2 subtype in complex with GABA plus Zolpidem"
+  },
+  "8EF5": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.3,
+   "title": "Fentanyl-bound mu-opioid receptor-Gi complex"
+  },
+  "8JXV": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 3.21,
+   "title": "Clozapine-bound H4R/Gi complex"
+  },
+  "8THH": {
+   "method": "ELECTRON MICROSCOPY",
+   "resolution": 2.7,
+   "title": "Cryo-EM structure of Nav1.7 with LTG"
+  }
+ }
+}

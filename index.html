@@ -130,6 +130,9 @@
      height and background come later in the cascade and win. molstar.css itself is injected by
      the page on the first Load click, never eagerly. -->
 <link rel="stylesheet" href="/assets/molstar-drug-viewer.css">
+<!-- The hero plate: today's Drug of the Day complex, rotatable (assets/hero-plate/). Its own rules,
+     every value a tokens.css property. The 3D engine is loaded by the plate, never here. -->
+<link rel="stylesheet" href="/assets/hero-plate/hero-plate.css">
 <style>
 /* ══════════════════════════════════════════════════════════════════════════
    1 · PAGE-LOCAL NAMES
@@ -437,6 +440,15 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
   line-height:var(--lh-body);color:var(--fg-muted);max-width:58ch}
 
 .actions{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-8)}
+/* HERO PLATE — lede and figure. One column on phones (figure under the buttons), two from
+   64rem, where the thesis steps down so its 18ch still fits beside the plate. */
+.hero-top{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-8);align-items:end}
+.hero-figure{margin-top:var(--sp-2)}
+.hero-figure:empty{display:none}
+@media(min-width:64rem){
+  .hero-top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--sp-10)}
+  .hero-top h1.thesis{font-size:clamp(2.4rem,4.4vw,4.4rem)}
+}
 .btn{display:inline-flex;align-items:center;gap:var(--sp-2);font-family:var(--font-mono);
   font-size:var(--fs-xs);letter-spacing:var(--tracking-wide);text-transform:uppercase;
   text-decoration:none;color:var(--fg-muted);padding:var(--sp-3) var(--sp-5);
@@ -1214,6 +1226,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
       <span class="crayon">Montréal · Little Burgundy · Apache 2.0 by construction</span>
     </div>
 
+    <!-- Lede beside the hero plate on wide screens, above it on narrow ones. Neither is an
+         ancestor of the TUI mount: the stage below stays a direct child of .shell. -->
+    <div class="hero-top">
+    <div class="hero-lede">
     <h1 class="thesis">Every molecule is a hypothesis.
       <span class="quiet">Prohibition is the refusal to run the experiment.</span></h1>
 
@@ -1226,6 +1242,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
       <a class="btn pri" href="/flexaid-ds/">Explore FlexAIDΔS →</a>
       <a class="btn" href="#ledger">Drive the ledger</a>
       <a class="btn" href="#compounds">Open a structure</a>
+    </div>
+    </div>
+
+    <!-- Today's complex. assets/hero-plate/hero-plate.js fills this from LBP_DOTD.today() and
+         structures.json; it names no drug itself. Without JS it stays empty and hidden. -->
+    <figure class="plate hero-figure" data-hero-plate></figure>
     </div>
 
     <!-- The equation lockup, at display scale, once. Every coloured thing
@@ -3294,6 +3316,7 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
 <!-- Mol* viewer module, then the terminal. Deferred, after the page script, in document order:
      the page script touches neither synchronously. tui.js is the ONE copy on this page. -->
 <script src="/assets/molstar-drug-viewer.js" defer></script>
+<script src="/assets/hero-plate/hero-plate.js" defer></script>
 <script src="/assets/tui.js" defer></script>
 </body>
 </html>
