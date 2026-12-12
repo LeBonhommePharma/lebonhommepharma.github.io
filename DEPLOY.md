@@ -68,23 +68,43 @@ push, so `pages.yml` starts on its own; the script waits for that exact run.
 
 ## Bot landing token
 
-One-time setup, done by a repo admin in the GitHub UI (it handles a private
-key, so no workflow or agent does it):
+One-time setup in the GitHub UI, signed in as `LeBonhommePharma` (it handles a
+private key, so no workflow or agent does it). `LeBonhommePharma` is a personal
+account, not an organization, so the App is registered under that account's
+own settings; the `organizations/…` registration URL only works for
+organizations.
 
-1. <https://github.com/organizations/LeBonhommePharma/settings/apps/new> —
-   name e.g. `bonhomme-site-bot`, uncheck **Webhook → Active**. Repository
-   permissions: **Contents** read and write, **Pull requests** read and write,
-   **Actions** read-only, **Checks** read-only, **Commit statuses** read-only.
-   Where can it be installed: **Only on this account**.
-2. On the App page: **Generate a private key** (downloads a `.pem`), note the
-   **App ID**, then **Install App** → only `lebonhommepharma.github.io`.
-3. In this repo → Settings → Secrets and variables → Actions:
-   variable `BOT_APP_ID` = the App ID; secret `BOT_APP_PRIVATE_KEY` = the full
-   contents of the `.pem`.
+1. Register the App. This link pre-fills the name, homepage, owner-only
+   installation, webhook off and the repository permissions:
+   <https://github.com/settings/apps/new?name=bonhomme-site-bot&description=Lands%20site%20bot%20commits%20on%20main%20through%20PRs&url=https://thebonhomme.com&public=false&webhook_active=false&contents=write&pull_requests=write&actions=read&checks=read&statuses=read>
+
+   Before **Create GitHub App**, check the form: **Contents** and **Pull
+   requests** read and write; **Actions**, **Checks** and **Commit statuses**
+   read-only (Metadata read-only is automatic); **Webhook → Active** unchecked;
+   installable **Only on this account**. If the name is taken, any name works:
+   the workflows use the App ID, never the name.
+2. On the App's page: note the numeric **App ID** (not the Client ID), click
+   **Generate a private key** (downloads a `.pem`), then **Install App** →
+   `LeBonhommePharma` → **Only select repositories** →
+   `lebonhommepharma.github.io`.
+3. In this repo → Settings → Secrets and variables → Actions: on the
+   **Variables** tab, `BOT_APP_ID` = the App ID; on the **Secrets** tab,
+   `BOT_APP_PRIVATE_KEY` = the whole `.pem`, `BEGIN` and `END` lines included.
+   The same from a terminal, which sends the key from the file with no
+   clipboard (put in your App ID and the downloaded file's name):
+
+   ```sh
+   gh variable set BOT_APP_ID --body 1234567 -R LeBonhommePharma/lebonhommepharma.github.io
+   gh secret set BOT_APP_PRIVATE_KEY -R LeBonhommePharma/lebonhommepharma.github.io < ~/Downloads/bonhomme-site-bot.2026-12-12.private-key.pem
+   ```
+
+   Then delete the `.pem`. GitHub keeps only the public half, and a new key
+   can be generated on the App's page at any time.
 
 Until both exist, a run with something to publish fails at
 **Bot landing token — preflight** naming the missing one; runs with nothing to
-publish stay green.
+publish stay green. The preflight checks the variable first, so a run that
+names `BOT_APP_ID` may be missing the secret too.
 
 Each landing uses a fresh branch `bot/<kind>-<run id>-<attempt>`, so re-runs
 never collide. An open bot PR of the same kind left by a failed run is closed
