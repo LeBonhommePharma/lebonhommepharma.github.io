@@ -1,0 +1,366 @@
+/* ============================================================
+   Drug of the Day — responsive layer
+   Le Bonhomme Pharma · Montréal
+
+   Loaded LAST by /drug-of-the-day/ and by every compound page
+   under it, after each page's own inline styles. Those pages share
+   one template but each carries its own copy of the CSS, so a
+   layout fix used to mean 84 identical edits. It lives here once.
+
+   Scope: fit and reach only. Nothing here changes the look of a
+   page that already fits: every rule is either a containment rule
+   that is a no-op until content would overflow, or sits behind a
+   width / pointer query.
+
+   Colour: this file defines none. Every value is a token from
+   /tokens.css (design-system/MASTER.md, "The one rule").
+
+   Breakpoints, matching the template's own:
+     900px  two columns collapse to one (tablet and down)
+     600px  phone
+     480px  binding table stacks
+   ============================================================ */
+
+/* ───────── 1. CONTAINMENT (all widths) ─────────
+   A grid or flex child's automatic minimum is its min-content, so
+   one long token (an IUPAC name, a nowrap table) widened the whole
+   page. min-width:0 lets the track hold its size; the long token
+   then wraps instead. */
+.page-body > *,
+.circuit-inner,
+.pk-val {
+  min-width: 0;
+}
+.hero,
+.page-body,
+.series-section,
+.about-section,
+.site-footer {
+  overflow-wrap: break-word;
+}
+/* Systematic names run past 100 characters with no space in them. */
+.hero-iupac,
+.hero-name {
+  overflow-wrap: anywhere;
+}
+
+/* PK rows: the key was pinned at its full width (flex-shrink:0), so a
+   long key pushed the value out of the card. Let both give. Two
+   columns only while each still has room for a key and a value. */
+.pk-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.pk-key {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Nav: a label is one line or it is cut, never stacked inside the
+   fixed-height bar. */
+.nav-back,
+.nav-right a,
+.nav-series,
+.nav-label {
+  white-space: nowrap;
+}
+.nav-series,
+.nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-right {
+  flex-shrink: 0;
+}
+
+/* Viewer header: the title wraps, the PDB tag never splits. */
+.ngl-header,
+.binding-table-header {
+  gap: 0.75rem;
+}
+.ngl-title {
+  min-width: 0;
+}
+.ngl-pdb-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ───────── 2. BINDING TABLE (all widths) ─────────
+   Four nowrap columns need more than the 420px viewer column on most
+   pages, and the wrapper clipped the overflow: the Mechanism column
+   was cut off on desktop too. Values and badges now wrap at spaces so
+   the table fits its column; the wrapper scrolls sideways as the
+   fallback for a page whose data still cannot fit, rather than
+   clipping it. */
+.binding-table-wrap,
+.danger-table-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-30) transparent;
+}
+.binding-table th,
+.binding-table td {
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+}
+.binding-table th:first-child,
+.binding-table td:first-child {
+  padding-left: 1rem;
+}
+.binding-table th:last-child,
+.binding-table td:last-child {
+  padding-right: 1rem;
+}
+.binding-table .affinity-val {
+  white-space: normal;
+}
+.binding-table .action-badge {
+  display: inline-block;
+  white-space: normal;
+  line-height: 1.35;
+}
+.binding-table .target-full {
+  overflow-wrap: anywhere;
+}
+
+/* ───────── 3. TARGET SIZE (all pointers) ─────────
+   WCAG 2.2 SC 2.5.8: 24 by 24 CSS px minimum. */
+.ngl-btn {
+  min-height: 24px;
+}
+
+/* ───────── 4. LIGHT THEME ─────────
+   Text set in a translucent or white literal that only works on the
+   ink. The readable variant of the same hue is the -fg token. */
+[data-theme="light"] .hero-tagline {
+  color: var(--mint-fg);
+}
+[data-theme="light"] .drug-card-featured .card-tagline {
+  color: var(--tangerine-fg);
+}
+[data-theme="light"] .pill-flagship {
+  color: var(--fg);
+}
+/* The bar track was a 5% white wash: invisible on a white card. */
+[data-theme="light"] .affinity-bar-wrap {
+  background: var(--border);
+}
+
+/* ───────── 5. TOUCH (tablet and down, or any coarse pointer) ─────────
+   Primary nav and viewer controls get a 40 to 44px target. Desktop
+   with a mouse keeps the dense row. */
+@media (max-width: 900px), (pointer: coarse) {
+  .nav-back,
+  .nav-right a,
+  .nav [data-theme-mount] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav .lbp-theme-toggle {
+    min-height: 44px;
+  }
+  .ngl-btn {
+    min-height: 40px;
+    min-width: 44px;
+    padding: 0 0.85rem;
+  }
+  /* Footer link list and the lone RCSB link under the viewer. Links
+     inside a sentence are left alone (exempt under SC 2.5.8). */
+  .site-footer a,
+  .ngl-note a {
+    display: inline-block;
+    padding: 0.4rem 0.25rem;
+  }
+}
+
+/* ───────── 6. TABLET AND DOWN ───────── */
+@media (max-width: 900px) {
+  /* The bar held three groups on one fixed-height line; below about
+     820px they no longer fit and wrapped on top of each other. Drop
+     the decorative series label and let the bar grow by rows. */
+  .nav {
+    height: auto;
+    min-height: var(--nav-h);
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .nav-series,
+  .nav-label {
+    display: none;
+  }
+  .nav-right {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 0 1rem;
+  }
+}
+
+/* Phone held sideways: the viewer was taller than the screen, and a
+   drag on the canvas rotates the molecule instead of scrolling. */
+@media (max-width: 900px) and (max-height: 520px) {
+  #molstar-viewer,
+  .molstar-error {
+    height: 72vh;
+    min-height: 220px;
+  }
+}
+
+/* ───────── 7. PHONE ───────── */
+@media (max-width: 600px) {
+  /* Nav: row one is the back link and the theme toggle, row two the
+     links. .nav-right dissolves so its children can be ordered as
+     items of the bar itself; the ::after is the row break. Not sticky
+     here: two rows of 44px targets would hold a tenth of the screen. */
+  .nav {
+    position: static;
+    justify-content: flex-start;
+  }
+  .nav-right {
+    display: contents;
+  }
+  .nav-back {
+    order: 1;
+  }
+  .nav [data-theme-mount] {
+    order: 2;
+    margin-left: auto;
+  }
+  .nav::after {
+    content: "";
+    order: 3;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  .nav-right > a {
+    order: 4;
+  }
+
+  /* Long names (16 characters, one word) at the template's fixed
+     2.4rem. Scale with the screen below 384px, same size above. */
+  .hero-name {
+    font-size: clamp(1.75rem, 10vw, 2.4rem);
+  }
+
+  /* Hero facts: the wrapping flex row left separators dangling at
+     line ends. Two even columns, no separators. */
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+    padding: 1rem;
+  }
+  .hero-fact {
+    min-width: 0;
+  }
+  .fact-sep {
+    display: none;
+  }
+
+  .pk-grid,
+  .mech-grid,
+  .harm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .harm-section {
+    padding: 1.25rem 1rem;
+  }
+
+  .ngl-controls .ngl-btn {
+    flex: 1 1 auto;
+  }
+
+  /* Legibility: nothing that is read sits below 11px on a phone. The
+     template sets these labels at 8.5 to 10.5px. */
+  .pill,
+  .fact-label,
+  .section-eyebrow,
+  .meta-enzyme,
+  .pk-key,
+  .ngl-title,
+  .ngl-pdb-tag,
+  .ngl-btn,
+  .ngl-legend-item,
+  .binding-table th,
+  .danger-table th,
+  .target-full,
+  .action-badge,
+  .risk-tag,
+  .binding-note,
+  .entropy-label,
+  .adult-label,
+  .myth-label,
+  .nlx-label,
+  .callout-label,
+  .hist-label,
+  .win-label,
+  .hero-eyebrow,
+  .series-label,
+  .card-stat-label,
+  .drug-card .card-cta {
+    font-size: 11px;
+  }
+  /* The same labels where the size is set in a style attribute. */
+  .hero [style*="font-size:9px"],
+  .hero [style*="font-size:10px"],
+  .page-body [style*="font-size:9px"],
+  .page-body [style*="font-size:10px"] {
+    font-size: 11px !important;
+  }
+}
+
+/* ───────── 8. BINDING TABLE, STACKED ─────────
+   Under 480px four columns leave about 60px each. Each row becomes a
+   2 by 2 block in the same reading order as the header, which is laid
+   out the same way and so still labels it:
+
+       Target      Affinity
+       Rel.        Mechanism                                   */
+@media (max-width: 480px) {
+  table.binding-table,
+  .binding-table thead,
+  .binding-table tbody {
+    display: block;
+  }
+  .binding-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.4rem 0.75rem;
+    align-items: start;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--mint-06);
+  }
+  .binding-table thead tr {
+    border-bottom-color: var(--border);
+  }
+  .binding-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .binding-table th,
+  .binding-table td,
+  .binding-table th:first-child,
+  .binding-table td:first-child,
+  .binding-table th:last-child,
+  .binding-table td:last-child {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .binding-table tr:hover td {
+    background: none;
+  }
+  .binding-table td:nth-child(3) {
+    align-self: center;
+  }
+  .binding-table .affinity-bar-wrap {
+    width: 100%;
+  }
+}

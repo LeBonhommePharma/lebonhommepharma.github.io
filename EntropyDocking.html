@@ -438,6 +438,117 @@
     position: absolute;
     bottom: 20px;
   }
+  /* ── HUD panels are <details> ─────────────────────────────────────────
+     Same boxes, same content. Above 720px they are always open and the
+     heading is inert (the script at the foot of the page sees to that), so
+     nothing changes there. On a phone the two panels are the size of the
+     scene, so the heading becomes the switch that folds them away. */
+  .thermo-panel > summary,
+  .shannon-panel > summary { display: block; list-style: none; cursor: default; }
+  .thermo-panel > summary::-webkit-details-marker,
+  .shannon-panel > summary::-webkit-details-marker { display: none; }
+
+  /* ── phone ────────────────────────────────────────────────────────────
+     The HUD was laid out for a desktop: a 500px top bar, two 220px side
+     panels and a 600px waveform, all position:absolute in a fixed box that
+     cannot scroll, so on a 390px screen they were cut off and stacked on
+     each other. Same furniture, same order, re-anchored to the edges:
+       top bar · state · cycle dots · two panels side by side
+       waveform + controls (wrapping) · provenance chip on the floor
+     No type size is lowered; the sub-11px labels go UP to 11px. */
+  @media (max-width: 720px) {
+    #instructions {
+      justify-content: flex-start;
+      gap: 14px;
+      padding: max(20px, 5vh) 16px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      text-align: center;
+    }
+    #instructions h1 { font-size: clamp(26px, 8.6vw, 42px); }
+    #instructions h2 { font-size: 11px; letter-spacing: 3px; }
+    /* the six cards run past one screen in a single column, so "begin"
+       comes before them instead of below the fold */
+    .instruction-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 4px; order: 2; text-align: left; }
+    #instructions .start-hint { margin-top: 4px; }
+    .le-bonhomme { position: static; order: 3; font-size: 11px; letter-spacing: 2px; }
+
+    .top-bar {
+      top: 8px; left: 8px; right: 8px;
+      transform: none;
+      min-width: 0;
+      padding: 8px 12px;
+      gap: 12px;
+    }
+    .track-info { flex: 1 1 0; min-width: 0; max-width: none; }
+    .bpm-value { font-size: 28px; }
+    .delta-value { font-size: 18px; }
+    .bpm-label, .delta-label { font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+
+    .state-badge { top: 76px; font-size: 12px; letter-spacing: 3px; padding: 4px 16px; white-space: nowrap; }
+    .cycle-indicator { top: 110px; bottom: auto; font-size: 11px; }
+
+    .thermo-panel, .shannon-panel {
+      top: 132px;
+      transform: none;
+      width: calc(50% - 12px);
+      max-width: 220px;
+      padding: 8px 10px;
+      /* stop above the controls: 44px floor + two rows of buttons + waveform */
+      max-height: calc(100vh - 132px - 190px);
+      max-height: calc(100svh - 132px - 190px);
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .thermo-panel { left: 8px; }
+    .shannon-panel { right: 8px; }
+    .thermo-panel h3, .shannon-panel h3 { font-size: 11px; letter-spacing: 1px; margin-bottom: 0; }
+    .thermo-panel > summary,
+    .shannon-panel > summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      min-height: 28px;
+      cursor: pointer;
+    }
+    .thermo-panel > summary::after,
+    .shannon-panel > summary::after {
+      content: '▾';
+      flex: none;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .thermo-panel:not([open]) > summary::after,
+    .shannon-panel:not([open]) > summary::after { transform: rotate(-90deg); }
+    .thermo-panel[open] > summary,
+    .shannon-panel[open] > summary { margin-bottom: 8px; }
+    .metric-row { margin-bottom: 6px; }
+
+    .bottom-bar {
+      left: 8px; right: 8px; bottom: 52px;
+      transform: none;
+      gap: 8px;
+    }
+    #waveform { width: 100%; height: 40px; }
+    .controls { flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .ctrl-btn { padding: 8px 12px; min-height: 36px; }
+    #bpmSlider { min-height: 36px; }
+  }
+
+  /* The provenance caption is passive text in the bottom-left corner, which
+     on a phone is where the controls are. It keeps the floor as a two-line
+     strip that scrolls, at 11px, and the controls stand above it. */
+  @media (max-width: 720px) {
+    .provenance {
+      left: 8px; right: 8px; bottom: 6px;
+      max-width: none;
+      max-height: 38px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      pointer-events: auto;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+  }
 </style>
 <link rel="stylesheet" href="/interaction.css">
 </head>
@@ -507,8 +618,8 @@
   </div>
 
   <!-- Left: Thermodynamic State -->
-  <div class="thermo-panel">
-    <h3>Thermodynamic State</h3>
+  <details class="thermo-panel" open>
+    <summary><h3>Thermodynamic State</h3></summary>
     <div class="metric-row">
       <span class="metric-label">T (BPM→K)</span>
       <span class="metric-val firetruck" id="tempK">300.0 K</span>
@@ -540,11 +651,11 @@
       <span class="metric-label">Landauer bits</span>
       <span class="metric-val teal" id="landauerBits">0.205</span>
     </div>
-  </div>
+  </details>
 
   <!-- Right: Shannon Metrics -->
-  <div class="shannon-panel">
-    <h3>Shannon Metrics</h3>
+  <details class="shannon-panel" open>
+    <summary><h3>Shannon Metrics</h3></summary>
     <div class="metric-row">
       <span class="metric-label">S_audio</span>
       <span class="metric-val terra" id="sAudio">3.21 bits</span>
@@ -576,7 +687,7 @@
       <span class="metric-label">Crooks cycle</span>
       <span class="metric-val" id="crooksCycle" style="color: rgba(224,224,224,0.5);">FWD →</span>
     </div>
-  </div>
+  </details>
 
   <!-- Bottom: Waveform + Controls -->
   <div class="bottom-bar">
@@ -1464,6 +1575,41 @@ document.getElementById('instructions').addEventListener('click', async () => {
   animate();
   drawWaveform();
 });
+</script>
+<!-- HUD panels fold on a phone, and only on a phone.
+     The two side panels are <details>. At phone width they start folded, so
+     the first thing on screen after the splash is the molecule and not the
+     two panels covering it; the heading opens each one. Above 720px they are
+     forced open and the heading is taken out of the tab order and made inert,
+     so the desktop HUD is exactly what it was. Nothing reads the HUD back
+     (see the note on the observer), so folding a panel hides a readout and
+     changes no number. -->
+<script>
+(function () {
+  if (!window.matchMedia) return;
+  var mq = window.matchMedia('(max-width: 720px)');
+  var panels = document.querySelectorAll('#hud details');
+  function sync(first) {
+    for (var i = 0; i < panels.length; i++) {
+      var s = panels[i].querySelector('summary');
+      if (mq.matches) {
+        if (first) panels[i].open = false;
+        if (s) s.tabIndex = 0;
+      } else {
+        panels[i].open = true;
+        if (s) s.tabIndex = -1;
+      }
+    }
+  }
+  for (var i = 0; i < panels.length; i++) {
+    var s = panels[i].querySelector('summary');
+    if (s) s.addEventListener('click', function (e) { if (!mq.matches) e.preventDefault(); });
+  }
+  sync(true);
+  var onChange = function () { sync(false); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+})();
 </script>
 </body>
 </html>

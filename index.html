@@ -788,15 +788,19 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
 #molstar-viewer canvas{background:var(--bg)}
 /* The pre-click / no-WebGL / blocked-CDN state. Identical in all three cases,
    and a real card with real numbers rather than a placeholder. */
+/* overflow-y + `safe center`: on a short phone viewer (320px tall) the card plus a long error
+   message is taller than the frame; centred, it spilled over the Load button. Safe centring
+   keeps the top reachable and the card scrolls inside its own frame instead. */
 .viewer-fallback{position:absolute;inset:0;display:flex;flex-direction:column;
-  justify-content:center;gap:var(--sp-4);padding:clamp(var(--sp-5),4vw,var(--sp-8));background:var(--bg)}
+  justify-content:center;justify-content:safe center;overflow-y:auto;
+  gap:var(--sp-4);padding:clamp(var(--sp-5),4vw,var(--sp-8));background:var(--bg)}
 .viewer-fallback[hidden]{display:none}
 .vf-name{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.4rem);text-transform:uppercase;
   letter-spacing:var(--tracking-tight);line-height:1}
 .vf-rows{display:grid;gap:var(--sp-2);margin:0}
 .vf-rows div{display:flex;gap:var(--sp-4);font-family:var(--font-mono);font-size:var(--fs-xs)}
 .vf-rows dt{min-width:9ch;color:var(--fg-muted);letter-spacing:var(--tracking-wide);text-transform:uppercase}
-.vf-rows dd{margin:0}
+.vf-rows dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .vf-msg{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--fg-muted);max-width:46ch;line-height:var(--lh-body);margin:0}
 .vf-msg[data-err]{color:var(--state-fail-text)}
 .viewer-tools{display:flex;flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);
@@ -996,7 +1000,50 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
 [data-stage="4"]{--stage:var(--series-4);--stage-fg:var(--aqua-fg)}
 [data-stage="5"]{--stage:var(--series-5);--stage-fg:var(--mint-fg)}
 [data-stage="6"]{--stage:var(--series-6);--stage-fg:var(--tangerine-fg)}
-</style>
+
+/* ══════════════════════════════════════════════════════════════════════════
+   13 · NARROW SCREENS AND TOUCH
+   Desktop density is unchanged: everything here is inside a width or pointer
+   query. No colour is set here, so both themes behave exactly as above.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* Hit areas. The masthead stages, the console's source link and the footer links are 10-11px
+   type, about 17px tall. A transparent ::before grows each target to 24px+ (WCAG 2.2 SC 2.5.8)
+   without moving a glyph or the stage underline. The insets stay inside half of each row and
+   column gap, so no two targets overlap. */
+.mast-stages a,.console-bar .src,.foot-links a{position:relative}
+@media(max-width:56.1875rem),(pointer:coarse){
+  .mast-stages a::before,.foot-links a::before{content:"";position:absolute;inset:-4px -8px}
+  .console-bar .src::before{content:"";position:absolute;inset:-6px -8px}
+  details.more summary{min-height:24px}
+}
+/* A touch screen gets the 40px-class targets where they cost no layout: the stages are one row
+   above 37.5rem, so their hit area can reach into the 20px gap under the first row. */
+@media(pointer:coarse) and (min-width:37.5625rem){
+  .mast-stages a::before{inset:-10px -10px}
+}
+@media(pointer:coarse){
+  details.more summary{min-height:40px}
+}
+/* Phone. Nothing a reader needs is set under 11px: the 10px label grammar and the 8px meta
+   labels step up to 11px (same face, case and tracking), and the masthead gives back a little
+   height so the sticky bar holds less of a short screen. */
+@media(max-width:37.5rem){
+  .mast-in{padding-block:var(--sp-3);row-gap:var(--sp-3)}
+  .coord{padding-block:var(--sp-2)}
+  /* the stage label is nowrap beside the meter: at 11px the wide tracking would leave the
+     meter ~50px at 390, so it takes the narrower label tracking the ramp key already uses */
+  .coord-stage{font-size:11px;letter-spacing:var(--tracking-wide)}
+  .label,.mast-stages a,.stage-eyebrow,.thesis-block .n,.thesis-block .n small,
+  details.more summary,.instr-bar .state,.console-bar .src,
+  .readout .rl,.term-row dt,.term-row .unit,.split-key span,.ctl label,.t-ctx,
+  .viewer-tools .btn,.cmp-btn .id,.cmp-btn .pdb,.cmp-btn .sub,
+  .ramp-key li,.group-label,.tag,.pull cite,.foot-links a,.crayons li,.meta{font-size:11px}
+  /* Figure axis text is in viewBox units and a 520-wide plot draws at ~0.54x on a phone, so 9px
+     rendered ~5px. These sizes are the largest at which every figure's facing labels still clear
+     each other (fig. 5's two baseline labels have 8 units between them at 13). */
+  .ax{font-size:13px}
+  .axnum{font-size:14px}
+}</style>
 </head>
 <body>
 

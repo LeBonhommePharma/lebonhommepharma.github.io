@@ -15,6 +15,15 @@
   if (to && location.pathname !== to) location.replace(to);
 })();
 </script>
+<script>
+/* Theme before first paint: the stored choice under the key every page persists (theme.js),
+   else the brand default, dark. Storage can throw in some contexts. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+})();
+</script>
 <title>Not found — Le Bonhomme Pharma</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,17 +33,26 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon-flexaid-ds.svg">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
+  /* svh where supported: 100vh is the tallest viewport on a phone, which pushed the card below
+     centre and made a one-screen page scroll. */
   body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
     background: var(--bg); color: var(--fg);
     font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body);
   }
   main { width: 100%; max-width: 40rem; padding: var(--sp-8) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
-  .eyebrow { margin: 0; font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: var(--tracking-tag); text-transform: uppercase; color: var(--terra); }
-  h1 { margin: 0; font-family: var(--font-mono); font-size: var(--fs-h2); line-height: var(--lh-snug); }
+  /* Text takes the -fg twins: identical to the key colours in dark, solved to 4.5:1 in light.
+     (Was --terra / --teal, the v1 aliases of violet and mint.) */
+  .eyebrow { margin: 0; font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: var(--tracking-tag); text-transform: uppercase; color: var(--violet-fg); }
+  h1 { margin: 0; font-family: var(--font-mono); font-size: var(--fs-h2); line-height: var(--lh-snug); overflow-wrap: anywhere; }
   p { margin: 0; color: var(--fg-muted); }
   nav { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-family: var(--font-mono); font-size: var(--fs-sm); }
-  a { color: var(--teal); text-underline-offset: 2px; }
+  a { color: var(--mint-fg); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 3px; border-radius: var(--r-xs); }
+  /* the four destinations are the page's only controls: 44px rows on touch, 24px elsewhere */
+  nav a { display: inline-flex; align-items: center; min-height: 24px; }
+  @media (pointer: coarse) { nav { column-gap: var(--sp-6); row-gap: 0; } nav a { min-height: 44px; } }
+  @media (max-width: 37.5rem) { .eyebrow { font-size: 11px; } }
 </style>
 </head>
 <body>

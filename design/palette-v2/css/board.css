@@ -1790,4 +1790,18 @@ a:hover { color: #8EEFC9; }
   .toolbar { padding: 12px 20px; }
   .opt { width: 100%; }
   .opt-title { white-space: normal; }
+  /* The toolbar wraps to two rows here, so anchor jumps (#5a, #3b…) must
+     clear a taller sticky bar than the desktop 72px allows for. */
+  .opt { scroll-margin-top: 112px; }
+  /* Page chrome only, not the specimens: the board's own section eyebrow
+     comes up to the 11px phone floor. Specimen type stays as transcribed. */
+  .intro .eyebrow { font-size: 11px; }
+}
+
+/* Touch: the three toolbar switches get a 44px-tall hit row. Vertical
+   padding moves into the label so the sticky bar does not grow. */
+@media (pointer: coarse) {
+  .toolbar { padding-block: 0; row-gap: 0; }
+  .toolbar-brand { padding-block: 12px; }
+  .toggle { min-height: 44px; }
 }

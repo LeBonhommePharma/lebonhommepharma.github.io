@@ -32,25 +32,25 @@ function HeroSection() {
 
         <div className="equation">
           <p className="equation-text">
-            <span style={{ color: "#FF9300" }}>ΔG</span>
-            <span style={{ color: "#8D8CB0" }}> = </span>
-            <span style={{ color: "#45E0A8" }}>ΔH</span>
-            <span style={{ color: "#8D8CB0" }}> − </span>
-            <span style={{ color: "#8B5CF6" }}>TΔS</span>
+            <span style={{ color: "var(--tangerine-fg)" }}>ΔG</span>
+            <span style={{ color: "var(--fg-muted)" }}> = </span>
+            <span style={{ color: "var(--mint-fg)" }}>ΔH</span>
+            <span style={{ color: "var(--fg-muted)" }}> − </span>
+            <span style={{ color: "var(--violet-fg)" }}>TΔS</span>
           </p>
         </div>
 
         <div className="hero-stats">
           <div className="hero-stat">
-            <div className="hero-stat-value" style={{ color: "#45E0A8" }}>—</div>
+            <div className="hero-stat-value" style={{ color: "var(--mint-fg)" }}>—</div>
             <div className="hero-stat-label">PEARSON r (ITC-187) · unverified</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-value" style={{ color: "#8B5CF6" }}>—</div>
+            <div className="hero-stat-value" style={{ color: "var(--violet-fg)" }}>—</div>
             <div className="hero-stat-label">RMSE kcal/mol · pending receipt</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-value" style={{ color: "#FF9300" }}>—</div>
+            <div className="hero-stat-value" style={{ color: "var(--tangerine-fg)" }}>—</div>
             <div className="hero-stat-label">BINDING MODE · benchmarking not closed</div>
           </div>
         </div>
@@ -236,8 +236,8 @@ function BindingSection() {
           <p style={{ fontSize: "13px", color: "var(--fg-muted)", lineHeight: 1.6 }}>{p.desc}</p>
           <div className="thermo-row">
             <div><span style={{ color: "var(--fg-muted)" }}>ΔS = </span><span style={{ color: "#EC4899" }}>{p.ds}</span></div>
-            <div><span style={{ color: "var(--fg-muted)" }}>ΔH = </span><span style={{ color: "#45E0A8" }}>{p.dh}</span></div>
-            <div><span style={{ color: "var(--fg-muted)" }}>ΔG = </span><span style={{ color: "#FF9300", fontWeight: 700 }}>{p.dg}</span></div>
+            <div><span style={{ color: "var(--fg-muted)" }}>ΔH = </span><span style={{ color: "var(--mint-fg)" }}>{p.dh}</span></div>
+            <div><span style={{ color: "var(--fg-muted)" }}>ΔG = </span><span style={{ color: "var(--tangerine-fg)", fontWeight: 700 }}>{p.dg}</span></div>
           </div>
         </div>
       </div>

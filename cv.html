@@ -77,6 +77,21 @@ footer{margin-top:22px;padding-top:10px;border-top:1px solid var(--mint-15);disp
 .avoid{break-inside:avoid;}
 @media screen{body{padding:32px 0;}.page{box-shadow:0 0 0 1px var(--mint-10),0 24px 64px rgba(0,0,0,.5);}}
 @media (max-width:8.7in){.page{width:100%;min-height:0;padding:28px 20px;}header.hd{flex-direction:column;align-items:flex-start;}.contact{text-align:left;white-space:normal;}.grid2{grid-template-columns:1fr;}h1{font-size:28px;}}
+/* Narrow screens and touch, screen only: print keeps the letter-size layout above.
+   The contact links were 10px inline text, ~13px of hit area each, stacked with no gap; as
+   24px boxes they meet WCAG 2.2 SC 2.5.8 and the column reads the same. */
+@media screen and (max-width:8.7in),screen and (pointer:coarse){
+  .contact a{display:inline-block;min-height:24px;line-height:24px;}
+}
+/* Phone: nothing a reader needs under 11px. Same faces, case and tracking; only the size steps
+   up, so the 8.5-10.5px print-scale labels stay legible on a 390px screen. */
+@media screen and (max-width:37.5rem){
+  .contact,.eyebrow,.sub-eyebrow,.chip,.skill .chip,.skill .grp,.dates,.award .yr,
+  .sw-stack,.lic,ol.pubs li .n,footer{font-size:11px;}
+  footer{gap:16px;}
+  /* the talks rows set 10px inline */
+  .page [style*="font-size:10px"]{font-size:11px !important;}
+}
 @page{size:Letter;margin:15mm 14mm 16mm;}
 @media print{
   /* PRINT: one accent, warm neutrals.

@@ -72,9 +72,9 @@ body {
   background-size: 40px 40px;
   min-height: 100vh;
 }
-a { color: var(--teal); text-decoration: none; }
+a { color: var(--mint-fg); text-decoration: none; }
 a:hover { text-decoration: none; }
-code { font-family: var(--font-mono); font-size: 0.85em; color: var(--teal); }
+code { font-family: var(--font-mono); font-size: 0.85em; color: var(--mint-fg); }
 ul { list-style: none; }
 
 /* ── Nav ────────────────────────────────────────────────── */
@@ -95,7 +95,7 @@ ul { list-style: none; }
 .nav-back {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--teal);
+  color: var(--mint-fg);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -146,10 +146,10 @@ ul { list-style: none; }
   border-radius: 9999px;
   border: 1px solid;
 }
-.pill-gold { color: var(--gold); border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.07); }
-.pill-teal { color: var(--teal); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
-.pill-terra { color: var(--terra); border-color: rgba(139,92,246,0.30); background: rgba(139,92,246,0.07); }
-.pill-rose  { color: var(--rose);  border-color: rgba(255, 47, 146, 0.30);   background: rgba(255, 47, 146, 0.06); }
+.pill-gold { color: var(--tangerine-fg); border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.07); }
+.pill-teal { color: var(--mint-fg); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
+.pill-terra { color: var(--violet-fg); border-color: rgba(139,92,246,0.30); background: rgba(139,92,246,0.07); }
+.pill-rose  { color: var(--strawberry-fg);  border-color: rgba(255, 47, 146, 0.30);   background: rgba(255, 47, 146, 0.06); }
 .pill-dim   { color: var(--fg-muted); border-color: var(--border); background: var(--bg-alt); }
 
 .hero-name {
@@ -161,7 +161,7 @@ ul { list-style: none; }
   color: var(--fg);
   margin-bottom: 0.5rem;
 }
-.hero-name .accent { color: var(--teal); }
+.hero-name .accent { color: var(--mint-fg); }
 
 .hero-iupac {
   font-family: var(--font-mono);
@@ -207,10 +207,10 @@ ul { list-style: none; }
   font-weight: 600;
   color: var(--fg);
 }
-.fact-value.gold { color: var(--gold); }
-.fact-value.teal { color: var(--teal); }
-.fact-value.terra { color: var(--terra); }
-.fact-value.rose { color: var(--rose); }
+.fact-value.gold { color: var(--tangerine-fg); }
+.fact-value.teal { color: var(--mint-fg); }
+.fact-value.terra { color: var(--violet-fg); }
+.fact-value.rose { color: var(--strawberry-fg); }
 .fact-sep { width: 1px; background: var(--border); align-self: stretch; margin: 0 0.25rem; }
 
 /* ── Main Layout ────────────────────────────────────────── */
@@ -237,7 +237,7 @@ ul { list-style: none; }
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--terra);
+  color: var(--violet-fg);
   margin-bottom: 0.5rem;
   display: flex;
   align-items: center;
@@ -262,7 +262,7 @@ ul { list-style: none; }
   max-width: 68ch;
 }
 .section p strong { color: var(--fg); font-weight: 600; }
-.section p em { color: var(--teal); font-style: normal; }
+.section p em { color: var(--mint-fg); font-style: normal; }
 
 /* ── Mechanism Cards ────────────────────────────────────── */
 .mech-grid {
@@ -285,9 +285,9 @@ ul { list-style: none; }
   font-weight: 600;
   margin-bottom: 0.4rem;
 }
-.mech-card-title.sert { color: var(--teal); }
-.mech-card-title.net  { color: var(--terra); }
-.mech-card-title.dat  { color: var(--gold); }
+.mech-card-title.sert { color: var(--mint-fg); }
+.mech-card-title.net  { color: var(--violet-fg); }
+.mech-card-title.dat  { color: var(--tangerine-fg); }
 .mech-card-title.other { color: var(--fg-muted); }
 .mech-card p {
   font-size: 12px;
@@ -310,10 +310,10 @@ ul { list-style: none; }
   color: var(--fg-muted);
   line-height: 1.7;
 }
-.pathway-box .step { color: var(--teal); font-weight: 600; }
+.pathway-box .step { color: var(--mint-fg); font-weight: 600; }
 .pathway-box .arrow { color: var(--fg-dim); margin: 0 0.3em; }
-.pathway-box .effect { color: var(--gold); font-weight: 500; }
-.pathway-box .danger { color: var(--rose); font-weight: 600; }
+.pathway-box .effect { color: var(--tangerine-fg); font-weight: 500; }
+.pathway-box .danger { color: var(--strawberry-fg); font-weight: 600; }
 
 /* ── PK Table ───────────────────────────────────────────── */
 .pk-grid {
@@ -367,14 +367,14 @@ ul { list-style: none; }
   border-radius: var(--r-sm);
   border: 1px solid;
 }
-.meta-node.primary { color: var(--teal); border-color: rgba(69,224,168,0.3); background: rgba(69,224,168,0.07); font-weight: 600; }
-.meta-node.active  { color: var(--gold); border-color: rgba(255,147,0,0.3); background: rgba(255,147,0,0.07); }
-.meta-node.danger  { color: var(--rose); border-color: rgba(255, 47, 146, 0.35); background: rgba(255, 47, 146, 0.08); font-weight: 600; }
+.meta-node.primary { color: var(--mint-fg); border-color: rgba(69,224,168,0.3); background: rgba(69,224,168,0.07); font-weight: 600; }
+.meta-node.active  { color: var(--tangerine-fg); border-color: rgba(255,147,0,0.3); background: rgba(255,147,0,0.07); }
+.meta-node.danger  { color: var(--strawberry-fg); border-color: rgba(255, 47, 146, 0.35); background: rgba(255, 47, 146, 0.08); font-weight: 600; }
 .meta-node.inactive{ color: var(--fg-muted); border-color: var(--border); background: var(--bg-alt); }
 .meta-enzyme {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  color: var(--terra);
+  color: var(--violet-fg);
   padding: 0 4px;
   display: flex;
   flex-direction: column;
@@ -421,7 +421,7 @@ ul { list-style: none; }
   padding: 1.75rem 2rem;
   margin-top: 0;
 }
-.harm-section .section-eyebrow { color: var(--rose); }
+.harm-section .section-eyebrow { color: var(--strawberry-fg); }
 .harm-section .section-eyebrow::after { background: var(--harm-eyebrow-line); }
 .harm-grid {
   display: grid;
@@ -439,7 +439,7 @@ ul { list-style: none; }
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   margin-bottom: 0.4rem;
   display: flex;
   align-items: center;
@@ -457,7 +457,7 @@ ul { list-style: none; }
   content: '·';
   position: absolute;
   left: 0;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   opacity: 0.5;
 }
 .fatal-box {
@@ -468,7 +468,7 @@ ul { list-style: none; }
   margin-top: 0.75rem;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   font-weight: 500;
   line-height: 1.6;
 }
@@ -508,7 +508,7 @@ ul { list-style: none; }
 .ngl-pdb-tag {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--teal);
+  color: var(--mint-fg);
   background: rgba(69,224,168,0.08);
   border: 1px solid rgba(69,224,168,0.20);
   padding: 2px 8px;
@@ -543,7 +543,7 @@ ul { list-style: none; }
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.ngl-btn:hover { color: var(--teal); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
+.ngl-btn:hover { color: var(--mint-fg); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
 .ngl-legend {
   padding: 0.75rem 1rem;
   display: flex;
@@ -689,10 +689,10 @@ table.binding-table {
   white-space: nowrap;
   letter-spacing: 0.06em;
 }
-.ab-release { color: var(--teal); background: rgba(69,224,168,0.08); border: 1px solid rgba(69,224,168,0.20); }
-.ab-agonist { color: var(--gold); background: rgba(255,147,0,0.08); border: 1px solid rgba(255,147,0,0.20); }
-.ab-inhibit { color: var(--terra); background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.20); }
-.ab-pam     { color: var(--green); background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.20); }
+.ab-release { color: var(--mint-fg); background: rgba(69,224,168,0.08); border: 1px solid rgba(69,224,168,0.20); }
+.ab-agonist { color: var(--tangerine-fg); background: rgba(255,147,0,0.08); border: 1px solid rgba(255,147,0,0.20); }
+.ab-inhibit { color: var(--violet-fg); background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.20); }
+.ab-pam     { color: var(--mint-fg); background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.20); }
 .ab-weak    { color: var(--fg-muted); background: var(--bg-alt); border: 1px solid var(--border); }
 
 .binding-note {
@@ -762,6 +762,7 @@ table.binding-table {
 <link rel="stylesheet" href="../../theme.css">
 <script src="../../theme.js"></script>
 <link rel="stylesheet" href="/interaction.css">
+<link rel="stylesheet" href="../../assets/dotd-responsive.css">
 </head>
 <body>
 
@@ -1031,7 +1032,7 @@ table.binding-table {
         <div class="circuit-bar dopamine"></div>
         <div class="circuit-inner">
           <h4>Withdrawal Timeline → Seizures → Delirium Tremens</h4>
-          <p><strong>6–24 h:</strong> tremor, anxiety, sweating, tachycardia, insomnia. <strong>12–48 h:</strong> generalized tonic-clonic <strong>withdrawal seizures</strong>; alcoholic hallucinosis. <strong>48–96 h:</strong> <strong style="color:var(--rose)">delirium tremens</strong> — clouded consciousness, disorientation, hallucinations, and autonomic storm (fever, hypertension, tachycardia). Untreated DTs historically killed ~15–35%; even treated, mortality is ~1–5%. Unlike opioid withdrawal, <strong>alcohol withdrawal is directly lethal</strong>.</p>
+          <p><strong>6–24 h:</strong> tremor, anxiety, sweating, tachycardia, insomnia. <strong>12–48 h:</strong> generalized tonic-clonic <strong>withdrawal seizures</strong>; alcoholic hallucinosis. <strong>48–96 h:</strong> <strong style="color:var(--strawberry-fg)">delirium tremens</strong> — clouded consciousness, disorientation, hallucinations, and autonomic storm (fever, hypertension, tachycardia). Untreated DTs historically killed ~15–35%; even treated, mortality is ~1–5%. Unlike opioid withdrawal, <strong>alcohol withdrawal is directly lethal</strong>.</p>
         </div>
       </div>
 
@@ -1071,7 +1072,7 @@ table.binding-table {
             Acute Alcohol Poisoning
           </h4>
           <ul>
-            <li>BAC ~0.3–0.4%+ risks <strong style="color:var(--rose)">coma, respiratory depression, and death</strong> from ethanol alone</li>
+            <li>BAC ~0.3–0.4%+ risks <strong style="color:var(--strawberry-fg)">coma, respiratory depression, and death</strong> from ethanol alone</li>
             <li>Because absorption continues after the last drink, BAC keeps <strong>rising while someone sleeps</strong> — an unconscious drinker can worsen</li>
             <li>Aspiration of vomit is a leading killer: gag reflex is suppressed. Recovery position, on their side, always</li>
             <li>Hypothermia and hypoglycaemia (especially in the young, thin, or fasting) compound the danger</li>
@@ -1084,7 +1085,7 @@ table.binding-table {
             Never Detox Cold-Turkey Alone
           </h4>
           <ul>
-            <li>After sustained heavy use, abrupt cessation can cause <strong style="color:var(--rose)">seizures and delirium tremens</strong> — genuinely lethal</li>
+            <li>After sustained heavy use, abrupt cessation can cause <strong style="color:var(--strawberry-fg)">seizures and delirium tremens</strong> — genuinely lethal</li>
             <li>Warning signs: morning shakes, sweats, anxiety, needing a drink to function — these signal physical dependence</li>
             <li><strong>Kindling</strong>: each prior withdrawal makes the next more dangerous — this is not a willpower test</li>
             <li>Medically supervised taper with benzodiazepines + thiamine is the safe route; ask a clinician, not the internet</li>
@@ -1163,7 +1164,7 @@ table.binding-table {
           Structure: <strong style="color:var(--fg-muted)">7EU7</strong> — cryo-EM (3.5 Å) of the human <strong>GluN1–GluN2A NMDA receptor</strong> with
           <strong>S-ketamine (JC9)</strong> lodged in the open channel pore, plus glycine (GLY) and glutamate (GLU) at the agonist sites (Zhang et al.,
           <em>Nature</em> 2021, "Structural basis of ketamine action on human NMDA receptors").
-          <strong style="color:var(--rose)">No ethanol is present in this structure — and none exists.</strong> Ethanol is a low-affinity, non-competitive
+          <strong style="color:var(--strawberry-fg)">No ethanol is present in this structure — and none exists.</strong> Ethanol is a low-affinity, non-competitive
           NMDA antagonist that acts at shallow hydrophobic residues near the TM3/TM4 channel domain, sites that no crystallographic or cryo-EM density has
           resolved. Ketamine marks the pore that ethanol also inhibits — by a different, weaker mechanism. Shown as the honest, best-available picture of
           one of ethanol's two principal targets. Rotate · scroll to zoom · right-drag to translate.
@@ -1189,11 +1190,11 @@ table.binding-table {
           <tbody>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--terra)">GABA<sub>A</sub> α4/6βδ</div>
+                <div class="target-name" style="color:var(--violet-fg)">GABA<sub>A</sub> α4/6βδ</div>
                 <span class="target-full">extrasynaptic · tonic inhibition</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--terra)">EC ~1–10 mM</div>
+                <div class="affinity-val" style="color:var(--violet-fg)">EC ~1–10 mM</div>
                 <div style="font-size:10px;color:var(--fg-dim);font-family:var(--font-mono)">low-dose; contested</div>
               </td>
               <td>
@@ -1203,11 +1204,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--teal)">GIRK2 / Kir3.2</div>
+                <div class="target-name" style="color:var(--mint-fg)">GIRK2 / Kir3.2</div>
                 <span class="target-full">G-protein-gated K⁺ channel</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--teal)">act. ~10–40 mM</div>
+                <div class="affinity-val" style="color:var(--mint-fg)">act. ~10–40 mM</div>
               </td>
               <td>
                 <div class="affinity-bar-wrap"><div class="affinity-bar" style="width:62%;background:var(--teal)"></div></div>
@@ -1216,11 +1217,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--green)">Glycine R (α1)</div>
+                <div class="target-name" style="color:var(--mint-fg)">Glycine R (α1)</div>
                 <span class="target-full">inhibitory Cl⁻ channel</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--green)">EC ~10–100 mM</div>
+                <div class="affinity-val" style="color:var(--mint-fg)">EC ~10–100 mM</div>
               </td>
               <td>
                 <div class="affinity-bar-wrap"><div class="affinity-bar" style="width:45%;background:var(--green)"></div></div>
@@ -1229,11 +1230,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--gold)">NMDA (GluN2B)</div>
+                <div class="target-name" style="color:var(--tangerine-fg)">NMDA (GluN2B)</div>
                 <span class="target-full">excitatory glutamate channel</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--gold)">IC₅₀ ~30–60 mM</div>
+                <div class="affinity-val" style="color:var(--tangerine-fg)">IC₅₀ ~30–60 mM</div>
                 <div style="font-size:10px;color:var(--fg-dim);font-family:var(--font-mono)">non-competitive</div>
               </td>
               <td>

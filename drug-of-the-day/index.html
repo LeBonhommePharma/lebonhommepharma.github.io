@@ -84,7 +84,7 @@ body {
   background-size: 40px 40px;
   min-height: 100vh;
 }
-a { color: var(--teal); text-decoration: none; }
+a { color: var(--mint-fg); text-decoration: none; }
 a:hover { text-decoration: none; }
 
 /* ── Nav ────────────────────────────────────────────────── */
@@ -105,7 +105,7 @@ a:hover { text-decoration: none; }
 .nav-back {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--teal);
+  color: var(--mint-fg);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -157,7 +157,7 @@ a:hover { text-decoration: none; }
   color: var(--fg);
   margin-bottom: 1rem;
 }
-.hero-title .accent { color: var(--teal); }
+.hero-title .accent { color: var(--mint-fg); }
 .hero-desc {
   font-size: 15px;
   color: var(--fg-muted);
@@ -178,7 +178,7 @@ a:hover { text-decoration: none; }
   border-top: 1px solid var(--border);
   padding-top: 1.25rem;
 }
-.hero-manifesto em { color: var(--teal); font-style: normal; }
+.hero-manifesto em { color: var(--mint-fg); font-style: normal; }
 
 /* ── Series Grid ────────────────────────────────────────── */
 .series-section {
@@ -215,10 +215,10 @@ a:hover { text-decoration: none; }
   border-radius: 9999px;
   border: 1px solid;
 }
-.pill-gold    { color: var(--gold);  border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.08); }
-.pill-teal    { color: var(--teal);  border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
-.pill-terra   { color: var(--terra); border-color: rgba(139,92,246,0.28); background: rgba(139,92,246,0.07); }
-.pill-rose    { color: var(--rose);  border-color: rgba(255, 47, 146, 0.28);  background: rgba(255, 47, 146, 0.06); }
+.pill-gold    { color: var(--tangerine-fg);  border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.08); }
+.pill-teal    { color: var(--mint-fg);  border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
+.pill-terra   { color: var(--violet-fg); border-color: rgba(139,92,246,0.28); background: rgba(139,92,246,0.07); }
+.pill-rose    { color: var(--strawberry-fg);  border-color: rgba(255, 47, 146, 0.28);  background: rgba(255, 47, 146, 0.06); }
 .pill-dim     { color: var(--fg-muted); border-color: var(--border); background: var(--bg-alt); }
 .pill-flagship {
   color: #fff;
@@ -268,7 +268,7 @@ a:hover { text-decoration: none; }
   color: var(--fg);
   margin-bottom: 0.3rem;
 }
-.drug-card-featured .card-name .accent { color: var(--gold); }
+.drug-card-featured .card-name .accent { color: var(--tangerine-fg); }
 .drug-card-featured .card-tagline {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -310,14 +310,14 @@ a:hover { text-decoration: none; }
   font-weight: 600;
   color: var(--fg);
 }
-.card-stat-val.gold  { color: var(--gold); }
-.card-stat-val.teal  { color: var(--teal); }
-.card-stat-val.terra { color: var(--terra); }
+.card-stat-val.gold  { color: var(--tangerine-fg); }
+.card-stat-val.teal  { color: var(--mint-fg); }
+.card-stat-val.terra { color: var(--violet-fg); }
 
 .card-cta {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--gold);
+  color: var(--tangerine-fg);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -358,7 +358,7 @@ a:hover { text-decoration: none; }
   color: var(--fg);
   margin-bottom: 0.35rem;
 }
-.drug-card .card-name .accent { color: var(--teal); }
+.drug-card .card-name .accent { color: var(--mint-fg); }
 .drug-card .card-desc {
   font-size: 13px;
   color: var(--fg-muted);
@@ -370,7 +370,7 @@ a:hover { text-decoration: none; }
 .drug-card .card-cta {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: var(--teal);
+  color: var(--mint-fg);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -467,6 +467,7 @@ a:hover { text-decoration: none; }
 <link rel="stylesheet" href="../theme.css">
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="/interaction.css">
+<link rel="stylesheet" href="../assets/dotd-responsive.css">
   <meta property="og:title" content="Drug of the Day — Le Bonhomme Pharma">
   <meta property="og:description" content="Le Bonhomme Pharma's Drug of the Day series: rigorous pharmacology, no moralizing. Full receptor binding tables, 3D binding-site visualization, harm reduction, and entropy docking commentary.">
   <meta property="og:type" content="website">
@@ -1227,8 +1228,8 @@ a:hover { text-decoration: none; }
       <p>Mol* Viewer renders the actual RCSB crystal structure — drug as ball-and-stick with valence at the primary receptor, interactive, in-browser.</p>
     </div>
     <a href="/entropy-driven/" class="about-card" style="display:block;text-decoration:none;color:inherit;border-color:rgba(69,224,168,0.22);transition:border-color 0.2s;">
-      <div class="about-card-icon" style="color:var(--teal)">△</div>
-      <h4 style="color:var(--teal)">FlexAIDΔS Entropy-Driven →</h4>
+      <div class="about-card-icon" style="color:var(--mint-fg)">△</div>
+      <h4 style="color:var(--mint-fg)">FlexAIDΔS Entropy-Driven →</h4>
       <p>Shannon entropy collapse analysis ties each binding event to the thermodynamic framework of the FlexAIDΔS docking engine.</p>
     </a>
     <div class="about-card">

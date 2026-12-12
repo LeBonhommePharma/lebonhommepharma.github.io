@@ -17,7 +17,7 @@ function LogoMark({ size = 132, poses = 6, fan = 58, period = 7.2, well = true, 
 // ─── Brand wordmark with animated ΔS ───
 function Wordmark({ size = 14 }) {
   return (
-    <span className="word" style={{ fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--teal)", fontSize: size + "px", letterSpacing: "0.02em" }}>
+    <span className="word" style={{ fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--mint-fg)", fontSize: size + "px", letterSpacing: "0.02em" }}>
       FlexAID<span className="kw">ΔS</span>
     </span>
   );
@@ -48,7 +48,7 @@ function ArchStep({ num, title, desc, color = "teal" }) {
   return (
     <div className="arch-step">
       <div className="arch-step-num">Step {num}</div>
-      <div className="arch-step-title" style={{ color: "var(--" + color + ")" }}>{title}</div>
+      <div className="arch-step-title" style={{ color: "var(--" + ({ teal: "mint-fg", terra: "violet-fg", gold: "tangerine-fg" }[color] || color) + ")" }}>{title}</div>
       <div className="arch-step-desc">{desc}</div>
       <span className="arch-arrow">→</span>
     </div>
@@ -128,6 +128,10 @@ function Nav({ active, onJump }) {
           </a>
           <span data-theme-mount></span>
         </div>
+
+        {/* Below 900px .nav-links is hidden, and the theme switch with it.
+            theme.js fills every [data-theme-mount], so this is the same switch. */}
+        <span data-theme-mount className="nav-theme-mobile"></span>
 
         <button type="button"
                 className="nav-mobile-btn"

@@ -10,40 +10,40 @@
 <link rel="stylesheet" href="/interaction.css">
 </head>
 <body class="bg-slate-50 text-slate-900">
-  <div class="max-w-3xl mx-auto px-6 py-12">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
     <div class="mb-8">
-      <a href="index.html" class="text-sm text-blue-600 hover:underline">← Back to landing</a>
-      <h1 class="text-4xl font-semibold tracking-tight mt-4">Request an Entropy Audit</h1>
+      <a href="index.html" class="inline-block py-1 text-sm text-blue-600 hover:underline">← Back to landing</a>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-4">Request an Entropy Audit</h1>
       <p class="text-slate-600 mt-2">Submit your docking results for independent validation using the TotalSampledPartitionFunction.</p>
       <p class="text-emerald-600 text-sm mt-1">Canonical site will be https://entropy.help once domain registration completes.</p>
     </div>
 
-    <form id="intake-form" class="bg-white border border-slate-200 rounded-2xl p-8 space-y-6">
+    <form id="intake-form" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6">
       <div>
-        <label class="block text-sm font-medium mb-1">Target / Complex Name</label>
-        <input type="text" id="target" required class="w-full border border-slate-300 rounded-lg px-4 py-2" placeholder="e.g. μ-Opioid receptor + fentanyl">
+        <label for="target" class="block text-sm font-medium mb-1">Target / Complex Name</label>
+        <input type="text" id="target" required class="w-full text-base border border-slate-300 rounded-lg px-4 py-2.5" placeholder="e.g. μ-Opioid receptor + fentanyl">
       </div>
 
       <div>
-        <label class="block text-sm font-medium mb-1">Results Directory or Link</label>
-        <input type="text" id="results" required class="w-full border border-slate-300 rounded-lg px-4 py-2" placeholder="Path to docking output or GitHub link / Zenodo DOI">
-        <p class="text-xs text-slate-500 mt-1">We accept full results directories, individual pose sets, or public links.</p>
+        <label for="results" class="block text-sm font-medium mb-1">Results Directory or Link</label>
+        <input type="text" id="results" required autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="results-hint" class="w-full text-base border border-slate-300 rounded-lg px-4 py-2.5" placeholder="Path to docking output or GitHub link / Zenodo DOI">
+        <p id="results-hint" class="text-xs text-slate-500 mt-1">We accept full results directories, individual pose sets, or public links.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label class="block text-sm font-medium mb-1">Your Name / Team</label>
-          <input type="text" id="name" class="w-full border border-slate-300 rounded-lg px-4 py-2" placeholder="Optional">
+          <label for="name" class="block text-sm font-medium mb-1">Your Name / Team</label>
+          <input type="text" id="name" autocomplete="name" class="w-full text-base border border-slate-300 rounded-lg px-4 py-2.5" placeholder="Optional">
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">Email (for follow-up)</label>
-          <input type="email" id="email" class="w-full border border-slate-300 rounded-lg px-4 py-2" placeholder="Optional">
+          <label for="email" class="block text-sm font-medium mb-1">Email (for follow-up)</label>
+          <input type="email" id="email" autocomplete="email" inputmode="email" class="w-full text-base border border-slate-300 rounded-lg px-4 py-2.5" placeholder="Optional">
         </div>
       </div>
 
       <div>
-        <label class="block text-sm font-medium mb-1">Additional Notes</label>
-        <textarea id="notes" rows="4" class="w-full border border-slate-300 rounded-lg px-4 py-2" placeholder="Any special context, expected entropy contribution, comparison to previous results, etc."></textarea>
+        <label for="notes" class="block text-sm font-medium mb-1">Additional Notes</label>
+        <textarea id="notes" rows="4" class="w-full text-base border border-slate-300 rounded-lg px-4 py-2.5" placeholder="Any special context, expected entropy contribution, comparison to previous results, etc."></textarea>
       </div>
 
       <button type="submit" 
@@ -79,7 +79,7 @@
 
       const issueUrl = `https://github.com/LeBonhommePharma/FlexAIDdS/issues/new?title=${title}&body=${encodeURIComponent(body)}&labels=entropy.help,audit-request`;
 
-      window.open(issueUrl, '_blank');
+      window.open(issueUrl, '_blank', 'noopener');
     });
   </script>
 </body>

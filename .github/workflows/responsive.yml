@@ -1,0 +1,105 @@
+name: Responsive
+
+# Every page at phone (390), tablet (768) and desktop (1440), dark and light.
+# Measures horizontal overflow, tap targets under 24px (WCAG 2.2 SC 2.5.8),
+# text under 11px, text contrast against its real background, and sub-resource
+# errors; checks every external link. Runs on the PR tree and on its base so a
+# reviewer sees before and after. Screenshots of the key pages are in the run's
+# artifact; the counts are printed as annotations on the checks page.
+#
+# Read-only and not required: it measures, a human decides. rive/ is synced
+# from the Transit repo and is skipped, so bot publishes do not trigger it.
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'rive/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: responsive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: phone · tablet · desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The runner image ships Google Chrome; drive it with playwright-core so
+      # nothing is downloaded but the library itself.
+      - name: Playwright driving the runner's Chrome
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright-core@1.57.0 2>&1 | tee /tmp/setup.log
+          ln -s /tmp/pw/node_modules "$GITHUB_WORKSPACE/node_modules"
+          echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Setup log
+        if: failure()
+        run: echo "::error title=setup::$(tail -c 3000 /tmp/setup.log | tr '\n' ' ')"
+
+      - name: Base tree
+        if: github.event_name == 'pull_request'
+        run: git worktree add /tmp/base "${{ github.event.pull_request.base.sha }}"
+
+      - name: Audit base (before)
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 18
+        continue-on-error: true
+        run: node tools/responsive/audit.mjs --root /tmp/base --out out/before --shots 2>&1 | tee /tmp/before.log
+
+      - name: Audit this tree (after)
+        if: always()
+        timeout-minutes: 18
+        continue-on-error: true
+        run: node tools/responsive/audit.mjs --root . --out out/after --shots 2>&1 | tee /tmp/after.log
+
+      - name: External links
+        if: always()
+        timeout-minutes: 8
+        continue-on-error: true
+        run: node tools/responsive/extlinks.mjs --root . --out out/extlinks.json
+
+      - name: Audit logs
+        if: failure()
+        run: |
+          for f in /tmp/before.log /tmp/after.log; do [ -f "$f" ] && echo "::error title=$(basename $f)::$(tail -c 3000 $f | tr '\n' ' ')"; done; true
+      - name: Overflow before
+        if: always() && github.event_name == 'pull_request'
+        run: node tools/responsive/annotate.mjs out/before/report.json before overflow
+      - name: Overflow after
+        if: always()
+        run: node tools/responsive/annotate.mjs out/after/report.json after overflow
+      - name: Tap targets
+        if: always()
+        run: node tools/responsive/annotate.mjs out/after/report.json after targets
+      - name: Contrast
+        if: always()
+        run: node tools/responsive/annotate.mjs out/after/report.json after contrast
+      - name: Errors
+        if: always()
+        run: node tools/responsive/annotate.mjs out/after/report.json after errors
+      - name: External links report
+        if: always()
+        run: node tools/responsive/annotate.mjs out/extlinks.json after ext
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-${{ github.run_id }}
+          path: out/
+          retention-days: 30

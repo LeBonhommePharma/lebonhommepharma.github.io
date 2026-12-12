@@ -72,9 +72,9 @@ body {
   background-size: 40px 40px;
   min-height: 100vh;
 }
-a { color: var(--teal); text-decoration: none; }
+a { color: var(--mint-fg); text-decoration: none; }
 a:hover { text-decoration: none; }
-code { font-family: var(--font-mono); font-size: 0.85em; color: var(--teal); }
+code { font-family: var(--font-mono); font-size: 0.85em; color: var(--mint-fg); }
 ul { list-style: none; }
 
 /* ── Nav ────────────────────────────────────────────────── */
@@ -95,7 +95,7 @@ ul { list-style: none; }
 .nav-back {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--teal);
+  color: var(--mint-fg);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -146,10 +146,10 @@ ul { list-style: none; }
   border-radius: 9999px;
   border: 1px solid;
 }
-.pill-gold { color: var(--gold); border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.07); }
-.pill-teal { color: var(--teal); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
-.pill-terra { color: var(--terra); border-color: rgba(139,92,246,0.30); background: rgba(139,92,246,0.07); }
-.pill-rose  { color: var(--rose);  border-color: rgba(255, 47, 146, 0.30);   background: rgba(255, 47, 146, 0.06); }
+.pill-gold { color: var(--tangerine-fg); border-color: rgba(255,147,0,0.35); background: rgba(255,147,0,0.07); }
+.pill-teal { color: var(--mint-fg); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
+.pill-terra { color: var(--violet-fg); border-color: rgba(139,92,246,0.30); background: rgba(139,92,246,0.07); }
+.pill-rose  { color: var(--strawberry-fg);  border-color: rgba(255, 47, 146, 0.30);   background: rgba(255, 47, 146, 0.06); }
 .pill-dim   { color: var(--fg-muted); border-color: var(--border); background: var(--bg-alt); }
 
 .hero-name {
@@ -161,7 +161,7 @@ ul { list-style: none; }
   color: var(--fg);
   margin-bottom: 0.5rem;
 }
-.hero-name .accent { color: var(--teal); }
+.hero-name .accent { color: var(--mint-fg); }
 
 .hero-iupac {
   font-family: var(--font-mono);
@@ -207,9 +207,9 @@ ul { list-style: none; }
   font-weight: 600;
   color: var(--fg);
 }
-.fact-value.gold { color: var(--gold); }
-.fact-value.teal { color: var(--teal); }
-.fact-value.terra { color: var(--terra); }
+.fact-value.gold { color: var(--tangerine-fg); }
+.fact-value.teal { color: var(--mint-fg); }
+.fact-value.terra { color: var(--violet-fg); }
 .fact-sep { width: 1px; background: var(--border); align-self: stretch; margin: 0 0.25rem; }
 
 /* ── Main Layout ────────────────────────────────────────── */
@@ -236,7 +236,7 @@ ul { list-style: none; }
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--terra);
+  color: var(--violet-fg);
   margin-bottom: 0.5rem;
   display: flex;
   align-items: center;
@@ -261,7 +261,7 @@ ul { list-style: none; }
   max-width: 68ch;
 }
 .section p strong { color: var(--fg); font-weight: 600; }
-.section p em { color: var(--teal); font-style: normal; }
+.section p em { color: var(--mint-fg); font-style: normal; }
 
 /* ── Mechanism Cards ────────────────────────────────────── */
 .mech-grid {
@@ -284,9 +284,9 @@ ul { list-style: none; }
   font-weight: 600;
   margin-bottom: 0.4rem;
 }
-.mech-card-title.sert { color: var(--teal); }
-.mech-card-title.net  { color: var(--terra); }
-.mech-card-title.dat  { color: var(--gold); }
+.mech-card-title.sert { color: var(--mint-fg); }
+.mech-card-title.net  { color: var(--violet-fg); }
+.mech-card-title.dat  { color: var(--tangerine-fg); }
 .mech-card-title.other { color: var(--fg-muted); }
 .mech-card p {
   font-size: 12px;
@@ -309,10 +309,10 @@ ul { list-style: none; }
   color: var(--fg-muted);
   line-height: 1.7;
 }
-.pathway-box .step { color: var(--teal); font-weight: 600; }
+.pathway-box .step { color: var(--mint-fg); font-weight: 600; }
 .pathway-box .arrow { color: var(--fg-dim); margin: 0 0.3em; }
-.pathway-box .effect { color: var(--gold); font-weight: 500; }
-.pathway-box .danger { color: var(--rose); font-weight: 600; }
+.pathway-box .effect { color: var(--tangerine-fg); font-weight: 500; }
+.pathway-box .danger { color: var(--strawberry-fg); font-weight: 600; }
 
 /* ── PK Table ───────────────────────────────────────────── */
 .pk-grid {
@@ -366,13 +366,13 @@ ul { list-style: none; }
   border-radius: var(--r-sm);
   border: 1px solid;
 }
-.meta-node.primary { color: var(--teal); border-color: rgba(69,224,168,0.3); background: rgba(69,224,168,0.07); font-weight: 600; }
-.meta-node.active  { color: var(--gold); border-color: rgba(255,147,0,0.3); background: rgba(255,147,0,0.07); }
+.meta-node.primary { color: var(--mint-fg); border-color: rgba(69,224,168,0.3); background: rgba(69,224,168,0.07); font-weight: 600; }
+.meta-node.active  { color: var(--tangerine-fg); border-color: rgba(255,147,0,0.3); background: rgba(255,147,0,0.07); }
 .meta-node.inactive{ color: var(--fg-muted); border-color: var(--border); background: var(--bg-alt); }
 .meta-enzyme {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  color: var(--terra);
+  color: var(--violet-fg);
   padding: 0 4px;
   display: flex;
   flex-direction: column;
@@ -425,7 +425,7 @@ ul { list-style: none; }
   font-size: 9px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--mint-fg);
   margin-bottom: 0.5rem;
 }
 .entropy-box p {
@@ -436,7 +436,7 @@ ul { list-style: none; }
 }
 .entropy-box p:last-child { margin-bottom: 0; }
 .entropy-box strong { color: var(--fg); }
-.entropy-box code { color: var(--teal); }
+.entropy-box code { color: var(--mint-fg); }
 
 /* ── Harm Reduction ─────────────────────────────────────── */
 .harm-section {
@@ -446,7 +446,7 @@ ul { list-style: none; }
   padding: 1.75rem 2rem;
   margin-top: 0;
 }
-.harm-section .section-eyebrow { color: var(--rose); }
+.harm-section .section-eyebrow { color: var(--strawberry-fg); }
 .harm-section .section-eyebrow::after { background: var(--harm-eyebrow-line); }
 .harm-grid {
   display: grid;
@@ -464,7 +464,7 @@ ul { list-style: none; }
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   margin-bottom: 0.4rem;
   display: flex;
   align-items: center;
@@ -482,7 +482,7 @@ ul { list-style: none; }
   content: '·';
   position: absolute;
   left: 0;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   opacity: 0.5;
 }
 .fatal-box {
@@ -493,7 +493,7 @@ ul { list-style: none; }
   margin-top: 0.75rem;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--rose);
+  color: var(--strawberry-fg);
   font-weight: 500;
 }
 .fatal-box strong { color: var(--harm-fatal-strong); }
@@ -532,7 +532,7 @@ ul { list-style: none; }
 .ngl-pdb-tag {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--teal);
+  color: var(--mint-fg);
   background: rgba(69,224,168,0.08);
   border: 1px solid rgba(69,224,168,0.20);
   padding: 2px 8px;
@@ -567,7 +567,7 @@ ul { list-style: none; }
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.ngl-btn:hover { color: var(--teal); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
+.ngl-btn:hover { color: var(--mint-fg); border-color: rgba(69,224,168,0.30); background: rgba(69,224,168,0.06); }
 .ngl-legend {
   padding: 0.75rem 1rem;
   display: flex;
@@ -713,10 +713,10 @@ table.binding-table {
   white-space: nowrap;
   letter-spacing: 0.06em;
 }
-.ab-release { color: var(--teal); background: rgba(69,224,168,0.08); border: 1px solid rgba(69,224,168,0.20); }
-.ab-agonist { color: var(--gold); background: rgba(255,147,0,0.08); border: 1px solid rgba(255,147,0,0.20); }
-.ab-inhibit { color: var(--terra); background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.20); }
-.ab-block   { color: var(--rose); background: rgba(255, 47, 146, 0.08); border: 1px solid rgba(255, 47, 146, 0.20); }
+.ab-release { color: var(--mint-fg); background: rgba(69,224,168,0.08); border: 1px solid rgba(69,224,168,0.20); }
+.ab-agonist { color: var(--tangerine-fg); background: rgba(255,147,0,0.08); border: 1px solid rgba(255,147,0,0.20); }
+.ab-inhibit { color: var(--violet-fg); background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.20); }
+.ab-block   { color: var(--strawberry-fg); background: rgba(255, 47, 146, 0.08); border: 1px solid rgba(255, 47, 146, 0.20); }
 
 .binding-note {
   padding: 0.6rem 1rem;
@@ -785,6 +785,7 @@ table.binding-table {
 <link rel="stylesheet" href="../../theme.css">
 <script src="../../theme.js"></script>
 <link rel="stylesheet" href="/interaction.css">
+<link rel="stylesheet" href="../../assets/dotd-responsive.css">
 </head>
 <body>
 
@@ -854,7 +855,7 @@ table.binding-table {
     <div class="fact-sep"></div>
     <div class="hero-fact">
       <span class="fact-label">Toxic above</span>
-      <span class="fact-value" style="color:var(--rose)">1.5 mM</span>
+      <span class="fact-value" style="color:var(--strawberry-fg)">1.5 mM</span>
     </div>
     <div class="fact-sep"></div>
     <div class="hero-fact">
@@ -997,7 +998,7 @@ table.binding-table {
           <span>→</span>
           serum ↑
         </div>
-        <div class="meta-node inactive" style="color:var(--rose);border-color:rgba(255, 47, 146, 0.35)">TOXICITY</div>
+        <div class="meta-node inactive" style="color:var(--strawberry-fg);border-color:rgba(255, 47, 146, 0.35)">TOXICITY</div>
       </div>
 
       <p>
@@ -1146,9 +1147,9 @@ table.binding-table {
             Drug Interactions (raise levels → toxicity)
           </h4>
           <ul>
-            <li><strong style="color:var(--rose)">NSAIDs</strong> (ibuprofen, naproxen, etc.) — ↓ renal clearance, ↑ Li⁺ up to 25–40%</li>
-            <li><strong style="color:var(--rose)">Thiazide diuretics</strong> — Na⁺ depletion → ↑ proximal Li⁺ reabsorption</li>
-            <li><strong style="color:var(--rose)">ACE inhibitors / ARBs</strong> — ↓ GFR &amp; Na⁺ → ↑ Li⁺</li>
+            <li><strong style="color:var(--strawberry-fg)">NSAIDs</strong> (ibuprofen, naproxen, etc.) — ↓ renal clearance, ↑ Li⁺ up to 25–40%</li>
+            <li><strong style="color:var(--strawberry-fg)">Thiazide diuretics</strong> — Na⁺ depletion → ↑ proximal Li⁺ reabsorption</li>
+            <li><strong style="color:var(--strawberry-fg)">ACE inhibitors / ARBs</strong> — ↓ GFR &amp; Na⁺ → ↑ Li⁺</li>
             <li>Metronidazole, some antibiotics — ↓ clearance</li>
             <li>Serotonergics / antipsychotics — additive neurotoxicity, rare serotonin-syndrome / NMS-like states</li>
             <li>Relatively safer diuretic if one is needed: amiloride (with monitoring)</li>
@@ -1241,11 +1242,11 @@ table.binding-table {
           <tbody>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--terra)">BPNT1</div>
+                <div class="target-name" style="color:var(--violet-fg)">BPNT1</div>
                 <span class="target-full">Bisphosphate 3′-nucleotidase</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--terra)">K<sub>i</sub> ≈ 0.15 mM</div>
+                <div class="affinity-val" style="color:var(--violet-fg)">K<sub>i</sub> ≈ 0.15 mM</div>
                 <div style="font-size:10px;color:var(--fg-dim);font-family:var(--font-mono)">most Li-sensitive</div>
               </td>
               <td>
@@ -1257,11 +1258,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--terra)">IPPase</div>
+                <div class="target-name" style="color:var(--violet-fg)">IPPase</div>
                 <span class="target-full">Inositol polyphosphate 1-phosphatase</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--terra)">K<sub>i</sub> ≈ 0.3 mM</div>
+                <div class="affinity-val" style="color:var(--violet-fg)">K<sub>i</sub> ≈ 0.3 mM</div>
               </td>
               <td>
                 <div class="affinity-bar-wrap">
@@ -1272,11 +1273,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--teal)">IMPase</div>
+                <div class="target-name" style="color:var(--mint-fg)">IMPase</div>
                 <span class="target-full">Inositol monophosphatase (IMPA1)</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--teal)">K<sub>i</sub> ≈ 0.8 mM</div>
+                <div class="affinity-val" style="color:var(--mint-fg)">K<sub>i</sub> ≈ 0.8 mM</div>
                 <div style="font-size:10px;color:var(--fg-dim);font-family:var(--font-mono)">inositol-depletion</div>
               </td>
               <td>
@@ -1288,11 +1289,11 @@ table.binding-table {
             </tr>
             <tr>
               <td>
-                <div class="target-name" style="color:var(--gold)">GSK-3β</div>
+                <div class="target-name" style="color:var(--tangerine-fg)">GSK-3β</div>
                 <span class="target-full">Glycogen synthase kinase-3β</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--gold)">K<sub>i</sub> ≈ 2 mM</div>
+                <div class="affinity-val" style="color:var(--tangerine-fg)">K<sub>i</sub> ≈ 2 mM</div>
                 <div style="font-size:10px;color:var(--fg-dim);font-family:var(--font-mono)">+ indirect Ser9-P</div>
               </td>
               <td>
@@ -1323,8 +1324,8 @@ table.binding-table {
                 <span class="target-full">Therapeutic window</span>
               </td>
               <td>
-                <div class="affinity-val" style="color:var(--gold)">0.6–1.2 mM</div>
-                <div style="font-size:10px;color:var(--rose);font-family:var(--font-mono)">toxic &gt;1.5 mM</div>
+                <div class="affinity-val" style="color:var(--tangerine-fg)">0.6–1.2 mM</div>
+                <div style="font-size:10px;color:var(--strawberry-fg);font-family:var(--font-mono)">toxic &gt;1.5 mM</div>
               </td>
               <td>
                 <div class="affinity-bar-wrap">
