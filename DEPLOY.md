@@ -84,27 +84,45 @@ organizations.
    installable **Only on this account**. If the name is taken, any name works:
    the workflows use the App ID, never the name.
 2. On the App's page: note the numeric **App ID** (not the Client ID), click
-   **Generate a private key** (downloads a `.pem`), then **Install App** →
-   `LeBonhommePharma` → **Only select repositories** →
-   `lebonhommepharma.github.io`.
+   **Generate a private key** at the bottom (downloads a `.pem`), then
+   **Install App** → `LeBonhommePharma` → **Only select repositories** →
+   `lebonhommepharma.github.io`. Without the install, the bots get no token.
+
+   GitHub keeps only the public half of the key. The `.pem` exists only as the
+   file your browser saves when you click the button; it can't be downloaded
+   again. If it's lost, generate another: keys already listed on the page stay
+   valid until you delete them.
 3. In this repo → Settings → Secrets and variables → Actions: on the
    **Variables** tab, `BOT_APP_ID` = the App ID; on the **Secrets** tab,
    `BOT_APP_PRIVATE_KEY` = the whole `.pem`, `BEGIN` and `END` lines included.
-   The same from a terminal, which sends the key from the file with no
-   clipboard (put in your App ID and the downloaded file's name):
+   The same from a terminal: the first command asks for the App ID, the second
+   sends the newest key in `~/Downloads` from the file, with no clipboard:
 
    ```sh
-   gh variable set BOT_APP_ID --body 1234567 -R LeBonhommePharma/lebonhommepharma.github.io
-   gh secret set BOT_APP_PRIVATE_KEY -R LeBonhommePharma/lebonhommepharma.github.io < ~/Downloads/bonhomme-site-bot.2026-12-12.private-key.pem
+   gh variable set BOT_APP_ID -R LeBonhommePharma/lebonhommepharma.github.io
+   gh secret set BOT_APP_PRIVATE_KEY -R LeBonhommePharma/lebonhommepharma.github.io < "$(ls -t ~/Downloads/*.private-key*.pem | head -1)"
    ```
 
-   Then delete the `.pem`. GitHub keeps only the public half, and a new key
-   can be generated on the App's page at any time.
+   If the browser saved the key somewhere else, `mdfind -name private-key`
+   finds it on a Mac; put that path after the `<` instead.
+
+   Check both. The variable must show your App's own ID, and the secret must
+   be listed:
+
+   ```sh
+   gh variable list -R LeBonhommePharma/lebonhommepharma.github.io
+   gh secret list -R LeBonhommePharma/lebonhommepharma.github.io
+   ```
+
+   Then delete the `.pem`.
 
 Until both exist, a run with something to publish fails at
 **Bot landing token — preflight** naming the missing one; runs with nothing to
 publish stay green. The preflight checks the variable first, so a run that
-names `BOT_APP_ID` may be missing the secret too.
+names `BOT_APP_ID` may be missing the secret too. It only checks that both are
+set: a wrong App ID, a key from another App, or an App not installed on this
+repository fails at the next step, **Bot landing token**, still before anything
+is pushed.
 
 Each landing uses a fresh branch `bot/<kind>-<run id>-<attempt>`, so re-runs
 never collide. An open bot PR of the same kind left by a failed run is closed
