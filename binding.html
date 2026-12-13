@@ -206,7 +206,9 @@ body::before{
   -webkit-mask-image:radial-gradient(ellipse 130% 85% at 50% 4%,var(--bg) 0%,transparent 76%);
 }
 
-h1,h2,h3{margin:0;font-family:var(--display);font-weight:var(--fw-600);line-height:var(--lh-tight)}
+/* Type roles follow design-system/MASTER.md: headings, equations and labels are mono. Space Grotesk
+   (--display) is opt-in for large display setting: the hero line, the pull quote and the wordmark. */
+h1,h2,h3{margin:0;font-family:var(--hp-mono);font-weight:var(--fw-600);line-height:var(--lh-tight)}
 p{margin:0 0 var(--sp-5)}
 a{color:inherit}
 /* mint with the dark ink, in both themes: in dark --bg is that ink; in light --fg is */
@@ -388,7 +390,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
    half of the identity is NOT repeated here — it lives at display scale in
    the hero legend and the panel prints it itself, and carrying it in the bar
    forced a 15px subscript that measured 4.36:1. */
-.coord-eq{margin:0;font-family:var(--display);font-size:calc(clamp(1.5rem,1.9vw,1.75rem)*var(--display-k));
+.coord-eq{margin:0;font-family:var(--hp-mono);font-size:calc(clamp(1.5rem,1.9vw,1.75rem)*var(--display-k));
   font-weight:var(--fw-600);white-space:nowrap;display:flex;align-items:baseline;
   gap:.2em;letter-spacing:var(--tracking-tight);line-height:1}
 .coord-eq .op{color:var(--fg-muted)}
@@ -415,7 +417,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,
         containing block — safe above the fixed maximised panel */
   padding-block:clamp(var(--sp-10),7vh,var(--sp-16)) clamp(var(--sp-12),8vh,var(--sp-20))}
 
-h1.thesis{font-size:calc(clamp(2.4rem,7.4vw,5.6rem)*var(--display-k));line-height:.92;
+h1.thesis{font-family:var(--display);font-size:calc(clamp(2.4rem,7.4vw,5.6rem)*var(--display-k));line-height:.92;
   letter-spacing:var(--tracking-tight);font-weight:var(--fw-600);text-transform:uppercase;
   max-width:18ch;text-wrap:balance;margin-block:clamp(var(--sp-6),4vw,var(--sp-10)) 0}
 h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
@@ -428,7 +430,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
 .legend{margin-top:clamp(var(--sp-8),4vw,var(--sp-12));padding-top:var(--sp-6);
   border-top:1px solid var(--rule)}
 .eq{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-4) clamp(6px,1.3vw,16px);
-  font-family:var(--display);font-weight:var(--fw-500);margin:0}
+  font-family:var(--hp-mono);font-weight:var(--fw-500);margin:0}
 .eq .term{display:flex;flex-direction:column;gap:var(--sp-2)}
 .eq .sym{font-size:calc(clamp(1.9rem,5.6vw,3.6rem)*var(--display-k));line-height:.9;letter-spacing:var(--tracking-tight)}
 .eq .op{font-size:calc(clamp(1.4rem,3.2vw,2.4rem)*var(--display-k));line-height:1.2;color:var(--fg-muted);align-self:flex-start}
@@ -585,7 +587,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
 .section--band{background:var(--bg-alt)}
 .section-head{margin-bottom:clamp(var(--sp-8),5vw,var(--sp-12))}
 .section-head h2{font-size:calc(clamp(1.8rem,4.4vw,3rem)*var(--display-k));letter-spacing:var(--tracking-tight);
-  text-transform:uppercase;max-width:22ch;text-wrap:balance;margin-top:var(--sp-4)}
+  text-transform:uppercase;max-width:26ch;text-wrap:balance;margin-top:var(--sp-4)}
 .section-head .standfirst{margin-top:var(--sp-5);color:var(--fg-muted);
   font-size:var(--fs-sm);line-height:var(--lh-body);max-width:62ch}
 /* The stage eyebrow: number, stage name, crayon name, quantity. It is the
@@ -619,7 +621,7 @@ h1.thesis .quiet{color:var(--fg-muted);font-weight:var(--fw-300)}
   text-transform:uppercase;font-size:var(--fs-meta)}
 h2.head{font-size:calc(clamp(1.8rem,4.4vw,3rem)*var(--display-k));letter-spacing:var(--tracking-tight);
   text-transform:uppercase;font-weight:var(--fw-600);margin-bottom:var(--sp-8);
-  max-width:20ch;text-wrap:balance}
+  max-width:24ch;text-wrap:balance}
 .thesis-block .body{font-size:1.02rem}
 .thesis-block .body .measure p{color:var(--fg)}
 .thesis-block .body .measure p + p{color:var(--fg-muted)}
@@ -810,7 +812,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
   justify-content:center;justify-content:safe center;overflow-y:auto;
   gap:var(--sp-4);padding:clamp(var(--sp-5),4vw,var(--sp-8));background:var(--bg)}
 .viewer-fallback[hidden]{display:none}
-.vf-name{font-family:var(--display);font-size:calc(clamp(1.6rem,4vw,2.4rem)*var(--display-k));text-transform:uppercase;
+.vf-name{font-family:var(--hp-mono);font-size:calc(clamp(1.6rem,4vw,2.4rem)*var(--display-k));text-transform:uppercase;
   letter-spacing:var(--tracking-tight);line-height:1}
 .vf-rows{display:grid;gap:var(--sp-2);margin:0}
 .vf-rows div{display:flex;gap:var(--sp-4);font-family:var(--font-mono);font-size:var(--fs-xs)}
@@ -868,7 +870,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
    same reason as the stage number. Default is muted: NO quantity, NO colour. */
 .work-glyph{font-family:var(--font-mono);font-size:1.2rem;font-weight:var(--fw-700);
   line-height:1;letter-spacing:var(--tracking-tight);color:var(--fg-muted)}
-.work h3{font-family:var(--display);font-size:calc(1.4rem*var(--display-k));text-transform:uppercase;
+.work h3{font-family:var(--hp-mono);font-size:calc(1.4rem*var(--display-k));text-transform:uppercase;
   letter-spacing:var(--tracking-tight);margin:var(--sp-3) 0 var(--sp-2)}
 .work p{margin:0;font-size:var(--fs-sm);color:var(--fg-muted);line-height:var(--lh-body)}
 .work > p{flex:1 1 auto}
