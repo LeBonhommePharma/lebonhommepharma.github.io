@@ -42,7 +42,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '20261212-reference';
+  var BUILD = '20261213-cutoff';
   var BASE = (function () {
     var s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/[^/]*$/, '') : '/assets/hero-plate/';
@@ -278,6 +278,11 @@
     if (!d.ligand) note = 'No ligand in this entry: the receptor is shown alone.';
     else if (d.bound) note = (e.fallback ? 'Biotin' : d.drug) + ' is the ligand in this entry (' + d.ligand + ').';
     else note = 'Surrogate: the receptor is right, the ligand is ' + ligandWords(d) + ', not ' + d.drug.toLowerCase() + '.';
+    // Two cutoffs are in use on purpose (5 Å here, 3.5 Å on the 1STP reference), so the
+    // pocket view says which one it drew instead of leaving the reader to assume.
+    if (this.mode === 'pocket' && this.siteSel) {
+      note += ' The sticks are receptor residues with an atom within ' + this.cutoff + ' Å of the ligand.';
+    }
     cap.appendChild(eyebrow);
     cap.appendChild(name);
     cap.appendChild(meta);
@@ -430,7 +435,7 @@
     this.others = Object.keys(all).filter(function (c) { return !chains[c]; });
     if (!this.receptor.length) { this.receptor = Object.keys(all); this.others = []; }
     // Match the home page PyMOL reference while keeping the daily viewer's broader pocket.
-    var cutoff = this.fig.hasAttribute('data-reference') ? 3.5 : POCKET_A;
+    var cutoff = this.cutoff = this.fig.hasAttribute('data-reference') ? 3.5 : POCKET_A;
     this.pocketSel = this.lig ? {
       chain: this.receptor, hetflag: false, byres: true,
       within: { distance: cutoff, sel: this.lig },

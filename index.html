@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Bonhomme Pharma — Open-source computational psychopharmacology · Montréal</title>
 <meta name="description" content="Le Bonhomme Pharma: open-source computational pharmacology from Montréal. FlexAIDΔS molecular docking, Shannon entropy tooling, harm-reduction pharmacology.">
-<meta name="theme-color" content="#08091A" data-light="#f4f6fb">
+<meta name="theme-color" content="#f4f6fb" data-light="#f4f6fb" data-dark="#08091A">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/svg+xml" href="/assets/brand/bonhomme-favicon.svg">
 <meta name="author" content="Louis-Philippe Morency">
@@ -45,7 +45,7 @@
 <link rel="stylesheet" href="/assets/hero-plate/hero-plate.css">
 
 <script src="/assets/dotd.js"></script>
-<script src="/assets/hero-plate/hero-plate.js?v=1stp" defer></script>
+<script src="/assets/hero-plate/hero-plate.js?v=cutoff" defer></script>
 <script src="/assets/hero-plate/molecule-gpu.js" defer></script>
 <script>
 (function () {
@@ -61,6 +61,9 @@
   try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
+  // Without scripts the page stays light, so the meta defaults to the light ground.
+  var tint = document.querySelector('meta[name="theme-color"]');
+  tint.content = tint.getAttribute('data-' + t);
 })();
 </script>
 <noscript><style>
@@ -166,6 +169,7 @@ h1 em{position:relative;margin-right:.028em}
  [data-theme=dark] .ink:not([hidden]){display:block;background:var(--fig-ink);-webkit-mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat;mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat}
 }
 .artInk{aspect-ratio:1;transform:translateY(-51%);transition:opacity .25s;opacity:0}
+.refDemo:not([open]) .ink.artInk{display:none}
 .art.current+.artInk{opacity:1}
 .art:not(:first-of-type)+.artInk{width:86%;left:7%;transform:translateY(-50%)}
 .labels{color:var(--fg);font:500 12px var(--mono);letter-spacing:1px}
@@ -201,7 +205,7 @@ h2{font-size:clamp(47px,4.45vw,72px);line-height:1.03;letter-spacing:-.067em}
 .lab h2 em{color:var(--accent)}
 .prose{max-width:30em;font-size:clamp(16px,1.2vw,19px);letter-spacing:-.013em;line-height:1.7;text-wrap:pretty}
 .lab .prose{color:var(--secondary)}
-.flat{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.015em}
+.flat{display:inline-flex;align-items:center;gap:10px;min-height:24px;font-weight:700;font-size:15px;letter-spacing:-.015em}
 .lab .flat{margin-top:24px;color:var(--accent)}
 .lab .flat:hover{color:var(--high)}
 .plot{padding:28px 30px 25px;background:var(--wash);border:1px solid color-mix(in srgb,var(--high) 18%,transparent);border-radius:var(--r-lg);position:relative}
@@ -291,7 +295,7 @@ footer a.flat{font-size:14px}
 @media(max-width:1020px) and (min-width:926px){.navlinks{gap:14px}.brand{font-size:18px}.gh{padding:9px}}
 @media(max-width:925px){.readout{padding-inline:0}.cat{width:44px}}
 @media(max-width:490px){.footlinks{gap:6px 14px}.cat{width:39px}.hero .readout{margin-top:16px}.segments button{padding:9px 8px}}
-@media(max-width:375px){.figlink{font-size:10px}.figlink small{font-size:10px}.segments button{padding-inline:6px}.readout{gap:4px}.bottomrow{gap:6px;flex-wrap:wrap}.bottomrow .mono{max-width:none;flex-basis:100%}}
+@media(max-width:375px){.segments button{padding-inline:6px}.readout{gap:4px}.bottomrow{gap:6px;flex-wrap:wrap}.bottomrow .mono{max-width:none;flex-basis:100%}}
 @media(min-width:1650px){.intro{min-height:820px}}
 @media(max-width:1140px){
  :root{--side:5vw}
@@ -640,7 +644,7 @@ footer a.flat{font-size:14px}
  <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. In the dark theme the ligand’s carbon atoms are repainted in the text colour so they stay visible. Nothing else in a picture changes. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
  <details class="more refDemo"><summary>Reference structure · Streptavidin and biotin</summary>
  <div class="refLayout">
- <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within 3.5 Å of biotin.</p><p class="prose">This fixed example uses chain A of the 1STP crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
+ <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within 3.5 Å of biotin. The daily viewer’s pocket view uses a wider 5 Å cutoff and says so in its caption.</p><p class="prose">This fixed example uses chain A of the 1STP crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
   <figure class="plate" aria-label="Streptavidin and biotin, PDB 1STP">
  <div class="stage">
  <!-- online-reference -->
@@ -797,7 +801,8 @@ function setContact(on){
   const {residue,chain,atom,ligand,ligandChain,ligandSeq,ligandAtom,distance}=record;
   const title=document.createElement('strong');
   title.textContent=residue+' · Chain '+chain+' · '+distance.toFixed(1)+' Å. ';
-  infoText.replaceChildren(title,'The closest heavy-atom pair for '+ligand+' (chain '+ligandChain+', residue '+ligandSeq+') is '+ligandAtom+' to '+atom+' on '+residue+'. This is a distance in the deposited model.');
+  // Under 1.9 Å two heavy atoms (C, N, O, S) are a covalent bond, not a contact: say so.
+  infoText.replaceChildren(title,'The closest heavy-atom pair for '+ligand+' (chain '+ligandChain+', residue '+ligandSeq+') is '+ligandAtom+' to '+atom+' on '+residue+'. This is a distance in the deposited model.'+(distance<1.9?' At this length the two atoms are covalently bonded.':''));
  }
  showStill();
 }
