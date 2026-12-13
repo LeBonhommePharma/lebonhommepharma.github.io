@@ -104,7 +104,10 @@
 *{box-sizing:border-box}
 body,p,figure,h1,h2,h3{margin:0}
 body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--body);color:var(--fg);background:var(--paper);-webkit-font-smoothing:antialiased}
-h1,h2,h3,.brand{font-family:var(--display);font-weight:700;line-height:1}
+/* Type roles follow design-system/MASTER.md. Space Grotesk is opt-in: the hero line and the
+   wordmark. Section headings, labels, buttons and every number are mono. Manrope sets prose only. */
+h1,.brand{font-family:var(--display);font-weight:700;line-height:1}
+h2,h3{font-family:var(--mono);font-weight:700;line-height:1.08}
 a,button{color:inherit;text-decoration:none;touch-action:manipulation}
 button,input{font:inherit;cursor:pointer}
 button{background:none;border:0;padding:0}
@@ -125,12 +128,12 @@ svg{display:block;overflow:visible}
 .brand{display:inline-flex;align-items:center;gap:11px;letter-spacing:-.062em;font-size:clamp(19px,1.65vw,25px);white-space:nowrap}
 .cat{width:42px;height:43px;color:var(--fg);flex:none}
 .navlinks,.headtools,.gh,.round{display:flex;align-items:center}
-.navlinks{gap:clamp(18px,2.6vw,44px);font:700 14px var(--body)}
+.navlinks{gap:clamp(18px,2.6vw,44px);font:500 12px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase}
 .navlinks a{padding-block:16px}
 .navlinks a:hover,.flat:hover,.directory a:hover,.footlinks a:hover{color:var(--iris)}
 .headtools{gap:17px}
 .round{justify-content:center;width:44px;min-height:44px;border-radius:50%}
-.gh{border-radius:var(--r-lg);border:1px solid var(--rule);padding:10px 15px;gap:9px;font:700 14px var(--body)}
+.gh{border-radius:var(--r-lg);border:1px solid var(--rule);padding:10px 15px;gap:9px;font:500 12px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase}
 .gh:hover,.round:hover,.segments button:hover,.figlink:hover{background:var(--spot)}
 #menu,[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
 .gh .icon:last-child{width:15px}
@@ -148,7 +151,7 @@ h1 em{position:relative;margin-right:.028em}
 .preamble{font:700 clamp(18px,1.48vw,23px)/1.45 var(--body);letter-spacing:-.034em}
 .bio{font-size:clamp(16px,1.28vw,20px);line-height:1.6;color:var(--text);letter-spacing:-.018em;max-width:27em;margin-top:9px;text-wrap:pretty}
 .actions{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:16px;font:700 15px/1.3 var(--body);padding:17px 22px;border-radius:var(--r-lg);justify-content:center;min-height:56px;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;gap:16px;font:600 13px/1.3 var(--mono);padding:17px 22px;border-radius:var(--r-lg);justify-content:center;min-height:56px;letter-spacing:var(--tracking-wide);text-transform:uppercase}
 .filled{background:var(--fg);color:var(--paper)}
 .filled:hover{transform:translateY(-2px);box-shadow:0 5px 16px var(--shadow)}
 .outline{border:1px solid var(--dim)}
@@ -180,16 +183,16 @@ h1 em{position:relative;margin-right:.028em}
 .readout{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:4%;margin-top:clamp(22px,2vw,36px);position:relative}
 .figlink{display:inline-flex;flex-direction:column;align-items:flex-start;font-size:12px;gap:1px;line-height:1.4;padding:7px 2px;color:var(--dim);letter-spacing:.035em;white-space:nowrap}
 .segments{display:flex;align-items:center;border-radius:var(--r-lg);padding:4px;border:1px solid var(--rule);background:var(--sheet);gap:3px}
-.segments button{border-radius:var(--r-md);padding:9px 14px;font:700 13px/1.2 var(--body);letter-spacing:-.01em;color:var(--dim)}
+.segments button{border-radius:var(--r-md);padding:9px 14px;font:600 11.5px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .segments button[aria-pressed=true]{background:var(--fg);color:var(--paper)}
 .readout .open{flex:none;color:var(--dim);border:1px solid var(--rule);background:var(--paper)}
 .readout .open:hover{background:var(--sheet);color:var(--fg);border-color:var(--dim)}
 dialog{padding:0;border:1px solid var(--rule);border-radius:var(--r-lg);width:min(860px,94vw);max-height:94dvh;background:var(--paper);color:var(--fg)}
 dialog::backdrop{background:color-mix(in srgb,var(--low) 78%,transparent);backdrop-filter:blur(5px)}
 .zoomhead,.zoomfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 24px}
-.zoomhead{border-bottom:1px solid var(--rule);font:700 20px var(--display);letter-spacing:-.04em}
+.zoomhead{border-bottom:1px solid var(--rule);font:700 17px var(--mono);letter-spacing:-.01em}
 .zoomhead button{flex:none}
-.zoomfoot{border-top:1px solid var(--rule);font-size:14px;color:var(--text);flex-wrap:wrap}
+.zoomfoot{border-top:1px solid var(--rule);font:500 12px/1.4 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--text);flex-wrap:wrap}
 #larger{width:100%;height:60dvh;object-fit:contain;display:block;background:radial-gradient(ellipse at center,var(--spot),transparent 70%)}
 .zoomfig{position:relative}
 #largerInk{position:absolute;inset:0}
@@ -202,12 +205,14 @@ dialog::backdrop{background:color-mix(in srgb,var(--low) 78%,transparent);backdr
 .lab .frame{display:grid;grid-template-columns:45% 49%;justify-content:space-between;align-items:center;padding-block:clamp(72px,6vw,112px)}
 .lab .eyebrow{color:var(--accent)}
 .lab .eyebrow:before{content:"";height:8px;width:8px;background:var(--graph);border-radius:50%;box-shadow:0 0 0 4px var(--violet-12)}
-h2{font-size:clamp(47px,4.45vw,72px);line-height:1.03;letter-spacing:-.067em}
+h2{font-size:clamp(35px,3.35vw,54px);line-height:1.08;letter-spacing:-.035em}
 .lab h2{margin:22px 0 24px}
 .lab h2 em{color:var(--accent)}
 .prose{max-width:30em;font-size:clamp(16px,1.2vw,19px);letter-spacing:-.013em;line-height:1.7;text-wrap:pretty}
 .lab .prose{color:var(--secondary)}
-.flat{display:inline-flex;align-items:center;gap:10px;min-height:24px;font-weight:700;font-size:15px;letter-spacing:-.015em}
+.flat{display:inline-flex;align-items:center;gap:10px;min-height:24px;font:600 12.5px/1.3 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase}
+.flat[href^="mailto:"]{text-transform:none;letter-spacing:0}
+.num{font-family:var(--mono);font-size:max(11px,.9em);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lab .flat{margin-top:24px;color:var(--accent)}
 .lab .flat:hover{color:var(--high)}
 .plot{padding:28px 30px 25px;background:var(--wash);border:1px solid color-mix(in srgb,var(--high) 18%,transparent);border-radius:var(--r-lg);position:relative}
@@ -217,14 +222,14 @@ h2{font-size:clamp(47px,4.45vw,72px);line-height:1.03;letter-spacing:-.067em}
 .number{display:flex;align-items:baseline;gap:9px;color:var(--accent);font:500 14px var(--mono)}
 .number output{font:500 clamp(30px,3vw,48px)/1.05 var(--mono);letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--high)}
 .plotTop .mono{margin-bottom:9px;display:block}
-#flip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;font-size:13px;line-height:1.3;font-weight:700}
+#flip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;font:600 11.5px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase}
 #flip:hover{background:var(--violet-20)}
 #flip .icon{color:var(--accent)}
 .bars{height:135px;display:flex;align-items:flex-end;gap:1.35%;margin-top:12px;background:repeating-linear-gradient(to top,color-mix(in srgb,var(--high) 12%,transparent) 0 1px,transparent 1px 25%);border-bottom:1px solid var(--line)}
 .bar{background:linear-gradient(to bottom,var(--accent),color-mix(in srgb,var(--graph) 80%,var(--high)));width:100%;position:relative;border-radius:4px 4px 0 0;min-height:1px}
 .bar:hover{background:var(--high)}
 .axis{font:500 11px/1.4 var(--mono);letter-spacing:.05em;margin-top:9px}
-.plotBottom{margin:24px 0 12px;font:700 14px var(--body)}
+.plotBottom{margin:24px 0 12px;font:500 11px/1.45 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase}
 .plotBottom output{font:500 13px var(--mono);color:var(--accent)}
 input[type=range]{margin:0;display:block;width:100%;background:transparent;appearance:none;height:26px;accent-color:var(--accent)}
 input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:var(--r-sm);background:linear-gradient(90deg,var(--accent) var(--pct,72%),var(--line) var(--pct,72%))}
@@ -234,7 +239,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .figtext{font-size:13px;line-height:1.6;color:var(--secondary);margin-top:14px}
 .lab details{margin:16px 0 0;color:var(--secondary);font-size:14px}
 summary{cursor:pointer}
-.lab summary{display:inline-block;color:var(--high);font-weight:700;list-style:none;padding-block:5px}
+.lab summary{display:inline-block;color:var(--high);font:600 14px/1.45 var(--mono);letter-spacing:-.01em;list-style:none;padding-block:5px}
 summary::-webkit-details-marker{display:none}
 .lab summary::before{content:"+";display:inline-block;width:1.35em}
 .lab details[open] summary::before{content:"−"}
@@ -244,32 +249,32 @@ summary::-webkit-details-marker{display:none}
 .cap .mono{color:var(--dim)}
 .rows{border-top:1px solid var(--rule)}
 .rows a{display:grid;align-items:center;grid-template-columns:54px 35% 1fr 32px;gap:1.6%;padding:26px 0;border-bottom:1px solid var(--rule)}
-.rows h3{font-size:clamp(22px,2vw,32px);letter-spacing:-.05em}
+.rows h3{font-size:clamp(18px,1.6vw,25px);letter-spacing:-.025em}
 .rows p{font-size:16px;line-height:1.55;color:var(--text);max-width:34em}
 .glyph{width:46px;height:46px;display:grid;place-items:center;background:var(--paper);border-radius:var(--r-lg);font:500 24px var(--mono)}
 .glyph .icon{width:26px;height:26px;stroke-width:1.4}
 .rows a>.icon{width:25px;height:25px;justify-self:end}
 .rows a:hover>.icon{transform:translate(2px,-3px)}
 .more{margin-top:25px}
-.more summary{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding-block:10px;gap:20px}
-.more summary:after{content:"+";font:500 25px var(--display)}
+.more summary{display:flex;justify-content:space-between;align-items:center;font:600 15px/1.4 var(--mono);letter-spacing:-.01em;padding-block:10px;gap:20px}
+.more summary:after{content:"+";font:500 25px var(--mono)}
 .more[open] summary:after{content:"−"}
 .more:not(.refDemo) a{display:inline-flex;align-items:center;font-size:14px;gap:6px;padding:10px 0;margin-right:25px}
 .more:not(.refDemo) a:after{content:"↗"}
 .manifesto{position:relative;overflow:hidden;background:var(--paper);border-block:1px solid var(--rule);padding-block:clamp(80px,7.2vw,125px)}
 .manifesto .frame{display:grid;grid-template-columns:1fr 2.15fr;gap:5%;align-items:start}
 .manifesto .eyebrow{padding-top:12px}
-.manifesto h2{font-size:clamp(46px,4.7vw,76px);max-width:14em;text-wrap:balance}
+.manifesto h2{font-size:clamp(34px,3.5vw,57px);max-width:16em;text-wrap:balance}
 .manifesto p{margin-top:26px;max-width:39em}
 .manifesto .flat{margin-top:26px}
 .person{display:flex;align-items:center;gap:clamp(25px,6vw,95px);padding-block:clamp(64px,6.2vw,106px)}
 .person img{display:block;border-radius:var(--r-lg);width:34%;max-width:415px;aspect-ratio:1.22;object-fit:cover}
-.person h2{font-size:clamp(36px,3.55vw,56px);margin:20px 0}
+.person h2{font-size:clamp(28px,2.7vw,42px);margin:20px 0}
 .person .prose{max-width:35em;color:var(--text)}
 .footlinks{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:18px}
 footer{border-top:1px solid var(--rule);padding:30px 0}
 footer .mono{color:var(--dim);font-size:11px}
-footer a.flat{font-size:14px}
+footer a.flat{font-size:12px}
 
 /* The diagram is a crystallographic reference. Keep its controls separate from the daily model. */
 .cat{width:52px}
@@ -301,24 +306,24 @@ footer a.flat{font-size:14px}
 @media(min-width:1650px){.intro{min-height:820px}}
 @media(max-width:1140px){
  :root{--side:5vw}
- .navlinks{gap:20px;font-size:13px}.headtools{gap:8px}.top{gap:16px}
+ .navlinks{gap:20px;font-size:11px}.headtools{gap:8px}.top{gap:16px}
  .readout{gap:13px}.segments button{padding:9px 12px}.readout .open{position:static}
- .intro{min-height:560px}.btn{font-size:14px;padding:15px 17px;min-height:52px;gap:12px}
+ .intro{min-height:560px}.btn{font-size:12px;padding:15px 17px;min-height:52px;gap:12px}
  .bio{max-width:25em}.plot{padding:24px}.lab .frame{grid-template-columns:44% 51%}
  .lead{padding-bottom:0}.readout{margin-top:30px}
  .labels{font-size:15px}
 }
 @media(max-width:925px){
  #menu{display:flex}.navlinks{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--paper);border-block:1px solid var(--rule);padding:10px var(--side);box-shadow:0 24px 24px var(--shadow)}
- #mast.show .navlinks{display:grid;gap:0;font-size:16px}
+ #mast.show .navlinks{display:grid;gap:0;font-size:14px}
  .top{min-height:72px}.gh{padding:9px 12px}.cat{width:37px}
  h1{font-size:7.9vw}.lead .eyebrow{letter-spacing:.055em;font-size:11px;gap:7px}
  .bio{max-width:22em;font-size:15px}.actions{gap:9px;margin-top:26px}
- .actions .btn{padding-inline:14px;font-size:13px;min-height:48px;gap:8px}
+ .actions .btn{padding-inline:14px;font-size:11.5px;min-height:48px;gap:8px}
  .intro{min-height:auto;padding:60px 0}.plotTop .mono,.axis{font-size:11px}
  .lab .frame{grid-template-columns:43% 53%}.number{font-size:12px}.plot{padding:20px}
- .lab h2{font-size:42px}.prose{font-size:15px}#flip{padding:9px;font-size:12px}
- .segments button{padding:10px;font-size:12px}.readout{gap:9px}.figlink{font-size:11px}
+ .lab h2{font-size:32px}.prose{font-size:15px}#flip{padding:9px;font-size:11px}
+ .segments button{padding:10px;font-size:11px}.readout{gap:9px}.figlink{font-size:11px}
  .rows a{grid-template-columns:48px 32% 1fr 25px;gap:15px}.rows p{font-size:15px}
  .manifesto .frame{grid-template-columns:1fr 3fr}
  .person img{aspect-ratio:1}
@@ -332,16 +337,16 @@ footer a.flat{font-size:14px}
  h1{font-size:clamp(58px,14.5vw,92px);margin:24px 0 29px}
  .plate{max-width:535px;width:100%;margin-inline:auto}
  .stage{aspect-ratio:1.25}.labels{font-size:16px}
- .actions .btn{font-size:14px;padding-inline:17px;gap:10px;min-height:50px}.actions{gap:12px}
- .lab .frame{gap:35px;padding-block:60px}.lab h2,h2{font-size:clamp(42px,8.2vw,58px)}
+ .actions .btn{font-size:12px;padding-inline:17px;gap:10px;min-height:50px}.actions{gap:12px}
+ .lab .frame{gap:35px;padding-block:60px}.lab h2,h2{font-size:clamp(30px,6.4vw,44px)}
  .lab .prose{max-width:36em}.plot{padding:24px}.number output{font-size:39px}
  .cap{margin:15px 0 27px}.cap .mono{display:none}
  .directory,.manifesto{padding-block:60px}
  .rows a{grid-template-columns:42px 1fr 22px;gap:8px 14px;padding:21px 0}
  .glyph{width:40px;height:40px;grid-row:1/span 2;align-self:start}.rows p{grid-column:2/-1;font-size:14px}.rows a>.icon{grid-row:1;grid-column:3;width:22px;height:22px}
- .manifesto .frame{gap:20px}.manifesto h2{font-size:clamp(39px,8vw,55px)}.manifesto .eyebrow{padding:0}
+ .manifesto .frame{gap:20px}.manifesto h2{font-size:clamp(29px,6.2vw,42px)}.manifesto .eyebrow{padding:0}
  .person{align-items:flex-start;flex-direction:column}.person img{max-width:160px;width:42%;aspect-ratio:1.2}
- .person h2{margin:13px 0 17px}.footlinks{gap:8px 19px}.footlinks a{font-size:14px}
+ .person h2{margin:13px 0 17px}.footlinks{gap:8px 19px}.footlinks a{font-size:12px}
 }
 @media(max-width:490px){
  .brand{font-size:18px;gap:8px}.cat{width:34px;height:36px}.top{gap:8px;min-height:66px}.headtools{gap:1px}
@@ -349,17 +354,17 @@ footer a.flat{font-size:14px}
  .intro{padding-top:40px;gap:38px}.preamble{font-size:17px}.lead .eyebrow{font-size:11px}.bio{font-size:15.5px;margin-top:7px}
  h1{font-size:15.3vw}
  .actions{gap:9px;display:grid;grid-template-columns:1.08fr 1fr}
- .actions .btn{padding:13px 5px;gap:7px;font-size:clamp(12px,3.33vw,14px);min-height:48px;border-radius:var(--r-md)}
+ .actions .btn{padding:13px 5px;gap:7px;font-size:clamp(11px,2.9vw,12px);letter-spacing:.03em;min-height:48px;border-radius:var(--r-md)}
  .labels{font-size:18px}.segments button{padding:10px 11px}.readout .open{height:34px;width:34px}.readout{justify-content:space-between}
  .readout .figlink{font-size:11px;gap:4px}
  .plot{padding:19px 18px}.plotTop{gap:8px}.plotTop .mono{font-size:11px;letter-spacing:.07em}.number output{font-size:33px}.bars{height:108px}
  .axis{font-size:11px}.figtext{font-size:12px}.plotBottom{margin-top:17px}
- .zoomhead,.zoomfoot{padding:12px 15px}.zoomhead{font-size:17px}
+ .zoomhead,.zoomfoot{padding:12px 15px}.zoomhead{font-size:15px}
  .bottomrow{align-items:start}.bottomrow .mono{max-width:58%}.bottomrow .flat{white-space:nowrap}
 }
 @media(max-width:375px){
  .brand{font-size:16px;gap:5px}.headtools .round{width:31px}.gh{width:31px}
- .actions .btn{font-size:11.5px;gap:5px}.readout{gap:5px}.segments button{padding:10px 7px}
+ .actions .btn{font-size:11px;letter-spacing:.01em;gap:5px}.readout{gap:5px}.segments button{padding:10px 7px}
  .plot{padding:17px 14px}#flip{padding:9px 6px;gap:4px}.axis{letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
@@ -403,15 +408,15 @@ footer a.flat{font-size:14px}
 .dailyPlate figcaption{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin:17px 5% 0 5%;padding:18px 0 0;border-top:1px solid var(--rule)}
 .specLabel{display:grid;justify-items:start;gap:4px}
 #series{color:var(--strawberry-fg);letter-spacing:.08em}
-.dailyName{font:700 clamp(24px,2.3vw,38px)/1.1 var(--display);letter-spacing:-.055em;overflow-wrap:anywhere}
+.dailyName{font:700 clamp(19px,1.8vw,29px)/1.3 var(--mono);letter-spacing:-.02em;overflow-wrap:anywhere}
 .dailyName:hover,#pdbCode:hover{color:var(--strawberry-fg)}
 #targetName,#surrogate{font:500 14px/1.45 var(--body);color:var(--text)}
 #surrogate{grid-column:1/-1;font-size:13px}
-#showDaily{display:inline-flex;align-items:center;gap:9px;font:700 14px var(--body);border:1px solid var(--rule);border-radius:var(--r-lg);padding:12px 16px;min-height:46px;background:var(--sheet);white-space:nowrap}
+#showDaily{display:inline-flex;align-items:center;gap:9px;font:600 12px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;border:1px solid var(--rule);border-radius:var(--r-lg);padding:12px 16px;min-height:46px;background:var(--sheet);white-space:nowrap}
 #showDaily .icon{height:22px;width:22px;color:var(--strawberry-fg)}
 .dailyPlate:has(#modelOpen:hover) #showDaily,#showDaily:hover{border-color:var(--strawberry-fg)}
 .refLayout{display:grid;grid-template-columns:40% 52%;justify-content:space-between;align-items:center;margin:30px 0 50px}
-.refLayout h3{font-size:clamp(30px,3.5vw,56px);letter-spacing:-.06em}
+.refLayout h3{font-size:clamp(24px,2.7vw,42px);letter-spacing:-.03em}
 .refLayout .prose{margin-top:16px;color:var(--text)}
 @media(max-width:760px){
  .refLayout{grid-template-columns:1fr;gap:38px}
@@ -469,14 +474,15 @@ footer a.flat{font-size:14px}
 .spin .hpl-touch{font-size:11px}
 .spin .hpl-status{display:none}
 .plate.live .art,.plate.live .artInk,.plate.live .labels{opacity:0}
-.spin-toggle,.figureHint{display:inline-flex;align-items:center;gap:7px;position:absolute;left:3%;z-index:2;font:700 13px/1.3 var(--body);letter-spacing:-.01em}
+.spin-toggle,.figureHint{display:inline-flex;align-items:center;gap:7px;position:absolute;left:3%;z-index:2;font:600 11.5px/1.3 var(--mono);letter-spacing:.04em}
+.spin-toggle{text-transform:uppercase}
 .spin-toggle{top:0;min-height:42px;padding:7px 12px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--paper)}
 .spin-toggle .icon{width:21px;height:21px;color:var(--strawberry-fg)}
 .spin-toggle:hover{border-color:var(--strawberry-fg)}
 .figureHint{bottom:0;right:0;left:0;justify-content:center;pointer-events:none}
 .figureHint span{border-radius:var(--r-md);padding:5px 9px;background:var(--paper);color:var(--text);font:500 11px/1.45 var(--mono)}
 @container (max-width:480px){
- .spin-toggle{left:0;top:-5px;min-height:36px;padding:5px 10px;font-size:12px}
+ .spin-toggle{left:0;top:-5px;min-height:36px;padding:5px 10px;font-size:11px}
  .spin-toggle .icon{width:18px;height:18px}
  .figureHint{bottom:-8px}
 }
@@ -484,10 +490,10 @@ footer a.flat{font-size:14px}
 .thermo{border-bottom:1px solid var(--rule)}
 .thermo .frame{display:grid;grid-template-columns:45% 49%;align-items:center;justify-content:space-between;padding-block:clamp(52px,5.4vw,94px)}
 .thermo .eyebrow{color:var(--tangerine-fg)}
-.equation{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin:26px 0 22px;font:700 clamp(45px,5.1vw,83px)/1 var(--display);letter-spacing:-.06em}
+.equation{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin:26px 0 22px;font:700 clamp(36px,4.1vw,66px)/1 var(--mono);letter-spacing:-.04em}
 .equation span{display:grid;gap:12px;justify-items:center}
-.equation small{font:500 clamp(11px,1vw,15px)/1.35 var(--body);color:var(--text);letter-spacing:0}
-.equation i{font:400 .67em/1 var(--body);color:var(--dim)}
+.equation small{font:500 clamp(11px,.85vw,12px)/1.35 var(--mono);color:var(--text);letter-spacing:var(--tracking-wide);text-transform:uppercase}
+.equation i{font:400 .67em/1 var(--mono);color:var(--dim)}
 .free{color:var(--tangerine-fg)}
 .heat{color:var(--mint-fg)}
 .temp{color:var(--firetruck-fg)}
@@ -504,14 +510,14 @@ footer a.flat{font-size:14px}
 .result strong{font:500 1.45em/1.15 var(--mono);letter-spacing:-.05em;color:var(--tangerine-fg)}
 .result small{font-size:.83em;color:var(--text)}
 .law p{font-size:14px;line-height:1.6;margin-top:12px;max-width:43em;color:var(--text)}
-@media(max-width:925px){.thermo .frame{grid-template-columns:46% 50%}.law .result{gap:5px}.equation{font-size:5vw}}
+@media(max-width:925px){.thermo .frame{grid-template-columns:46% 50%}.law .result{gap:5px}.equation{font-size:4vw}}
 @media(max-width:760px){
  .thermo .frame{grid-template-columns:1fr;gap:22px}
  .thermo .law{padding-left:0;border-left:none}
- .equation{font-size:clamp(34px,10vw,68px);max-width:500px;margin-bottom:8px}
- .equation small{font-size:clamp(11px,2.8vw,15px)}
+ .equation{font-size:clamp(28px,8vw,54px);max-width:500px;margin-bottom:8px}
+ .equation small{font-size:clamp(11px,2.4vw,12px)}
  .law .result{font-size:clamp(13px,3.7vw,20px);gap:6px}
- .thermo .flat{font-size:14px}
+ .thermo .flat{font-size:12px}
 }
 </style>
 </head>
@@ -599,7 +605,7 @@ footer a.flat{font-size:14px}
  <div class="eyebrow">Shannon energy collapse</div>
  <h2 id="question">The search converged.<br><em>On what?</em></h2>
  <p class="prose">Push the slider all the way to the right. Flip the scores. Every pose just moved to the opposite end of the scale. What happened to the entropy? Absolutely nothing.</p>
- <details><summary>What did we actually calculate?</summary><p>The height of each bar is the fraction of trial poses in one score bin. For these 16 bins, H = −Σ pᵢ ln pᵢ. A uniform distribution gives ln 16 ≈ 2.773 nats. Put every pose in a single bin and H falls to zero, whichever bin you picked.</p><p>You can converge beautifully on the wrong answer. Here H measures how concentrated the search scores are. To test whether we found the binding mode, compare the pose with an independent experimental structure. Estimating a binding free energy is a separate problem.</p></details>
+ <details><summary>What did we actually calculate?</summary><p>The height of each bar is the fraction of trial poses in one score bin. For these <span class="num">16</span> bins, <span class="num">H = −Σ pᵢ ln pᵢ</span>. A uniform distribution gives <span class="num">ln 16 ≈ 2.773</span> nats. Put every pose in a single bin and H falls to zero, whichever bin you picked.</p><p>You can converge beautifully on the wrong answer. Here H measures how concentrated the search scores are. To test whether we found the binding mode, compare the pose with an independent experimental structure. Estimating a binding free energy is a separate problem.</p></details>
  <a class="flat" data-ix-chrome href="/entropy/">Read the entropy essay <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
  </div>
  <figure class="plot" aria-label="Interactive illustration of Shannon entropy">
@@ -608,7 +614,7 @@ footer a.flat{font-size:14px}
  <div class="axis"><span>LOW SCORE</span><span>HIGH SCORE</span></div>
  <div class="plotBottom"><label for="spread">Concentration</label><output id="strength" for="spread"></output></div>
  <input aria-describedby="example" id="spread" type="range" min="0" max="100" step="1" value="72">
- <figcaption class="figtext" id="example">Illustrative distribution across 16 score bins. <span id="direction" aria-live="polite"></span></figcaption>
+ <figcaption class="figtext" id="example">Illustrative distribution across <span class="num">16</span> score bins. <span id="direction" aria-live="polite"></span></figcaption>
  <noscript>The histogram requires JavaScript. Reversing the order of a distribution leaves its Shannon entropy unchanged.</noscript>
  </figure>
  </div></section>
@@ -629,7 +635,7 @@ footer a.flat{font-size:14px}
     <input id="kelvin" type="range" class="js-only" min="200" max="350" step="1" value="310" aria-describedby="constants">
     <div class="ends js-only"><span>200 K</span><span>350 K</span></div>
     <output for="kelvin" class="result"><span>−16.00 + <span id="penalty">6.82</span> =</span> <strong id="deltaG">−9.18</strong> <small>kcal/mol</small></output>
-    <p id="constants">This example holds ΔH at −16 kcal/mol and ΔS at −22 cal/(mol·K). Raise the temperature and the same loss of entropy costs more. The numbers are illustrative.</p>
+    <p id="constants">This example holds ΔH at <span class="num">−16 kcal/mol</span> and ΔS at <span class="num">−22 cal/(mol·K)</span>. Raise the temperature and the same loss of entropy costs more. The numbers are illustrative.</p>
    </div>
   </div>
  </section>
@@ -646,7 +652,7 @@ footer a.flat{font-size:14px}
  <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. In the dark theme the ligand’s carbon atoms are repainted in the text colour so they stay visible. Nothing else in a picture changes. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
  <details class="more refDemo"><summary>Reference structure · Streptavidin and biotin</summary>
  <div class="refLayout">
- <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within 3.5 Å of biotin. The daily viewer’s pocket view uses a wider 5 Å cutoff and says so in its caption.</p><p class="prose">This fixed example uses chain A of the 1STP crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
+ <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within <span class="num">3.5 Å</span> of biotin. The daily viewer’s pocket view uses a wider <span class="num">5 Å</span> cutoff and says so in its caption.</p><p class="prose">This fixed example uses chain A of the <span class="num">1STP</span> crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
   <figure class="plate" aria-label="Streptavidin and biotin, PDB 1STP">
  <div class="stage">
  <!-- online-reference -->
@@ -1093,8 +1099,11 @@ function plot(){
  $('entropy').value=H.toFixed(3);
  $('strength').value=Math.round(100*t)+'%';
  $('spread').style.setProperty('--pct',Math.round(100*t)+'%');
- const text=t===0?'Each bin holds 6.25% of the poses.':(Math.max(...p)*100).toFixed(1)+'% of poses in the '+(reverse?'highest':'lowest')+' bin.';
- $('direction').textContent=text;
+ const pct=t===0?'6.25%':(Math.max(...p)*100).toFixed(1)+'%';
+ const where=' of poses in the '+(reverse?'highest':'lowest')+' bin.';
+ const text=t===0?'Each bin holds '+pct+' of the poses.':pct+where;
+ const num=document.createElement('span');num.className='num';num.textContent=pct;
+ $('direction').replaceChildren(...(t===0?['Each bin holds ',num,' of the poses.']:[num,where]));
  $('bars').setAttribute('aria-label',text+' Shannon entropy '+H.toFixed(3)+' nats.');
 }
 $('spread').oninput=plot;
