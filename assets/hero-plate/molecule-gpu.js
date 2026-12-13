@@ -93,7 +93,7 @@
   return [new Float32Array(coords),new Uint32Array(idx)];
  }
  const shader=`
- struct Scene { basis: mat4x4f, camera: vec4f, receptor: vec4f }
+ struct Scene { basis: mat4x4f, camera: vec4f, receptor: vec4f, ink: vec4f }
  @group(0) @binding(0) var<uniform> s: Scene;
  struct Out { @builtin(position) clip:vec4f, @location(0) normal:vec3f, @location(1) colour:vec3f }
  @vertex fn vs(@location(0) p:vec3f,@location(1) n:vec3f,@location(2) code:f32)->Out{
@@ -101,7 +101,7 @@
   var o:Out;
   o.clip=vec4f(v.xy*s.camera.xy,0.5-v.z*s.camera.z,1);
   o.normal=(s.basis*vec4f(n,0)).xyz;
-  let colors=array<vec3f,10>(s.receptor.rgb,vec3f(.31,.38,.59),vec3f(.22,.4,.99),vec3f(.98,.2,.18),
+  let colors=array<vec3f,10>(s.receptor.rgb,s.ink.rgb,vec3f(.22,.4,.99),vec3f(.98,.2,.18),
    vec3f(.98,.77,.12),vec3f(1,.53,.16),vec3f(.29,.85,.52),vec3f(.71,.32,.19),vec3f(.72,.76,.8),vec3f(1,.6,.78));
   o.colour=colors[u32(code)];
   return o;
@@ -140,7 +140,7 @@
    const buf=dev.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST});
    dev.queue.writeBuffer(buf,0,data);return buf;
   };
-  const scene=new Float32Array(24),uniform=buffer(scene,GPUBufferUsage.UNIFORM);
+  const scene=new Float32Array(28),uniform=buffer(scene,GPUBufferUsage.UNIFORM);
   const group=dev.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}}]});
   let playing=false,onscreen=true;
   let depth,aa,vertices,indices,count,width,angle=0,pitch=0,spin=0,zoom=1,drag=null,frame=0,then=0,alive=true;
@@ -210,15 +210,26 @@
   };
   const resume=()=>{if(!document.hidden)request()};
   document.addEventListener('visibilitychange',resume);
-  dev.lost.then(()=>{alive=false;observer.disconnect();visible.disconnect();document.removeEventListener('visibilitychange',resume);core=null;onLost()});
+  // tokens.css owns both colours: the receptor is --strawberry and ligand carbon is --fig-ink,
+  // which follows the text colour. Read again when the theme changes.
+  function paint(){
+   const css=getComputedStyle(document.documentElement);
+   [['--strawberry',20],['--fig-ink',24]].forEach(([token,at])=>{
+    const hex=css.getPropertyValue(token).trim();
+    scene.set([1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),at);
+   });
+   request();
+  }
+  const themed=new MutationObserver(paint);
+  themed.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  dev.lost.then(()=>{alive=false;observer.disconnect();visible.disconnect();themed.disconnect();document.removeEventListener('visibilitychange',resume);core=null;onLost()});
   return {
    show(model,close){
     const [v,i]=geometry(model,close);
     vertices?.destroy();indices?.destroy();
     vertices=buffer(v,GPUBufferUsage.VERTEX);indices=buffer(i,GPUBufferUsage.INDEX);
     count=i.length;width=(close?model.contact.width:model.width);
-    const hex=getComputedStyle(document.documentElement).getPropertyValue('--strawberry').trim();
-    scene.set([1,3,5].map(s=>parseInt(hex.slice(s,s+2),16)/255),20);
+    paint();
     reset();resize();
     if(!reduced.matches){angle=-.48;spin=.00195}
     request();
