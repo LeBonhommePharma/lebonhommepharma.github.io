@@ -30,3 +30,10 @@ jobs:
 
       - name: Check the picker and its consumers
         run: node scripts/check-dotd.mjs
+
+      # The homepage draws today's compound from pre-rendered stills. This proves
+      # every rotation entry has its poster, geometry and contact record, remeasures
+      # each contact distance from the exported 3-D endpoints, and fails when a
+      # still changed without its dark-theme ink mask being derived again.
+      - name: Check the daily figures, their contacts and their ink masks
+        run: node scripts/check-molecular-figures.mjs

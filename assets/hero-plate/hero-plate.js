@@ -9,6 +9,7 @@
 
      Optional attributes on the figure:
        data-drug="cocaine"   show this Drug of the Day slug instead of today's
+       data-reference        show the 1STP reference with the same 3.5 Å pocket as the stills
        data-autoload="off"   never load the 3D view until the visitor asks for it
 
    WHAT IT SHOWS
@@ -41,7 +42,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '20261212-hero-plate';
+  var BUILD = '20261213-cutoff';
   var BASE = (function () {
     var s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/[^/]*$/, '') : '/assets/hero-plate/';
@@ -148,6 +149,11 @@
 
   // ── which complex ─────────────────────────────────────────────────────────
   function resolveEntry(fig, manifest) {
+    if (fig.hasAttribute('data-reference')) {
+      var ref = manifest.drugs[manifest.fallback];
+      if (!ref || ref.pdb !== '1STP') throw new Error('Missing 1STP reference');
+      return { slug: null, d: ref, s: manifest.structures[ref.pdb], row: null, fallback: true };
+    }
     var slug = fig.getAttribute('data-drug');
     var today = null;
     if (!slug && window.LBP_DOTD && typeof LBP_DOTD.today === 'function') {
@@ -272,6 +278,11 @@
     if (!d.ligand) note = 'No ligand in this entry: the receptor is shown alone.';
     else if (d.bound) note = (e.fallback ? 'Biotin' : d.drug) + ' is the ligand in this entry (' + d.ligand + ').';
     else note = 'Surrogate: the receptor is right, the ligand is ' + ligandWords(d) + ', not ' + d.drug.toLowerCase() + '.';
+    // Two cutoffs are in use on purpose (5 Å here, 3.5 Å on the 1STP reference), so the
+    // pocket view says which one it drew instead of leaving the reader to assume.
+    if (this.mode === 'pocket' && this.siteSel) {
+      note += ' The sticks are receptor residues with an atom within ' + this.cutoff + ' Å of the ligand.';
+    }
     cap.appendChild(eyebrow);
     cap.appendChild(name);
     cap.appendChild(meta);
@@ -372,6 +383,7 @@
       var e = r[0], $3D = r[1];
       self.say('Loading PDB ' + e.d.pdb + '…');
       return fetchCoordinates(e.d.pdb).then(function (text) {
+        if (self.disposed) return false;
         self.viewer = $3D.createViewer(self.canvas, {
           backgroundColor: 'black', backgroundAlpha: 0,
           antialias: !(coarse && coarse.matches),
@@ -422,10 +434,11 @@
     this.receptor = Object.keys(chains);
     this.others = Object.keys(all).filter(function (c) { return !chains[c]; });
     if (!this.receptor.length) { this.receptor = Object.keys(all); this.others = []; }
-    // Pocket: whole residues within POCKET_A of the ligand, on the receptor chains.
+    // Match the home page PyMOL reference while keeping the daily viewer's broader pocket.
+    var cutoff = this.cutoff = this.fig.hasAttribute('data-reference') ? 3.5 : POCKET_A;
     this.pocketSel = this.lig ? {
       chain: this.receptor, hetflag: false, byres: true,
-      within: { distance: POCKET_A, sel: this.lig },
+      within: { distance: cutoff, sel: this.lig },
     } : null;
     // Frame on the first copy of the ligand (homo-oligomers carry several).
     var first = this.lig ? v.selectedAtoms(this.lig)[0] : null;
@@ -433,7 +446,7 @@
     // Pocket view stands next to that one copy: its own lining residues, not every site's.
     this.siteSel = this.ligFocus ? {
       chain: this.receptor, hetflag: false, byres: true,
-      within: { distance: POCKET_A, sel: this.ligFocus },
+      within: { distance: cutoff, sel: this.ligFocus },
     } : null;
   };
 
@@ -518,21 +531,32 @@
     if (this.entry) this.caption(this.entry);
   };
 
+  Plate.prototype.dispose = function () {
+    this.disposed = true;
+    if (this.themeObserver) this.themeObserver.disconnect();
+    if (this.sizeObserver) this.sizeObserver.disconnect();
+    if (this.viewer) {
+      this.viewer.removeAllSurfaces();
+      this.viewer.clear();
+    }
+  };
+
   Plate.prototype.watchTheme = function () {
     var self = this;
     if (!window.MutationObserver) return;
-    new MutationObserver(function () { self.draw(); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    this.themeObserver = new MutationObserver(function () { self.draw(); });
+    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   };
 
   Plate.prototype.watchSize = function () {
     var self = this;
     if (!window.ResizeObserver) return;
     var pending = 0;
-    new ResizeObserver(function () {
+    this.sizeObserver = new ResizeObserver(function () {
       cancelAnimationFrame(pending);
       pending = requestAnimationFrame(function () { self.viewer.resize(); self.viewer.render(); });
-    }).observe(this.canvas);
+    });
+    this.sizeObserver.observe(this.canvas);
   };
 
   // ── boot ──────────────────────────────────────────────────────────────────
