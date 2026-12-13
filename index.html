@@ -43,10 +43,12 @@
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/interaction.css">
 <link rel="stylesheet" href="/assets/hero-plate/hero-plate.css">
+<link rel="preload" href="/assets/hero-plate/structures.json" as="fetch" crossorigin>
+<link rel="preload" href="/assets/hero-plate/posters/index.json" as="fetch" crossorigin>
 
 <script src="/assets/dotd.js"></script>
 <script src="/assets/hero-plate/hero-plate.js?v=cutoff" defer></script>
-<script src="/assets/hero-plate/molecule-gpu.js" defer></script>
+<script src="/assets/hero-plate/molecule-gpu.js?v=ink" defer></script>
 <script>
 (function () {
   // Preserve deep links into the six-stage interactive article.
@@ -161,9 +163,9 @@ h1 em{position:relative;margin-right:.028em}
 .art{filter:drop-shadow(0 16px 10px var(--shadow));transform:translateY(-51%);transition:opacity .25s;opacity:0}
 .art.current{opacity:1}
 .art:not(:first-of-type){width:86%;left:7%;transform:translateY(-50%)}
-/* Figure ink. PyMOL drew the ligand carbons once, in the light theme's --fig-ink.
-   In the dark theme an alpha mask of those pixels is painted in the live token,
-   so the stills follow tokens.css the way the 3D viewers do. */
+/* Figure ink. PyMOL drew the ligand carbons once, for the light theme: navy in the
+   overviews, slate in the close-ups. In the dark theme an alpha mask of those pixels
+   is painted in the live token, so the stills follow tokens.css the way the 3D viewers do. */
 .ink{display:none;pointer-events:none}
 @supports (mask-image:url("data:,")) or (-webkit-mask-image:url("data:,")){
  [data-theme=dark] .ink:not([hidden]){display:block;background:var(--fig-ink);-webkit-mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat;mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat}
@@ -640,7 +642,7 @@ footer a.flat{font-size:14px}
  <a href="/shannon/" aria-label="Explore Shannon"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 20v-5m4.5 5V9m4.5 11V3m4.5 17v-9M21 20v-3" stroke-width="2.7"/></svg></span><h3>Shannon</h3><p>Swap the docking scores for next-token probabilities. Watch how the distribution changes as a model writes.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
  </div>
  <details class="more"><summary>How the molecular figures are made</summary>
- <p class="figtext">These are experimental structures from the Protein Data Bank. The ribbon traces protein chains near the ligand. “Show me the residue” selects one copy of the bound ligand and finds the closest pair of heavy atoms between it and the protein. The dashed line marks the distance in the deposited model. A short distance alone tells you neither binding affinity nor pharmacological effect.</p>
+ <p class="figtext">These are experimental structures from the Protein Data Bank. The figure opens on one copy of the bound ligand and the protein residue closest to it. The dashed line joins the closest pair of heavy atoms and marks their distance in the deposited model. “Show me the residue” names that residue and gives the distance. “Show me the protein” steps back to the ribbon, which traces protein chains near the ligand. A short distance alone tells you neither binding affinity nor pharmacological effect.</p>
  <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. In the dark theme the ligand’s carbon atoms are repainted in the text colour so they stay visible. Nothing else in a picture changes. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
  <details class="more refDemo"><summary>Reference structure · Streptavidin and biotin</summary>
  <div class="refLayout">
@@ -734,8 +736,10 @@ const plates='/assets/hero-plate/';
 const data=Promise.all(['/assets/hero-plate/structures.json','/assets/hero-plate/posters/index.json'].map(path=>
  fetch(path).then(r=>{if(!r.ok)throw new Error(path);return r.json()})
 )).catch(()=>null);
-function drawMarker(x,y,title){
- const right=x>=594, top=y<520;
+// The name sits in the corner on the anchor's side of the frame. A close-up can name
+// another corner (focusLabel in index.json) where that one would cover the molecule.
+function drawMarker(x,y,title,corner){
+ const right=corner?corner[1]==='r':x>=594, top=corner?corner[0]==='t':y<520;
  const yEnd=top?(right?90:196):810;
  const xEnd=right?1100:86;
  const dx=Math.min(155,Math.abs(yEnd-y)*.75);
@@ -752,13 +756,16 @@ function drawMarker(x,y,title){
 const calendar=window.LBP_DOTD;
 const canvas=$('scene'), photo=$('dailyPicture'), touch=$('residue'), controls=$('zero').parentNode;
 const expand=$('showDaily'), infoText=$('contactNote');
-let today,selected,record,entry,closeUp=false,version=0,gpu=null,initGPU=null,modelData=null;
+// view: 'ligand' is the first look, zoomed on the ligand and its nearest residue. 'residue' names
+// that residue on the same picture. 'protein' steps back to the whole structure.
+let today,selected,record,entry,view='protein',version=0,gpu=null,initGPU=null,modelData=null;
 let detailView=null;
+const zoomed=()=>view!=='protein'&&!!record;
 function imgURL(id,close){return plates+'posters/'+id+(close?'-contact':'')+'.webp'}
-// Dark theme only (see .ink): the ligand carbons of the overview take --fig-ink through a mask.
+// Dark theme only (see .ink): the ligand carbons of the still take --fig-ink through a mask.
 function ink(){
- const on=!!record&&!closeUp&&!photo.hidden;
- if(on)$('dailyInk').style.setProperty('--ink','url("'+plates+'posters/'+selected.pdb.toUpperCase()+'.ink.webp")');
+ const on=!!record&&!photo.hidden;
+ if(on)$('dailyInk').style.setProperty('--ink','url("'+plates+'posters/'+selected.pdb.toUpperCase()+(zoomed()?'-contact':'')+'.ink.webp")');
  $('dailyInk').hidden=!on;
 }
 function hide3D(){
@@ -773,17 +780,21 @@ function hide3D(){
 }
 function showStill(){
  hide3D();
- const id=selected.pdb.toUpperCase(), close=!!(closeUp&&record);
+ const id=selected.pdb.toUpperCase(), close=zoomed();
  $('pointer').setAttribute('hidden','');
  const name=entry?.bound?selected.name:'Ligand '+record?.ligand;
  if(close){
   photo.alt=name+' with '+record.residue+' in chain '+record.chain;
-  drawMarker(...record.contact,record.residue+' · '+record.chain);
+  if(view==='residue')drawMarker(...record.contact,record.residue+' · '+record.chain);
+  else drawMarker(...record.focus,name,record.focusLabel);
  }else{
   photo.alt='PDB '+id+' · '+selected.target;
   if(record)drawMarker(...record.point,name);
  }
- photo.onerror=()=>{photo.hidden=true;$('pointer').setAttribute('hidden','');ink()};
+ photo.onerror=()=>{
+  if(zoomed()){setView('protein');return}   // no close-up to show: step back to the whole structure
+  photo.hidden=true;$('pointer').setAttribute('hidden','');ink();
+ };
  const url=imgURL(id,close);
  if(photo.getAttribute('src')!==url){
   photo.hidden=true;photo.src=url;
@@ -791,13 +802,14 @@ function showStill(){
  }else photo.hidden=false;
  ink();
 }
-function setContact(on){
- closeUp=!!(on&&record);
- touch.setAttribute('aria-pressed',String(closeUp));
- touch.textContent=closeUp?'Show me the protein.':'Show me the residue.';
- $('retort').textContent=closeUp?'': 'I’ll wait.';
- infoText.hidden=!closeUp;
- if(closeUp){
+function setView(next){
+ view=record?next:'protein';
+ const named=view==='residue';
+ touch.setAttribute('aria-pressed',String(named));
+ touch.textContent=named?'Show me the protein.':'Show me the residue.';
+ $('retort').textContent=named?'': 'I’ll wait.';
+ infoText.hidden=!named;
+ if(named){
   const {residue,chain,atom,ligand,ligandChain,ligandSeq,ligandAtom,distance}=record;
   const title=document.createElement('strong');
   title.textContent=residue+' · Chain '+chain+' · '+distance.toFixed(1)+' Å. ';
@@ -819,12 +831,13 @@ async function selectCompound(pick){
  $('pdbCode').hidden=false;
  $('surrogate').hidden=true;
  touch.disabled=true;
- setContact(false);
+ // The ligand record decides which picture leads, so nothing is drawn until it is read.
+ hide3D();photo.hidden=true;$('pointer').setAttribute('hidden','');ink();
  const info=await data;
  if(selected!==pick)return;
  if(!info||info[0].drugs[pick.slug]?.pdb!==id){
   $('surrogate').textContent='Ligand identity unavailable. Check the PDB entry.';
-  $('surrogate').hidden=false;return;
+  $('surrogate').hidden=false;setView('protein');return;
  }
  entry=info[0].drugs[pick.slug];
  record=info[1][id];
@@ -834,9 +847,8 @@ async function selectCompound(pick){
  $('surrogate').textContent=note;
  $('surrogate').hidden=!note;
  touch.disabled=!record;
+ setView(record?'ligand':'protein');
  if(!entry.ligand){touch.textContent='Show me the ligand.';$('retort').textContent='None in this structure.'}
- if(record&&!closeUp&&!(photo.complete&&photo.naturalWidth===0))drawMarker(...record.point,entry.bound?pick.name:'Ligand '+entry.ligand);
- ink();
 }
 function dailyFeature(){
  const pick=calendar?.today();
@@ -890,11 +902,11 @@ async function engage(fromContact=false){
   if(version!==ticket)return;
   gpu=engine;
   canvas.hidden=false;
-  engine.show(model,closeUp);
+  engine.show(model,zoomed());
   $('modelOpen').hidden=true;
   controls.hidden=$('renderer').hidden=false;
   $('renderer').textContent='WebGPU · Drag to rotate';
-  canvas.setAttribute('aria-label',selected.name+' · '+(closeUp?record.residue+' contact':selected.target)+' · '+selected.pdb.toUpperCase());
+  canvas.setAttribute('aria-label',selected.name+' · '+(zoomed()?record.residue+' contact':selected.target)+' · '+selected.pdb.toUpperCase());
   expand.querySelector('span').textContent=detailView?'Full viewer':'Still image';
   if(!fromContact&&document.activeElement===expand)canvas.focus({preventScroll:true});
  }catch(e){
@@ -910,8 +922,8 @@ async function engage(fromContact=false){
  }
 }
 touch.onclick=()=>{
- setContact(!closeUp);
- if(closeUp)engage(true);
+ setView(view==='residue'?'protein':'residue');
+ if(view==='residue')engage(true);
  if(matchMedia('(max-width:760px)').matches){
   document.querySelector('.dailyPlate').scrollIntoView({block:'nearest'});
  }

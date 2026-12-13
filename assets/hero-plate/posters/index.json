@@ -8,6 +8,11 @@
    775,
    696
   ],
+  "focus": [
+   376,
+   470
+  ],
+  "focusLabel": "tr",
   "ligand": "COC",
   "ligandChain": "A",
   "ligandSeq": "706",
@@ -26,6 +31,11 @@
    783,
    420
   ],
+  "focus": [
+   454,
+   569
+  ],
+  "focusLabel": "bl",
   "ligand": "HJM",
   "ligandChain": "A",
   "ligandSeq": "703",
@@ -44,6 +54,11 @@
    702,
    406
   ],
+  "focus": [
+   539,
+   386
+  ],
+  "focusLabel": "tr",
   "ligand": "U0G",
   "ligandChain": "A",
   "ligandSeq": "501",
@@ -62,6 +77,11 @@
    574,
    436
   ],
+  "focus": [
+   455,
+   461
+  ],
+  "focusLabel": "br",
   "ligand": "H8G",
   "ligandChain": "A",
   "ligandSeq": "1212",
@@ -80,6 +100,11 @@
    908,
    285
   ],
+  "focus": [
+   509,
+   502
+  ],
+  "focusLabel": "tl",
   "ligand": "7LD",
   "ligandChain": "B",
   "ligandSeq": "1201",
@@ -99,6 +124,11 @@
    662,
    367
   ],
+  "focus": [
+   503,
+   424
+  ],
+  "focusLabel": "tr",
   "ligand": "7V7",
   "ligandChain": "M",
   "ligandSeq": "501",
@@ -117,6 +147,11 @@
    633,
    537
   ],
+  "focus": [
+   534,
+   369
+  ],
+  "focusLabel": "tl",
   "ligand": "JDC",
   "ligandChain": "A",
   "ligandSeq": "1300",
@@ -135,6 +170,11 @@
    791,
    434
   ],
+  "focus": [
+   425,
+   264
+  ],
+  "focusLabel": "bl",
   "ligand": "JC9",
   "ligandChain": "D",
   "ligandSeq": "905",
@@ -153,6 +193,11 @@
    653,
    515
   ],
+  "focus": [
+   339,
+   391
+  ],
+  "focusLabel": "tr",
   "ligand": "B40",
   "ligandChain": "A",
   "ligandSeq": "601",
@@ -171,6 +216,11 @@
    700,
    519
   ],
+  "focus": [
+   415,
+   439
+  ],
+  "focusLabel": "bl",
   "ligand": "VF1",
   "ligandChain": "A",
   "ligandSeq": "407",
@@ -189,6 +239,11 @@
    548,
    127
   ],
+  "focus": [
+   493,
+   503
+  ],
+  "focusLabel": "br",
   "ligand": "BF0",
   "ligandChain": "A",
   "ligandSeq": "601",
@@ -207,6 +262,11 @@
    944,
    564
   ],
+  "focus": [
+   498,
+   539
+  ],
+  "focusLabel": "br",
   "ligand": "DZP",
   "ligandChain": "E",
   "ligandSeq": "502",
@@ -225,6 +285,11 @@
    786,
    652
   ],
+  "focus": [
+   486,
+   423
+  ],
+  "focusLabel": "tr",
   "ligand": "08H",
   "ligandChain": "D",
   "ligandSeq": "501",
@@ -243,6 +308,11 @@
    716,
    329
   ],
+  "focus": [
+   643,
+   483
+  ],
+  "focusLabel": "bl",
   "ligand": "R5R",
   "ligandChain": "D",
   "ligandSeq": "601",
@@ -261,6 +331,11 @@
    712,
    301
   ],
+  "focus": [
+   427,
+   444
+  ],
+  "focusLabel": "tl",
   "ligand": "PFL",
   "ligandChain": "D",
   "ligandSeq": "601",
@@ -279,6 +354,11 @@
    769,
    635
   ],
+  "focus": [
+   386,
+   460
+  ],
+  "focusLabel": "tr",
   "ligand": "QEL",
   "ligandChain": "B",
   "ligandSeq": "920",
@@ -297,6 +377,11 @@
    712,
    359
   ],
+  "focus": [
+   236,
+   445
+  ],
+  "focusLabel": "tr",
   "ligand": "377",
   "ligandChain": "B",
   "ligandSeq": "903",
@@ -315,6 +400,11 @@
    782,
    475
   ],
+  "focus": [
+   322,
+   535
+  ],
+  "focusLabel": "bl",
   "ligand": "CFF",
   "ligandChain": "A",
   "ligandSeq": "2401",
@@ -333,6 +423,11 @@
    616,
    261
   ],
+  "focus": [
+   402,
+   302
+  ],
+  "focusLabel": "tr",
   "ligand": "NCT",
   "ligandChain": "D",
   "ligandSeq": "402",
@@ -351,6 +446,11 @@
    612,
    421
   ],
+  "focus": [
+   518,
+   646
+  ],
+  "focusLabel": "bl",
   "ligand": "QMR",
   "ligandChain": "D",
   "ligandSeq": "702",
@@ -369,6 +469,11 @@
    802,
    473
   ],
+  "focus": [
+   428,
+   362
+  ],
+  "focusLabel": "br",
   "ligand": "8D3",
   "ligandChain": "A",
   "ligandSeq": "602",
@@ -387,6 +492,11 @@
    770,
    470
   ],
+  "focus": [
+   602,
+   464
+  ],
+  "focusLabel": "tr",
   "ligand": "7DY",
   "ligandChain": "A",
   "ligandSeq": "1210",
@@ -405,6 +515,11 @@
    612,
    340
   ],
+  "focus": [
+   567,
+   579
+  ],
+  "focusLabel": "tl",
   "ligand": "91Q",
   "ligandChain": "A",
   "ligandSeq": "1206",
@@ -423,6 +538,11 @@
    663,
    184
   ],
+  "focus": [
+   371,
+   563
+  ],
+  "focusLabel": "br",
   "ligand": "3IQ",
   "ligandChain": "A",
   "ligandSeq": "501",
@@ -441,6 +561,11 @@
    778,
    273
   ],
+  "focus": [
+   419,
+   471
+  ],
+  "focusLabel": "tl",
   "ligand": "RFX",
   "ligandChain": "A",
   "ligandSeq": "603",
@@ -459,6 +584,11 @@
    930,
    591
   ],
+  "focus": [
+   416,
+   639
+  ],
+  "focusLabel": "bl",
   "ligand": "SRE",
   "ligandChain": "A",
   "ligandSeq": "701",
@@ -477,6 +607,11 @@
    872,
    571
   ],
+  "focus": [
+   422,
+   470
+  ],
+  "focusLabel": "br",
   "ligand": "68P",
   "ligandChain": "A",
   "ligandSeq": "705",
@@ -495,6 +630,11 @@
    668,
    580
   ],
+  "focus": [
+   473,
+   410
+  ],
+  "focusLabel": "tr",
   "ligand": "8PR",
   "ligandChain": "A",
   "ligandSeq": "705",
@@ -513,6 +653,11 @@
    749,
    171
   ],
+  "focus": [
+   457,
+   541
+  ],
+  "focusLabel": "bl",
   "ligand": "21B",
   "ligandChain": "A",
   "ligandSeq": "704",
@@ -531,6 +676,11 @@
    829,
    342
   ],
+  "focus": [
+   498,
+   510
+  ],
+  "focusLabel": "bl",
   "ligand": "SRO",
   "ligandChain": "R",
   "ligandSeq": "501",
@@ -549,6 +699,11 @@
    810,
    193
   ],
+  "focus": [
+   487,
+   389
+  ],
+  "focusLabel": "tl",
   "ligand": "9SC",
   "ligandChain": "R",
   "ligandSeq": "501",
@@ -567,6 +722,11 @@
    726,
    307
   ],
+  "focus": [
+   593,
+   355
+  ],
+  "focusLabel": "tr",
   "ligand": "8NU",
   "ligandChain": "A",
   "ligandSeq": "2001",
@@ -585,6 +745,11 @@
    553,
    298
   ],
+  "focus": [
+   568,
+   629
+  ],
+  "focusLabel": "tr",
   "ligand": "VBU",
   "ligandChain": "R",
   "ligandSeq": "401",
@@ -603,6 +768,11 @@
    599,
    395
   ],
+  "focus": [
+   504,
+   430
+  ],
+  "focusLabel": "tr",
   "ligand": "GMJ",
   "ligandChain": "A",
   "ligandSeq": "1201",
@@ -621,6 +791,11 @@
    885,
    353
   ],
+  "focus": [
+   404,
+   489
+  ],
+  "focusLabel": "tl",
   "ligand": "ANP",
   "ligandChain": "A",
   "ligandSeq": "1001",
@@ -639,6 +814,11 @@
    672,
    294
   ],
+  "focus": [
+   497,
+   546
+  ],
+  "focusLabel": "bl",
   "ligand": "IYJ",
   "ligandChain": "A",
   "ligandSeq": "2003",
@@ -658,6 +838,11 @@
    814,
    376
   ],
+  "focus": [
+   415,
+   422
+  ],
+  "focusLabel": "tl",
   "ligand": "JEY",
   "ligandChain": "A",
   "ligandSeq": "1201",
@@ -676,6 +861,11 @@
    584,
    182
   ],
+  "focus": [
+   508,
+   531
+  ],
+  "focusLabel": "br",
   "ligand": "5EH",
   "ligandChain": "A",
   "ligandSeq": "1200",
@@ -694,6 +884,11 @@
    682,
    333
   ],
+  "focus": [
+   497,
+   516
+  ],
+  "focusLabel": "br",
   "ligand": "0HK",
   "ligandChain": "A",
   "ligandSeq": "501",
@@ -712,6 +907,11 @@
    830,
    404
   ],
+  "focus": [
+   563,
+   476
+  ],
+  "focusLabel": "bl",
   "ligand": "E20",
   "ligandChain": "B",
   "ligandSeq": "604",
@@ -730,6 +930,11 @@
    714,
    349
   ],
+  "focus": [
+   347,
+   529
+  ],
+  "focusLabel": "tl",
   "ligand": "2C0",
   "ligandChain": "A",
   "ligandSeq": "1007",
@@ -748,6 +953,11 @@
    709,
    557
   ],
+  "focus": [
+   630,
+   358
+  ],
+  "focusLabel": "tl",
   "ligand": "EIG",
   "ligandChain": "R",
   "ligandSeq": "501",
