@@ -1240,7 +1240,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
     <p class="deck">Open-source computational psychopharmacology, written out of a basement in
       Little Burgundy. Follow a ligand from the search population to the binding pocket.
       These <strong>interactive illustrations</strong> show how the terms fit together.
-      The structures are experimental references. The numerical examples are synthetic.</p>
+      The structures are experimental references. The numerical examples are synthetic.
+      The entropy term is not optional in the molecule. It is not optional on the street either.</p>
 
     <div class="actions">
       <a class="btn pri" href="/flexaid-ds/">Explore FlexAIDΔS →</a>
@@ -1897,7 +1898,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:var(--r
           <div class="claim">
             <b id="claimNum">74%</b>
             <span id="claimTxt">Drop the entropy term and ΔG reads −16.00 instead of −9.18 — an
-              overstatement of |ΔG| by 74% at 310 K. This percentage compares free-energy magnitudes.</span>
+              overstatement of |ΔG| by 74% at 310 K. This percentage compares free-energy magnitudes.
+              That is not a faster answer. It is a wrong one that runs faster.</span>
           </div>
         </div>
         <!-- T is a scalar, so this meter is the TEMPERATURE ramp, not the series ramp -->
@@ -2752,7 +2754,8 @@ var DSCONF = DS - DSVIB;                     /* the remainder, exact = −15.55 
     $('claimNum').textContent = over.toFixed(0) + '%';
     $('claimTxt').textContent = 'Drop the entropy term and ΔG reads ' + g(DH) + ' instead of ' +
       g(dG) + ' — an overstatement of |ΔG| by ' + over.toFixed(0) + '% at ' + T +
-      ' K. This percentage compares free-energy magnitudes.';
+      ' K. This percentage compares free-energy magnitudes. That is not a faster answer.' +
+      ' It is a wrong one that runs faster.';
   }
 
   $('tSlider').addEventListener('input', paint);
