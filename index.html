@@ -529,14 +529,17 @@ footer a.flat{font-size:12px}
 .aside[open] summary:after{content:"−"}
 .aside p{font-size:15px;line-height:1.65;color:var(--text);margin:0 0 14px;max-width:44em}
 .aside p.sums{font:500 13px/1.75 var(--mono);color:var(--fg)}
-.aside a{text-decoration:underline;text-underline-offset:3px}
+.aside a{text-decoration:underline;text-underline-offset:3px;padding-block:3px}
 .aside a:hover{color:var(--iris)}
 /* The terminal. tui.js mounts in a bare frame this page draws. Nothing between <html> and the
    mount may carry transform, translate, filter, backdrop-filter, will-change, contain,
    perspective, content-visibility or container-type: the panel's maximised state is
    position:fixed and any of those would become its containing block. */
 .split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,4.4vw,80px);align-items:start}
+.coord{border-top:1px solid var(--rule)}
 .coord h2{margin:20px 0 26px}
+/* Subscripts keep the 11px floor; the browser default (smaller) took them to 9px in a label. */
+sub{font-size:max(11px,.72em);line-height:0}
 .coord .actions{margin-top:28px}
 .console{position:relative;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--sheet);overflow-anchor:none;min-width:0}
 .consoleBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px clamp(14px,2vw,20px);border-bottom:1px solid var(--rule)}
@@ -614,6 +617,7 @@ footer a.flat{font-size:12px}
 .cmp{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.7fr) auto;gap:6px 2.2%;align-items:center;padding:18px 0;border-bottom:1px solid var(--rule)}
 .cmp .cid{font:500 12px var(--mono);color:var(--dim)}
 .cmp h3{font-size:clamp(17px,1.4vw,22px);letter-spacing:-.02em}
+.cmp h3 a{display:inline-block;padding:4px 0;margin:-4px 0}
 .cmp h3 a:hover{color:var(--strawberry-fg)}
 .cmp .kind{display:block;margin-top:6px;color:var(--dim)}
 .cmp p{font-size:15px;line-height:1.55;color:var(--text)}
@@ -768,7 +772,7 @@ footer a.flat{font-size:12px}
  <dialog id="plateDialog" aria-labelledby="figtitle"><div class="zoomhead"><div id="figtitle">Streptavidin + biotin</div><button autofocus id="close" class="round" aria-label="Close enlarged view"><svg viewBox="0 0 24 24" class="icon"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
  <div class="zoomfig"><img id="larger" alt=""><span id="largerInk" class="ink" aria-hidden="true" hidden></span></div>
  <div class="zoomfoot"><a href="https://www.rcsb.org/structure/1STP" class="flat">PDB 1STP <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><span class="mono">X-ray reference · 2.60 Å · Chain A</span><p id="figdesc"></p></div></dialog>
- <section class="chapter sheet coord" id="machine" aria-labelledby="coordTitle"><div class="frame split">
+ <section class="chapter coord" id="machine" aria-labelledby="coordTitle"><div class="frame split">
   <div>
    <div class="eyebrow stageTag"><i style="--c:var(--magnesium)" aria-hidden="true"></i><b>01</b> Apo baseline · Apache 2.0 by construction</div>
    <h2 id="coordTitle">Follow a ligand from the search population <em>to the binding pocket.</em></h2>
