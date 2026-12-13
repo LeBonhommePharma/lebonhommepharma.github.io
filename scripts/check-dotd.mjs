@@ -190,9 +190,14 @@ check(D.dateKey(new Date(Date.parse('2027-11-07T03:59:59Z'))) === '2027-11-06' &
 
     // (c) the compound index tags each structure co-crystal | cryo-EM | surrogate, and the card
     //     no longer blanket-labels them "Co-crystal".
+    //     The binding lab builds its index from a script array; the homepage writes the same
+    //     twelve rows as static HTML (stage 03), so either form is read.
     const block = html.match(/var C = \[([\s\S]*?)\n {2}\];/);
-    const rows = block ? [...block[1].matchAll(/\['(\d{3})',[^\n]*\]/g)] : [];
-    const labelled = rows.filter((r) => /'(co-crystal|cryo-EM|surrogate)'/.test(r[0])).length;
+    const rows = block ? [...block[1].matchAll(/\['(\d{3})',[^\n]*\]/g)]
+      : [...html.matchAll(/<div class="cmp" role="listitem"><span class="cid">(\d{3})<\/span>.*<\/div>/g)];
+    const labelled = rows.filter((r) => block
+      ? /'(co-crystal|cryo-EM|surrogate)'/.test(r[0])
+      : /<span class="mono kind">(co-crystal|cryo-EM|surrogate) · PDB [0-9A-Z]{4}<\/span>/.test(r[0])).length;
     check(rows.length === 12 && labelled === rows.length,
       `all 12 ${label} index structures carry a kind tag (co-crystal | cryo-EM | surrogate)`, `${labelled}/${rows.length}`);
     check(!/<dt>Co-crystal<\/dt>/.test(html),

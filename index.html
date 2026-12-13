@@ -51,14 +51,7 @@
 <script src="/assets/hero-plate/molecule-gpu.js?v=ink" defer></script>
 <script>
 (function () {
-  // Preserve deep links into the six-stage interactive article.
-  function followDisplacedAnchor() {
-    if (/^#(machine|entropy|compounds|vibration|enthalpy|ledger)$/.test(location.hash)) {
-      location.replace('/binding.html' + location.search + location.hash);
-    }
-  }
-  followDisplacedAnchor();
-  window.addEventListener('hashchange',followDisplacedAnchor);
+  // The six stage anchors (#machine … #ledger) are sections of this page again.
   var t;
   try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -293,10 +286,6 @@ footer a.flat{font-size:12px}
 .lab .flat:focus-visible,.lab button:focus-visible,.lab input:focus-visible{outline-color:var(--high)}
 
 .more .figtext{color:var(--text);font-size:var(--fs-sm);margin:0 0 14px}
-#structures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 16px}
-#structures a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;padding:12px;border:1px solid var(--rule);border-radius:var(--r-md)}
-#structures span{grid-row:2;font:500 var(--fs-xs) var(--mono);color:var(--dim)}
-#structures a:hover{background:var(--bg)}
 .bottomrow .mono{margin-right:auto}
 .bottomrow a{min-height:44px}
 @media(max-width:1020px) and (min-width:926px){.navlinks{gap:14px}.brand{font-size:18px}.gh{padding:9px}}
@@ -488,7 +477,6 @@ footer a.flat{font-size:12px}
 }
 /* One equation, two fixed inputs, and one experimental variable. */
 .thermo{border-bottom:1px solid var(--rule)}
-.thermo .frame{display:grid;grid-template-columns:45% 49%;align-items:center;justify-content:space-between;padding-block:clamp(52px,5.4vw,94px)}
 .thermo .eyebrow{color:var(--tangerine-fg)}
 .equation{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin:26px 0 22px;font:700 clamp(36px,4.1vw,66px)/1 var(--mono);letter-spacing:-.04em}
 .equation span{display:grid;gap:12px;justify-items:center}
@@ -498,8 +486,6 @@ footer a.flat{font-size:12px}
 .heat{color:var(--mint-fg)}
 .temp{color:var(--firetruck-fg)}
 .disorder{color:var(--violet-fg)}
-.thermo .flat{margin-top:10px;padding-block:8px}
-.thermo .flat:hover{color:var(--tangerine-fg)}
 .thermo .law{--accent:var(--firetruck-fg);--line:var(--rule);padding-left:6%;border-left:1px solid var(--rule)}
 .law .plotBottom{margin:0 0 6px}
 .law .plotBottom output{color:var(--fg);font-size:15px}
@@ -510,15 +496,197 @@ footer a.flat{font-size:12px}
 .result strong{font:500 1.45em/1.15 var(--mono);letter-spacing:-.05em;color:var(--tangerine-fg)}
 .result small{font-size:.83em;color:var(--text)}
 .law p{font-size:14px;line-height:1.6;margin-top:12px;max-width:43em;color:var(--text)}
-@media(max-width:925px){.thermo .frame{grid-template-columns:46% 50%}.law .result{gap:5px}.equation{font-size:4vw}}
+@media(max-width:925px){.law .result{gap:5px}.equation{font-size:4vw}}
 @media(max-width:760px){
- .thermo .frame{grid-template-columns:1fr;gap:22px}
+ .thermo .eqRow{gap:22px}
  .thermo .law{padding-left:0;border-left:none}
  .equation{font-size:clamp(28px,8vw,54px);max-width:500px;margin-bottom:8px}
  .equation small{font-size:clamp(11px,2.4vw,12px)}
  .law .result{font-size:clamp(13px,3.7vw,20px);gap:6px}
- .thermo .flat{font-size:12px}
 }
+/* The binding coordinate. The six stages, the four arguments and the works index were the
+   homepage before the binding lab split out; they are back here in this page's own vocabulary.
+   Colour is still one crayon per quantity (palette v2 · 6a): text and strokes take the -fg twin,
+   area fills take the bare key colour, and where there is no quantity there is no colour. */
+.q-dh{color:var(--mint-fg)}.q-ds{color:var(--violet-fg)}.q-dg{color:var(--tangerine-fg)}
+.q-dsv{color:var(--aqua-fg)}.q-rec{color:var(--strawberry-fg)}.q-t{color:var(--firetruck-fg)}
+.q-base{color:var(--magnesium-fg)}.q-fail{color:var(--state-fail-text)}
+.chapter{border-bottom:1px solid var(--rule);padding-block:clamp(64px,6.2vw,110px)}
+.chapter.sheet{background:var(--sheet)}
+.head{display:grid;grid-template-columns:47% 47%;justify-content:space-between;align-items:end;margin-bottom:clamp(34px,3.6vw,60px)}
+.head h2{margin-top:20px;text-wrap:balance}
+.standfirst{font-size:clamp(16px,1.2vw,19px);line-height:1.7;letter-spacing:-.013em;color:var(--text);text-wrap:pretty;max-width:36em}
+.stageTag{display:block}
+.stageTag b{font-weight:700;color:var(--fg);margin-right:8px}
+.stageTag i{display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--c);vertical-align:.04em}
+.pair{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,4.4vw,80px);align-items:start}
+.chapter .prose,.argument .prose{color:var(--text)}
+.prose+.prose{margin-top:1em}
+.prose code,.aside code{font:500 .92em var(--mono)}
+.aside{margin-top:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.aside summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:52px;padding-block:12px;font:600 14px/1.45 var(--mono);letter-spacing:-.01em;list-style:none}
+.aside summary:after{content:"+";font:500 22px/1 var(--mono);color:var(--dim)}
+.aside[open] summary:after{content:"−"}
+.aside p{font-size:15px;line-height:1.65;color:var(--text);margin:0 0 14px;max-width:44em}
+.aside p.sums{font:500 13px/1.75 var(--mono);color:var(--fg)}
+.aside a{text-decoration:underline;text-underline-offset:3px}
+.aside a:hover{color:var(--iris)}
+/* The terminal. tui.js mounts in a bare frame this page draws. Nothing between <html> and the
+   mount may carry transform, translate, filter, backdrop-filter, will-change, contain,
+   perspective, content-visibility or container-type: the panel's maximised state is
+   position:fixed and any of those would become its containing block. */
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,4.4vw,80px);align-items:start}
+.coord h2{margin:20px 0 26px}
+.coord .actions{margin-top:28px}
+.console{position:relative;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--sheet);overflow-anchor:none;min-width:0}
+.consoleBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px clamp(14px,2vw,20px);border-bottom:1px solid var(--rule)}
+.consoleBar .who{font:700 12px var(--mono);letter-spacing:.04em}
+.consoleBar .mono{color:var(--dim)}
+.consoleBar a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--dim)}
+.consoleBar a:hover{color:var(--iris)}
+.consoleBar a .icon{width:14px;height:14px}
+.consoleMount{padding:20px clamp(14px,2.4vw,24px) 24px}
+:root:not([data-theme=light]) .consoleMount{background:var(--bg);border-radius:0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px)}
+.consoleNojs{margin:0;font:500 12px/1.6 var(--mono);color:var(--dim)}
+/* tui.js paints its meter in bare --series-* and its caret in bare --mint. The light theme reads
+   the ramp through the -fg values inside the mount only; the key colours are not rebound. */
+[data-theme=light] [data-flexaidds-tui]{--series-1:var(--magnesium-fg);--series-2:var(--violet-fg);--series-3:var(--strawberry-fg);--series-4:var(--aqua-fg);--series-5:var(--mint-fg);--series-6:var(--tangerine-fg)}
+[data-theme=light] [data-flexaidds-tui] .tui-caret{background:var(--mint-fg)}
+/* The T glyph is firetruck, and firetruck text keeps a 12px floor. */
+[data-flexaidds-tui] .tui-body{font-size:clamp(12px,1.02vw,12.5px)}
+.rampKey{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:8px 20px}
+.rampKey li{display:flex;align-items:center;gap:9px;font:500 11px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.rampKey li:before{content:"";width:18px;height:2px;flex:none;background:var(--c)}
+.rampKey b{font-weight:600;color:var(--fg)}
+.stageNote{margin-top:16px;font:500 12px/1.65 var(--mono);color:var(--dim);max-width:62em}
+.identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:34px 0 0;font:700 clamp(23px,2.2vw,33px)/1.25 var(--mono);letter-spacing:-.03em}
+.identity i{font:400 .78em var(--mono);color:var(--dim)}
+.identity sub{font-size:.52em;letter-spacing:0}
+.identity .idSplit{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-left:14px;border-left:1px solid var(--rule)}
+.legendNote{font-size:14px;line-height:1.65;color:var(--text);margin-top:16px;max-width:42em}
+/* The arguments carry no stage and no crayon: there is no quantity in them. */
+.argument{border-bottom:1px solid var(--rule)}
+.argument article{display:grid;grid-template-columns:1fr 2.15fr;gap:5%;align-items:start;padding-block:clamp(60px,5.6vw,100px)}
+.argument article+article{border-top:1px solid var(--rule)}
+.argNum{display:grid;justify-items:start;gap:8px;color:var(--dim)}
+.argNum b{font:700 clamp(46px,4.6vw,76px)/1 var(--mono);letter-spacing:-.04em;color:var(--fg)}
+.argument h2{font-size:clamp(30px,3vw,48px);max-width:18em;text-wrap:balance}
+.argument .prose{max-width:39em}
+.argument h2+.prose{margin-top:26px}
+/* Figures: the lab's plot card, on the page ground instead of the band. */
+.fig{--accent:var(--mint-fg);--line:var(--rule);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-lg);padding:clamp(18px,2vw,28px);min-width:0}
+.chapter.sheet .fig{background:var(--paper)}
+.figTop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.figTop .mono{color:var(--dim)}
+.figTop .mono:first-child{color:var(--fg);font-weight:700}
+.figTop .state{margin-left:auto}
+.chart{display:block;width:100%;height:auto;overflow:visible;margin-top:20px}
+.ax{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;fill:var(--fg-muted)}
+.axnum{font-family:var(--mono);font-size:10.5px;fill:var(--fg-muted)}
+.gridline{stroke:var(--rule);stroke-width:1}
+.reads{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:20px}
+.reads div{display:grid;gap:3px}
+.reads b{font:700 19px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.reads span{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.figCtl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px}
+.figCtl .btn{min-height:44px;padding:11px 18px}
+.figCtl label,.figCtl .mono{color:var(--dim)}
+.figCtl input{flex:1;min-width:10rem;max-width:18rem}
+.fig .figtext{color:var(--text)}
+.fig .figtext em{font-style:italic}
+/* Strokes through -fg, area fills bare: a bare magnesium datum on the light ground is 1.26:1. */
+.pt{fill:var(--magnesium-fg);opacity:0}
+.pt.on{opacity:.55;transition:opacity .5s var(--ease-out)}
+.band{fill:var(--violet);opacity:.14}
+.fitline{stroke:var(--violet-fg);stroke-width:1.6;fill:none}
+.vibline{stroke:var(--aqua-fg);stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+.isoG{stroke:var(--tangerine-fg);stroke-width:1;stroke-dasharray:3 4;fill:none;opacity:.7}
+.bin{fill:var(--violet);transition:y .28s linear,height .28s linear}
+.bin-ghost{fill:none;stroke:var(--magnesium-fg);stroke-width:1;stroke-opacity:.55;stroke-dasharray:2 3}
+.cellR{fill:none;stroke:var(--strawberry-fg);stroke-width:1;stroke-opacity:.5}
+.cellL{fill:var(--mint);stroke:var(--mint-fg);stroke-width:1;stroke-opacity:.85}
+.iface{stroke:var(--mint-fg);stroke-linecap:round;opacity:0}
+.iface.on{opacity:.95;transition:opacity .45s var(--ease-out)}
+.atomR{fill:var(--strawberry-fg)}
+.atomL{fill:var(--magnesium-fg)}
+/* Stage 03: the twelve structures. Without JS this is the whole index. */
+.cmps{border-top:1px solid var(--rule)}
+.cmp{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.7fr) auto;gap:6px 2.2%;align-items:center;padding:18px 0;border-bottom:1px solid var(--rule)}
+.cmp .cid{font:500 12px var(--mono);color:var(--dim)}
+.cmp h3{font-size:clamp(17px,1.4vw,22px);letter-spacing:-.02em}
+.cmp h3 a:hover{color:var(--strawberry-fg)}
+.cmp .kind{display:block;margin-top:6px;color:var(--dim)}
+.cmp p{font-size:15px;line-height:1.55;color:var(--text)}
+.cmp p b{font-weight:700;color:var(--fg)}
+.cmp p b:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:2px;background:var(--strawberry);vertical-align:.06em}
+.cmp p small{display:block;margin-top:3px;font-size:13px;color:var(--dim)}
+.cmp .open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid var(--rule);border-radius:var(--r-lg);font:600 12px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;white-space:nowrap}
+.cmp .open:hover{border-color:var(--strawberry-fg)}
+.cmp .open .icon{width:15px;height:15px}
+/* The pull quote is a display setting, so it is the one place below the hero in Space Grotesk. */
+.pull{background:var(--sheet);border-bottom:1px solid var(--rule);padding-block:clamp(70px,7vw,124px)}
+.pull blockquote{margin:0;font:700 clamp(36px,4.6vw,76px)/1.04 var(--display);letter-spacing:-.055em;max-width:15em;text-wrap:balance}
+.pull blockquote em{font:italic 400 1.12em/.9 var(--editorial);letter-spacing:-.03em}
+.pull cite{display:block;margin-top:26px;font:500 12px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;font-style:normal;color:var(--dim)}
+/* Stage 06: the ledger and ΔG(T) beside the equation they resolve. */
+.thermo .head{margin-bottom:0}
+.thermo .eqRow{display:grid;grid-template-columns:45% 49%;align-items:center;justify-content:space-between;padding-block:clamp(34px,3.6vw,60px)}
+.ledgerPair{margin-top:8px}
+.t-ctx{font:500 11px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--dim)}
+.terms{margin:22px 0 0;display:grid;gap:20px}
+.term-row{display:grid;grid-template-columns:minmax(7rem,auto) minmax(0,1fr) minmax(5.5rem,auto);align-items:center;gap:8px 16px}
+.term-row dt{font:500 11px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase}
+.term-row .track{height:12px;border-radius:var(--r-xs);background:var(--bg-alt);border:1px solid var(--rule);overflow:hidden;display:flex}
+.term-row .fill{height:100%;transition:width var(--dur-slow) var(--ease-out)}
+.f-dh{background:var(--mint)}.f-ds{background:var(--violet)}.f-dsv{background:var(--aqua)}.f-dg{background:var(--tangerine)}
+.term-row dd{margin:0;font:700 clamp(19px,2.2vw,22px)/1.15 var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.term-row .unit{display:block;font:500 11px var(--mono);letter-spacing:var(--tracking-wide);color:var(--dim);text-transform:uppercase}
+.terms .sum{border-top:1px solid var(--rule);padding-top:20px}
+.split-key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:-6px;padding-left:calc(7rem + 16px)}
+.split-key span{display:flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--dim)}
+.split-key span:before{content:"";width:12px;height:2px;background:var(--c)}
+.split-key b{font-weight:700;color:var(--fg)}
+.claim{border-left:2px solid var(--tangerine-35);padding-left:20px;margin-top:30px;max-width:44em}
+.claim b{display:block;margin-bottom:8px;font:700 clamp(26px,3vw,36px)/1.1 var(--mono);letter-spacing:-.03em;color:var(--tangerine-fg);font-variant-numeric:tabular-nums}
+.claim span{font-size:14px;line-height:1.65;color:var(--text)}
+.thermo .aside{margin-top:clamp(34px,3.6vw,56px)}
+/* Works: one row each, grouped the way the arguments lean on them. */
+.directory .standfirst{margin:-24px 0 8px}
+.groupLabel{margin:44px 0 0;padding-bottom:14px;font:600 12px/1.4 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--dim)}
+.glyph.w2{font-size:19px}.glyph.w3{font-size:15px;letter-spacing:-.04em}.glyph.w5{font-size:11.5px;letter-spacing:-.03em}
+.rows .tag{display:block;margin-top:6px;font:500 11px/1.4 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--dim)}
+/* About: the colophon joins the portrait. */
+.role{margin:-6px 0 20px;color:var(--dim)}
+.person .prose+.prose{margin-top:1em}
+.crayons{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+.crayons li{display:flex;align-items:center;gap:8px;font:500 11px/1.45 var(--mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--dim)}
+.crayons li:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.crayons b{font-weight:600;color:var(--fg)}
+.paletteLabel{display:block;margin-top:34px;color:var(--dim)}
+@media(max-width:1140px){.split{grid-template-columns:1fr}.coord .split>div:first-child{max-width:52em}}
+@media(max-width:925px){
+ .pair,.thermo .eqRow{grid-template-columns:1fr}
+ .head{grid-template-columns:1fr;gap:18px}
+ .cmp{grid-template-columns:44px minmax(0,1fr) auto}
+ .cmp p{grid-column:2/-1}
+ .argument article{grid-template-columns:1fr 3fr}
+}
+@media(max-width:760px){
+ .chapter{padding-block:60px}
+ .argument article{grid-template-columns:1fr;gap:18px;padding-block:56px}
+ .argNum{display:flex;align-items:baseline;gap:12px}
+ .argNum b{font-size:44px}
+ .argument h2{font-size:clamp(28px,6vw,40px)}
+ .cmp{grid-template-columns:40px minmax(0,1fr);row-gap:8px}
+ .cmp .open{grid-column:2;justify-self:start}
+ .term-row{grid-template-columns:minmax(0,1fr) auto}
+ .term-row .track{grid-column:1/-1;order:3}
+ .split-key{padding-left:0;margin-top:0}
+ .identity .idSplit{padding-left:0;border-left:0}
+ .directory .standfirst{margin-top:-8px}
+ .ax{font-size:13px}.axnum{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.pt{opacity:.55}.iface{opacity:.95}}
 </style>
 </head>
 <body id="top">
@@ -600,6 +768,53 @@ footer a.flat{font-size:12px}
  <dialog id="plateDialog" aria-labelledby="figtitle"><div class="zoomhead"><div id="figtitle">Streptavidin + biotin</div><button autofocus id="close" class="round" aria-label="Close enlarged view"><svg viewBox="0 0 24 24" class="icon"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
  <div class="zoomfig"><img id="larger" alt=""><span id="largerInk" class="ink" aria-hidden="true" hidden></span></div>
  <div class="zoomfoot"><a href="https://www.rcsb.org/structure/1STP" class="flat">PDB 1STP <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><span class="mono">X-ray reference · 2.60 Å · Chain A</span><p id="figdesc"></p></div></dialog>
+ <section class="chapter sheet coord" id="machine" aria-labelledby="coordTitle"><div class="frame split">
+  <div>
+   <div class="eyebrow stageTag"><i style="--c:var(--magnesium)" aria-hidden="true"></i><b>01</b> Apo baseline · Apache 2.0 by construction</div>
+   <h2 id="coordTitle">Follow a ligand from the search population <em>to the binding pocket.</em></h2>
+   <p class="prose">Open-source computational psychopharmacology, written out of a basement in Little Burgundy. These <strong>interactive illustrations</strong> show how the terms fit together. The structures are experimental references. The numerical examples are synthetic.</p>
+   <p class="prose">The entropy term is not optional in the molecule. It is not optional on the street either.</p>
+   <div class="actions"><a class="btn outline" href="#ledger">Drive the ledger <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn outline" href="#compounds">Open a structure <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <p class="identity" role="img" aria-label="Delta G equals delta H minus T delta S; and delta S is the sum of a configurational term and delta S vib. Free energy is tangerine, enthalpy mint, temperature firetruck, configurational entropy violet, vibrational entropy aqua.">
+    <span class="q-dg">ΔG</span><i>=</i><span class="q-dh">ΔH</span><i>−</i><span class="q-t">T</span><span class="q-ds">ΔS</span>
+    <span class="idSplit"><span class="q-ds">ΔS</span><i>=</i><span class="q-ds">ΔS<sub>conf</sub></span><i>+</i><span class="q-dsv">ΔS<sub>vib</sub></span></span>
+   </p>
+   <p class="legendNote">Seven crayons, seven quantities, and a key colour is never reassigned. ΔS<sub>vib</sub> is a <em>component</em> of ΔS, not a third subtraction — the decomposition the terminal actually prints. Two further crayons carry structure rather than energy: strawberry is the receptor and its pocket, magnesium is the apo baseline. Where there is no colour, there is no quantity — which is why the four arguments on this page have none.</p>
+  </div>
+  <div>
+   <div class="console">
+    <div class="consoleBar"><span class="who">flexaidds</span><span class="mono">Terminal · live on this page</span><a class="mono" data-ix-chrome href="https://github.com/LeBonhommePharma/FlexAIDdS">Read the source <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div>
+    <div class="consoleMount">
+     <div data-flexaidds-tui="bare"></div>
+     <noscript><p class="consoleNojs">$ flexaidds — this terminal is a live component and needs JavaScript. The engine it drives is on GitHub, above.</p></noscript>
+    </div>
+   </div>
+   <ul class="rampKey" aria-label="The series ramp, in energy order along the binding coordinate">
+    <li style="--c:var(--series-1)"><b>magnesium</b> apo baseline</li>
+    <li style="--c:var(--series-2)"><b>violet</b> unbound · ΔS</li>
+    <li style="--c:var(--series-3)"><b>strawberry</b> pocket contact</li>
+    <li style="--c:var(--series-4)"><b>aqua</b> rigidification · ΔS<sub>vib</sub></li>
+    <li style="--c:var(--series-5)"><b>mint</b> contacts formed · ΔH</li>
+    <li style="--c:var(--series-6)"><b>tangerine</b> converged · ΔG</li>
+   </ul>
+   <p class="stageNote">These six are the design system's series ramp, in energy order along the binding coordinate — not hue, not wavelength. They are also this page: each numbered section below is one stage, in this sequence and no other, so scrolling walks the coordinate. The panel prints no success rate, no RMSD and no rank, because that campaign is still in flight.</p>
+  </div>
+ </div></section>
+ <section class="argument" id="argument-i" aria-labelledby="arg1"><div class="frame">
+  <article>
+   <div class="argNum"><b>I</b><span class="mono">Argument</span></div>
+   <div>
+    <h2 id="arg1">Dropping ΔS is not a simplification. It is a wrong answer.</h2>
+    <p class="prose">Docking software has spent thirty years pretending that binding is an enthalpy problem. It is not. A ligand entering a pocket loses translational freedom, loses rotational freedom, freezes torsions, and evicts an ordered shell of water that was perfectly comfortable where it was. All of that is entropy, all of it is paid for at body temperature, and none of it appears if your scoring function is a sum of contact terms with a regression coefficient stapled on the end.</p>
+    <p class="prose">The field drops the term because it is expensive, then calls the omission a modelling choice. It is not a modelling choice. It is a number you did not calculate, reported as though you had.</p>
+    <p class="prose">FlexAIDΔS computes it: Shannon entropy over the search population for the configurational part, torsional ENCoM normal modes for ΔS<sub>vib</sub>, Voronoi contact complementarity for ΔH, resolved at <span class="num">310.15 K</span> into a ΔG you can argue with. That is the run printing itself out above. The five sections that follow are the five remaining stages of the coordinate it walks. It is slower than skipping it. It is also the equation.</p>
+    <details class="aside"><summary>Why Shannon, and what it costs</summary>
+     <p>The same kernel — <code>H = −Σ pᵢ log₂ pᵢ</code> — reads pose-ensemble occupancy in a docking run, next-token entropy in an LLM agent, and band structure in heart-rate variability. One estimator, three state spaces. That is not a metaphor; it is the same integral with different records underneath it.</p>
+     <p>Honest accounting: the entropy path is not free, and a run that computes it will not win on wall-clock against a tool that skips it. The comparison worth making is against the right answer, not against the fast one. <a href="/entropy/">The kernel is walked through in full here →</a></p>
+    </details>
+   </div>
+  </article>
+ </div></section>
  <section class="lab" id="research" aria-labelledby="question"><div class="frame">
  <div>
  <div class="eyebrow">Shannon energy collapse</div>
@@ -609,7 +824,7 @@ footer a.flat{font-size:12px}
  <a class="flat" data-ix-chrome href="/entropy/">Read the entropy essay <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
  </div>
  <figure class="plot" aria-label="Interactive illustration of Shannon entropy">
- <div class="plotTop"><div><span class="mono">Shannon entropy</span><div class="number"><output id="entropy" for="spread"></output> nats</div></div><button id="flip"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Flip scores</button></div>
+ <div class="plotTop"><div><span class="mono">Shannon entropy</span><div class="number"><output id="nats" for="spread"></output> nats</div></div><button id="flip"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Flip scores</button></div>
  <div id="bars" class="bars" role="img" aria-label="Distribution over 16 score bins"></div>
  <div class="axis"><span>LOW SCORE</span><span>HIGH SCORE</span></div>
  <div class="plotBottom"><label for="spread">Concentration</label><output id="strength" for="spread"></output></div>
@@ -618,34 +833,289 @@ footer a.flat{font-size:12px}
  <noscript>The histogram requires JavaScript. Reversing the order of a distribution leaves its Shannon entropy unchanged.</noscript>
  </figure>
  </div></section>
- <section class="thermo" aria-labelledby="energyTitle">
-  <div class="frame">
-   <div>
-    <h2 class="eyebrow" id="energyTitle">Binding free energy</h2>
-    <div class="equation" role="img" aria-label="Binding free energy equals enthalpy minus temperature times entropy">
-     <span class="free">ΔG<small>Free energy</small></span><i>=</i>
-     <span class="heat">ΔH<small>Enthalpy</small></span><i>−</i>
-     <span class="temp">T<small>Kelvin</small></span>
-     <span class="disorder">ΔS<small>Entropy</small></span>
+ <section class="chapter sheet" id="entropy" aria-labelledby="collapseTitle"><div class="frame">
+  <div class="head">
+   <div><div class="eyebrow stageTag"><i style="--c:var(--violet)" aria-hidden="true"></i><b>02</b> Unbound · ΔS · configurational entropy</div>
+   <h2 id="collapseTitle">Energy collapse is the metric, <em>so here is the metric collapsing.</em></h2></div>
+   <p class="standfirst">A search population starts spread across the score landscape and ends concentrated in one basin. The entropy of that occupancy is the thing FlexAIDΔS watches, and it is the same estimator Shannon points at a language model's next-token distribution. One kernel, two state spaces, thresholds stated rather than implied.</p>
+  </div>
+  <div class="pair">
+   <figure class="fig" aria-labelledby="fig1Name">
+    <div class="figTop"><span class="mono" id="fig1Name">Fig. 1 · Shannon energy collapse</span><span class="mono">128 chromosomes · 20 CF bins</span><span class="mono state" id="collapseState">● Converged</span></div>
+    <svg class="chart js-only" viewBox="0 0 520 260" role="img" aria-label="Histogram of a search population across twenty contact-function bins. It begins near uniform and concentrates into the low-score bins as generations advance, and the Shannon entropy of the occupancy falls from about three nats to about one.">
+     <line class="gridline" x1="46" y1="222" x2="506" y2="222"/>
+     <g id="ghost"></g>
+     <g id="bins"></g>
+     <text class="ax" x="46" y="12">population occupancy</text>
+     <text class="ax" x="46" y="242">best CF</text>
+     <text class="ax" x="506" y="242" text-anchor="end">worst CF</text>
+    </svg>
+    <div class="reads js-only">
+     <div><b class="q-ds" id="rH">2.996</b><span>H · nats · over bins</span></div>
+     <div><b class="q-base" id="rGen">0 / 500</b><span>Generation</span></div>
+     <div><b class="q-dh" id="rEff">20.0</b><span>Effective bins · e^H</span></div>
     </div>
-    <a class="flat" href="/binding.html#ledger">Open the free-energy lab <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="figCtl js-only"><button class="btn outline" type="button" id="collapseBtn">Run the collapse</button><span class="mono">Seeded · replays identically</span></div>
+    <figcaption class="figtext">H is recomputed from the bars on every frame with the same kernel the engine uses — if the readout ever disagrees with the histogram, the histogram is right and the code is wrong. Note the ceiling: this is the entropy of the <em>binned</em> occupancy, so it tops out at <span class="num">ln 20 = 2.996</span> nats, not at the terminal's unbinned <span class="num">S₀ = ln 128 = 4.852</span>. Grouping states without the within-group contribution changes the entropy, which is a real caveat and not a rounding one. The dashed magnesium outline is the apo-baseline distribution the run started from.</figcaption>
+   </figure>
+   <div>
+    <p class="prose">Entropy is not a penalty term bolted onto a score. It is a statement about how many arrangements the system still has available, and it is the only part of the free energy that knows the difference between a pocket that fits one pose and a pocket that tolerates twenty.</p>
+    <p class="prose">A population that collapses too fast has stopped searching; one that never collapses has not converged. The detector cares about the shape of that curve, not about its endpoint — which is why the terminal prints S₀ → S and not a rank.</p>
+    <details class="aside"><summary>What the two implementations actually test</summary>
+     <p>FlexAIDΔS watches occupancy across energy-score bins in a search population; its thresholds depend on the histogram support, and the source records historical 256-bin versus current 20-bin use. Shannon compares the current entropy with an eight-sample rolling mean including the current sample, with a default drop threshold of −3.2 bits; the z-score is a separate quantity.</p>
+     <p>They are two different tests on two different state spaces, and the figure beside this paragraph reproduces neither detector — it has at most ln 20 nats of headroom and is a demonstration of the kernel, not of the threshold.</p>
+    </details>
+   </div>
+  </div>
+ </div></section>
+ <section class="argument" id="argument-ii" aria-label="Arguments II and III"><div class="frame">
+  <article>
+   <div class="argNum"><b>II</b><span class="mono">Argument</span></div>
+   <div>
+    <h2>The stigma has killed more people than the molecules.</h2>
+    <p class="prose">This is not a slogan, it is an epidemiological claim, and it is testable. Prohibition does not remove a drug from a population. It removes the <em>dose</em> from the drug — it hands supply to people with no reason to be accurate, and accuracy is the only thing standing between a person and an overdose.</p>
+    <p class="prose">Fentanyl did not arrive because anybody wanted fentanyl. It arrived because potency-per-gram is the single variable a prohibited supply chain optimises. Then the same policy makes it dangerous to ask for help, dangerous to carry a test strip, dangerous to be seen. Every one of those is a mechanism. Every one has a <span class="q-fail">body count</span> attached.</p>
+    <p class="prose">So publish the pharmacology instead. Kᵢ values, half-lives, metabolite routes, interaction lethality. Adults can read a binding table — they have been reading them here for eighty-two entries.</p>
+   </div>
+  </article>
+  <article id="argument-iii">
+   <div class="argNum"><b>III</b><span class="mono">Argument</span></div>
+   <div>
+    <h2>Mechanism over moralising. No exceptions.</h2>
+    <p class="prose">A drug is a ligand with a binding profile, a metabolic fate and an interaction set. Cocaine is a rigid tropane that locks DAT in the outward-open conformation. MDMA is the pharmacological inverse — a substrate that rides the transporter inward and runs it backwards. One blocks, one reverses. Knowing which is which is not trivia; it is the difference between a hazard you can manage and one you cannot see coming.</p>
+    <p class="prose">That is the entire editorial policy of <em>Drug of the Day</em>. Full binding tables. Real structures, named by PDB code and listed in the next section — a co-crystal where one exists, and the receptor's own structure plainly marked a surrogate where no drug-bound structure does, never passed off as a plausible substitute. Clinical tone on risk. Zero “just say no”, because “just say no” has never once prevented an overdose and a half-life has.</p>
+    <details class="aside"><summary>Which compounds, and why the boring ones matter most</summary>
+     <p>Eighty-two entries: stimulants, opioids, psychedelics, benzodiazepines, antipsychotics, SSRIs, and the unglamorous ones. The unglamorous ones matter most — GABA<sub>A</sub> positive allosteric modulators plus an opioid kill more reliably and more quietly than anything on the illegal list, and nobody writes a moral panic about a repeat prescription.</p>
+    </details>
+   </div>
+  </article>
+ </div></section>
+ <section class="chapter" id="compounds" aria-labelledby="cmpTitle"><div class="frame">
+  <div class="head">
+   <div><div class="eyebrow stageTag"><i style="--c:var(--strawberry)" aria-hidden="true"></i><b>03</b> Pocket contact · receptor &amp; pocket · ℞ 12 of 82</div>
+   <h2 id="cmpTitle">Twelve of eighty-two, <em>and the pocket each one sits in.</em></h2></div>
+   <p class="standfirst">A co-crystal where one exists, the receptor's own structure marked <em>surrogate</em> where no drug-bound structure does. Selected for mechanistic spread — blocker, releaser, PAM, NAM, partial agonist, channel block, ion — rather than for notoriety. Each name opens its Drug of the Day profile; each structure opens in the binding lab's 3D viewer, which loads it from the RCSB only when you ask.</p>
+  </div>
+  <div class="cmps" role="list" aria-label="Fig. 2 · compound index, 12 of 82: receptor, Kᵢ or EC₅₀, mechanism and structure">
+   <div class="cmp" role="listitem"><span class="cid">001</span><h3><a href="/drug-of-the-day/cocaine/">Cocaine</a><span class="mono kind">co-crystal · PDB 4XP4</span></h3><p><b>DAT</b> · <span class="num">~250 nM</span> · reuptake blocker<small>X-ray co-crystal — cocaine bound in DAT</small></p><a class="open" href="/binding.html?entry=001#compounds" aria-label="View Cocaine, PDB 4XP4, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">002</span><h3><a href="/drug-of-the-day/mdma/">MDMA</a><span class="mono kind">surrogate · PDB 6DZV</span></h3><p><b>SERT</b> · <span class="num">34 nM</span> · substrate-releaser<small>Cryo-EM surrogate — SERT bound to ibogaine, not MDMA</small></p><a class="open" href="/binding.html?entry=002#compounds" aria-label="View MDMA, PDB 6DZV, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">005</span><h3><a href="/drug-of-the-day/lsd/">LSD</a><span class="mono kind">co-crystal · PDB 6WGT</span></h3><p><b>5-HT2A</b> · <span class="num">~1 nM</span> · partial agonist · lid-lock<small>X-ray co-crystal — LSD bound in 5-HT2A</small></p><a class="open" href="/binding.html?entry=005#compounds" aria-label="View LSD, PDB 6WGT, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">007</span><h3><a href="/drug-of-the-day/fentanyl/">Fentanyl</a><span class="mono kind">cryo-EM · PDB 8EF5</span></h3><p><b>MOR</b> · <span class="num">~1.1 nM</span> · full agonist<small>Cryo-EM complex — fentanyl bound in MOR</small></p><a class="open" href="/binding.html?entry=007#compounds" aria-label="View Fentanyl, PDB 8EF5, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">008</span><h3><a href="/drug-of-the-day/salvinorin-a/">Salvinorin A</a><span class="mono kind">surrogate · PDB 4DJH</span></h3><p><b>KOR</b> · <span class="num">~1.8 nM</span> · full agonist · zero 5-HT2A<small>X-ray surrogate — KOR bound to JDTic, not salvinorin A</small></p><a class="open" href="/binding.html?entry=008#compounds" aria-label="View Salvinorin A, PDB 4DJH, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">011</span><h3><a href="/drug-of-the-day/ketamine/">Ketamine</a><span class="mono kind">cryo-EM · PDB 7EU7</span></h3><p><b>NMDA</b> · <span class="num">~420 nM</span> · use-dependent channel block<small>Cryo-EM complex — (S)-ketamine bound in NMDA receptor</small></p><a class="open" href="/binding.html?entry=011#compounds" aria-label="View Ketamine, PDB 7EU7, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">014</span><h3><a href="/drug-of-the-day/caffeine/">Caffeine</a><span class="mono kind">co-crystal · PDB 5MZP</span></h3><p><b>A2A</b> · <span class="num">~2.4 µM</span> · antagonist<small>X-ray co-crystal — caffeine bound in A2A</small></p><a class="open" href="/binding.html?entry=014#compounds" aria-label="View Caffeine, PDB 5MZP, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">015</span><h3><a href="/drug-of-the-day/diazepam/">Diazepam</a><span class="mono kind">cryo-EM · PDB 6HUP</span></h3><p><b>GABA-A</b> · <span class="num">~14 nM</span> · positive allosteric mod.<small>Cryo-EM complex — diazepam bound in GABA-A</small></p><a class="open" href="/binding.html?entry=015#compounds" aria-label="View Diazepam, PDB 6HUP, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">020</span><h3><a href="/drug-of-the-day/buprenorphine/">Buprenorphine</a><span class="mono kind">surrogate · PDB 5C1M</span></h3><p><b>MOR</b> · <span class="num">~0.2 nM</span> · partial agonist · ceiling<small>X-ray surrogate — active MOR bound to BU72, not buprenorphine</small></p><a class="open" href="/binding.html?entry=020#compounds" aria-label="View Buprenorphine, PDB 5C1M, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">056</span><h3><a href="/drug-of-the-day/aripiprazole/">Aripiprazole</a><span class="mono kind">cryo-EM · PDB 7E2Z</span></h3><p><b>5-HT1A</b> · <span class="num">~5.6 nM</span> · partial agonist<small>Cryo-EM complex — aripiprazole bound in 5-HT1A</small></p><a class="open" href="/binding.html?entry=056#compounds" aria-label="View Aripiprazole, PDB 7E2Z, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">058</span><h3><a href="/drug-of-the-day/lithium/">Lithium</a><span class="mono kind">surrogate · PDB 1PYX</span></h3><p><b>GSK-3β</b> · <span class="num">0.6–1.2 mM</span> · Mg²⁺-site displacement<small>X-ray surrogate — GSK-3β with AMP-PNP; no lithium bound</small></p><a class="open" href="/binding.html?entry=058#compounds" aria-label="View Lithium, PDB 1PYX, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+   <div class="cmp" role="listitem"><span class="cid">060</span><h3><a href="/drug-of-the-day/cbd/">Cannabidiol</a><span class="mono kind">surrogate · PDB 5U09</span></h3><p><b>CB1</b> · <span class="num">~4.4 µM</span> · negative allosteric mod.<small>X-ray surrogate — CB1 bound to an antagonist, not CBD</small></p><a class="open" href="/binding.html?entry=060#compounds" aria-label="View Cannabidiol, PDB 5U09, in 3D in the binding lab">View in 3D <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+  </div>
+  <details class="aside"><summary>How the binding lab's 3D viewer colours each role</summary>
+   <p>Colour by role, never by position, and every role colour read from the design tokens at the moment it is drawn. The receptor is drawn uniform strawberry because strawberry means receptor — not chain-coloured, which is the most generic image in structural biology. Receptor cartoon: uniform <code>--strawberry</code>, translucent at the viewer's own cartoon alpha (38%; 46% on iOS), so the pocket is visible through it. Optional molecular surface: the same strawberry at 14%, the live viewer's own setting and the reason the cartoon colour is consistent rather than arbitrary.</p>
+   <p>Ligand: <code>element-symbol</code> with carbon held at <code>--fig-ink</code>, the neutral a figure is drawn in where no quantity applies, so its nitrogen, oxygen and halogens keep their own meaning; the outline pass is drawn in the same ink, so both follow the text colour into the light theme. Contact residues within 4 Å of the ligand: the same CPK, drawn thin. Occlusion off, spin off by default, fog zero, background <code>--bg</code>, and the whole figure recoloured when the theme flips.</p>
+  </details>
+ </div></section>
+ <section class="chapter sheet" id="vibration" aria-labelledby="vibTitle"><div class="frame">
+  <div class="head">
+   <div><div class="eyebrow stageTag"><i style="--c:var(--aqua)" aria-hidden="true"></i><b>04</b> Rigidification · ΔS<sub>vib</sub> · tENCoM normal modes</div>
+   <h2 id="vibTitle">The complex stiffens as the network tightens, <em>and ΔG pays for it.</em></h2></div>
+   <p class="standfirst">The terminal re-rolls its thermodynamics on every pass, and its ΔH swings across ten kcal·mol⁻¹ while its ΔG barely moves. That is not a bug in the generator; it is the thing the generator was written to respect. This figure is that distribution.</p>
+  </div>
+  <div class="pair">
+   <figure class="fig" aria-labelledby="fig4Name">
+    <div class="figTop"><span class="mono" id="fig4Name">Fig. 4 · Enthalpy–entropy compensation</span><span class="mono">tui.js · S_B0 14.832 · S_B1 1.8056</span><span class="mono state" id="compState">● Plotting</span></div>
+    <svg class="chart js-only" viewBox="0 0 520 304" role="img" aria-label="Scatter of entropy against enthalpy. Sixty-four generated draws lie along a violet compensation line with a shaded scatter band. A dashed aqua line is the vibrational component of the same entropy. Dashed tangerine lines are contours of constant free energy at 310 kelvin. A tangerine marker shows this page's illustrative pair below the line.">
+     <line class="gridline" x1="46" y1="18" x2="46" y2="266"/>
+     <line class="gridline" x1="46" y1="266" x2="506" y2="266"/>
+     <g id="isoG"></g>
+     <polygon class="band" points="116.8,162.6 470.6,22.6 470.6,47.4 116.8,187.4"/>
+     <line class="fitline" x1="116.8" y1="175" x2="470.6" y2="35"/>
+     <line class="vibline" id="vibLine" x1="116.8" y1="175" x2="470.6" y2="35"/>
+     <g id="cloud"></g>
+     <circle cx="81.4" cy="250.5" r="5" fill="var(--tangerine-fg)"/>
+     <text class="axnum" x="92" y="254" fill="var(--tangerine-fg)">this page · −16.0 / −22.0</text>
+     <text class="axnum" x="40" y="22" text-anchor="end">+8</text>
+     <text class="axnum" x="40" y="269" text-anchor="end">−24</text>
+     <text class="ax" x="46" y="10">ΔS · cal·mol⁻¹·K⁻¹</text>
+     <text class="axnum" x="46" y="284">−17</text>
+     <text class="axnum" x="506" y="284" text-anchor="end">−4</text>
+     <text class="ax" x="506" y="300" text-anchor="end">ΔH · kcal·mol⁻¹</text>
+    </svg>
+    <div class="reads js-only">
+     <div><b class="q-dh" id="rSpanH">10.00</b><span>ΔH span · kcal·mol⁻¹</span></div>
+     <div><b class="q-dg" id="rSpanG">4.40</b><span>ΔG span · kcal·mol⁻¹</span></div>
+     <div><b class="q-ds" id="rSlope">0.560</b><span>T·dΔS/dΔH · handed back</span></div>
+     <div><b class="q-dsv" id="rVib">−6.45</b><span>ΔS_vib at ΔH −16.0</span></div>
+    </div>
+    <figcaption class="figtext">ΔH and ΔS are not independent in real binding data: a tighter enthalpic network is paid for in conformational freedom, so the two drift together and ΔG varies far less than ΔH does. Every point is a real draw from tui.js's own generator, replayed with its own seeded mulberry32 — this is the distribution the terminal is sampling. Ten kcal·mol⁻¹ of enthalpy buys four and a bit of free energy; the rest is handed straight back. The dashed aqua line is ΔS<sub>vib</sub> = <span class="num">0.75 + 0.45·ΔH</span>, the component of ΔS the complex pays for stiffening. The tangerine marker is this page's illustrative pair, which sits <em>below</em> the line — two figures from two places, stated rather than quietly reconciled.</figcaption>
+   </figure>
+   <div>
+    <p class="prose">ΔS<sub>vib</sub> is not a third subtraction. It is a component of ΔS: the complex rigidifies on binding, so it is negative, and it deepens as the enthalpic network tightens. Whatever is left once it is taken out is the configurational remainder, which keeps ΔS = ΔS<sub>conf</sub> + ΔS<sub>vib</sub> exact and spends no extra roll on it.</p>
+    <p class="prose">This is the one place two of the three concepts this page merges disagreed with each other, and the code settled it — the terminal prints the decomposition, so the page prints the decomposition.</p>
+    <details class="aside"><summary>The compensation slope, and why a straight line would be a lie</summary>
+     <p>S_B1 is set so that T·dΔS/dΔH ≈ 0.56: a little over half of any enthalpic gain is handed straight back as entropy, which is where measured compensation slopes for drug-like binding sit. The ±1.6 cal·mol⁻¹·K⁻¹ scatter band is what keeps this a correlation instead of a rule. A perfectly straight line would be its own kind of lie, and rolling ΔH and ΔS independently would scatter ΔG across a range no calorimeter has ever reported.</p>
+    </details>
+   </div>
+  </div>
+ </div></section>
+ <section class="chapter" id="enthalpy" aria-labelledby="voroTitle"><div class="frame">
+  <div class="head">
+   <div><div class="eyebrow stageTag"><i style="--c:var(--mint)" aria-hidden="true"></i><b>05</b> Contacts formed · ΔH · Voronoi contact function</div>
+   <h2 id="voroTitle">Enthalpy is not a distance cutoff. <em>It is an interface.</em></h2></div>
+   <p class="standfirst">Most scoring functions count pairs inside a radius and call it contact. FlexAIDΔS tessellates instead: every atom gets the region of space closer to it than to any other, two atoms are in contact exactly when their regions share a face, and the enthalpy is the shared area weighted by atom-type pair. No cutoff, no double counting, and a buried atom cannot be in contact with something it is screened from.</p>
+  </div>
+  <div class="pair">
+   <figure class="fig" aria-labelledby="fig5Name">
+    <div class="figTop"><span class="mono" id="fig5Name">Fig. 5 · Voronoi contact function</span><span class="mono">22 centres · half-plane clipping</span><span class="mono state" id="voroState">● Tessellating</span></div>
+    <svg class="chart js-only" viewBox="0 0 520 320" role="img" aria-label="A Voronoi tessellation of twenty-two atom centres. Six central ligand atoms have mint-filled cells; sixteen surrounding receptor atoms have strawberry-outlined cells. The shared edges between a ligand cell and a receptor cell are drawn in mint with thickness proportional to their length; they are the contact interface.">
+     <g id="vCells"></g>
+     <g id="vIface"></g>
+     <g id="vAtoms"></g>
+     <text class="ax" x="8" y="313">ligand · neutral centres</text>
+     <text class="ax" x="512" y="313" text-anchor="end">receptor · strawberry centres</text>
+    </svg>
+    <div class="reads js-only">
+     <div><b class="q-dh" id="rIface">0</b><span>Interface · units of length</span></div>
+     <div><b class="q-rec" id="rPairs">0</b><span>Contact pairs</span></div>
+     <div><b class="q-base" id="rBuried">0</b><span>Ligand cells · units²</span></div>
+    </div>
+    <div class="figCtl js-only"><label class="mono" for="vSpread">Pocket tightness</label><input id="vSpread" type="range" min="0" max="100" step="1" value="62" style="--pct:62%"></div>
+    <figcaption class="figtext">Drag the tightness and the tessellation is recomputed, not replayed: the cells are rebuilt by clipping the frame with one half-plane per neighbouring centre, and the numbers above are measured off the polygon edges you can see. This is a 2-D schematic of a 3-D quantity and says so — Vcontacts sums interface <em>areas</em> between Voronoi polyhedra, this sums edge <em>lengths</em> between polygons. The mechanism is the same and the dimensionality is not.</figcaption>
+   </figure>
+   <div>
+    <p class="prose">The useful property is that the interface is a partition. Every bit of a ligand atom's surface belongs to exactly one neighbour, so the contributions sum to the whole and nothing is counted twice. Tighten the pocket and the mint edges thicken; loosen it and the ligand starts sharing faces with the solvent instead.</p>
+    <p class="prose">That is also why ΔH here is mint and nothing else on this page is. One colour, one quantity — the contact-pair count beside it is strawberry because a pair is a receptor fact, and the ligand's own share of space is magnesium because a volume is a baseline measurement and not an energy.</p>
+    <details class="aside"><summary>What the real implementation does that this schematic does not</summary>
+     <p>The engine works on a 3-D additively-weighted tessellation with atomic radii, over a 40 × 40 SYBYL atom-type matrix, batched across poses. The complementarity term is a sum over type pairs of the shared area times a matrix coefficient, which is where the soft in “soft complementarity” lives: a pair that should not be adjacent is penalised by area rather than rejected by distance.</p>
+     <p>This figure has no radii, no atom types and one fewer dimension. It is here to make the word “Voronoi” mean something specific rather than to stand in for the calculation.</p>
+    </details>
+   </div>
+  </div>
+ </div></section>
+ <section class="pull" aria-label="Pull quote"><div class="frame">
+  <blockquote>Drug is <em>always</em> an answer — sometimes the only one available.</blockquote>
+  <cite>— @BonhommePharma</cite>
+ </div></section>
+ <section class="chapter thermo" id="ledger" aria-labelledby="energyTitle"><div class="frame">
+  <div class="head">
+   <div><div class="eyebrow stageTag"><i style="--c:var(--tangerine)" aria-hidden="true"></i><b>06</b> Converged · ΔG · binding free energy</div>
+   <h2 id="energyTitle">Enthalpy buys binding. <em>Entropy takes its cut, and the cut scales with temperature.</em></h2></div>
+   <p class="standfirst">The end of the coordinate. Drive the temperature and watch the identity re-resolve: two constants go in — ΔH and ΔS, both illustrative, both stated — and every other number in this stage is computed from them, including the argument at the bottom.</p>
+  </div>
+  <div class="eqRow">
+   <div class="equation" role="img" aria-label="Binding free energy equals enthalpy minus temperature times entropy">
+    <span class="free">ΔG<small>Free energy</small></span><i>=</i>
+    <span class="heat">ΔH<small>Enthalpy</small></span><i>−</i>
+    <span class="temp">T<small>Kelvin</small></span>
+    <span class="disorder">ΔS<small>Entropy</small></span>
    </div>
    <div class="law">
     <div class="plotBottom"><label for="kelvin">Temperature</label><output id="tempVal" for="kelvin">310 K</output></div>
     <input id="kelvin" type="range" class="js-only" min="200" max="350" step="1" value="310" aria-describedby="constants">
-    <div class="ends js-only"><span>200 K</span><span>350 K</span></div>
+    <div class="ends js-only"><span>200 K</span><span id="tCtx" class="t-ctx" aria-live="polite">physiological</span><span>350 K</span></div>
     <output for="kelvin" class="result"><span>−16.00 + <span id="penalty">6.82</span> =</span> <strong id="deltaG">−9.18</strong> <small>kcal/mol</small></output>
     <p id="constants">This example holds ΔH at <span class="num">−16 kcal/mol</span> and ΔS at <span class="num">−22 cal/(mol·K)</span>. Raise the temperature and the same loss of entropy costs more. The numbers are illustrative.</p>
    </div>
   </div>
- </section>
+  <div class="pair ledgerPair">
+   <figure class="fig" aria-labelledby="fig6Name">
+    <div class="figTop"><span class="mono" id="fig6Name">Fig. 6 · Free-energy ledger</span><span class="mono">Bar ∝ |magnitude| · ΔH at full width</span><span class="mono state" id="ledgerState">● Converged</span></div>
+    <dl class="terms">
+     <div class="term-row">
+      <dt>ΔH · enthalpy</dt>
+      <div class="track"><span class="fill f-dh" id="bDH" style="width:100%"></span></div>
+      <dd class="q-dh">−16.00<span class="unit">kcal·mol⁻¹</span></dd>
+     </div>
+     <div class="term-row">
+      <dt>−TΔS · entropy</dt>
+      <div class="track"><span class="fill f-ds" id="bDSc" style="width:30.13%"></span><span class="fill f-dsv" id="bDSv" style="width:12.50%"></span></div>
+      <dd class="q-ds" id="oDS">+6.82<span class="unit">kcal·mol⁻¹</span></dd>
+     </div>
+     <div class="split-key">
+      <span style="--c:var(--violet)">ΔS<sub>conf</sub> <b id="oDSc">−15.55</b></span>
+      <span style="--c:var(--aqua)">ΔS<sub>vib</sub> <b id="oDSv">−6.45</b></span>
+      <span style="--c:transparent">cal·mol⁻¹·K⁻¹ · sums to ΔS −22.00</span>
+     </div>
+     <div class="term-row sum">
+      <dt>ΔG · elected mode</dt>
+      <div class="track"><span class="fill f-dg" id="bDG" style="width:57.38%"></span></div>
+      <dd class="q-dg" id="oDG">−9.18<span class="unit">kcal·mol⁻¹</span></dd>
+     </div>
+    </dl>
+    <div class="claim">
+     <b id="claimNum">74%</b>
+     <span id="claimTxt">Drop the entropy term and ΔG reads −16.00 instead of −9.18 — an overstatement of |ΔG| by 74% at 310 K. This percentage compares free-energy magnitudes. That is not a faster answer. It is a wrong one that runs faster.</span>
+    </div>
+   </figure>
+   <figure class="fig" aria-labelledby="fig7Name">
+    <div class="figTop"><span class="mono" id="fig7Name">Fig. 7 · ΔG(T), and the penalty it pays</span><span class="mono">200 → 350 K</span><span class="mono state" id="curveState">● Tracking</span></div>
+    <svg class="chart" viewBox="0 0 520 300" role="img" aria-label="Free energy as a function of temperature. Delta H is a horizontal mint line at minus sixteen kcal per mole. Delta G rises from minus 11.6 at 200 kelvin to minus 8.3 at 350 kelvin. The violet region between them is the entropy penalty, which widens as temperature rises.">
+     <line class="gridline" x1="46" y1="103.8" x2="506" y2="103.8"/>
+     <line class="gridline" x1="46" y1="18" x2="46" y2="266"/>
+     <line class="gridline" x1="46" y1="266" x2="506" y2="266"/>
+     <clipPath id="revealG"><rect id="revealRect" x="46" y="0" width="460" height="300"/></clipPath>
+     <g clip-path="url(#revealG)">
+      <polygon id="gapPoly" fill="var(--violet)" opacity=".18" points="46,256.5 506,256.5 506,183.0 46,214.5"/>
+      <line x1="46" y1="256.5" x2="506" y2="256.5" stroke="var(--mint-fg)" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="46" y1="214.5" x2="506" y2="183.0" stroke="var(--tangerine-fg)" stroke-width="2.4"/>
+     </g>
+     <g id="tMark">
+      <line id="tLine" x1="383" y1="18" x2="383" y2="266" stroke="var(--firetruck-fg)" stroke-width="1" stroke-opacity=".55"/>
+      <circle id="tDotG" cx="383" cy="191.4" r="4.5" fill="var(--tangerine-fg)"/>
+      <circle id="tDotH" cx="383" cy="256.5" r="3.5" fill="var(--mint-fg)"/>
+      <text id="tGapLbl" class="axnum" x="375" y="228" text-anchor="end" fill="var(--violet-fg)">−TΔS +6.82</text>
+     </g>
+     <text class="axnum" x="40" y="107" text-anchor="end">0</text>
+     <text class="axnum" x="40" y="260.5" text-anchor="end">−16</text>
+     <text class="axnum" x="46" y="284" text-anchor="middle">200 K</text>
+     <text class="axnum" x="506" y="284" text-anchor="end">350 K</text>
+     <text class="ax" x="46" y="10">kcal·mol⁻¹</text>
+     <text class="ax" x="506" y="10" text-anchor="end">ΔG = ΔH − TΔS</text>
+    </svg>
+    <figcaption class="figtext">The gap between the two lines <em>is</em> −TΔS, and the slope of ΔG <em>is</em> −ΔS. Nothing here is drawn from a design file: both lines are the same two constants the ledger uses, evaluated across the range. Warm the system and the penalty widens; that widening is the entire reason a <span class="num">298 K</span> bench number does not transfer to a <span class="num">310 K</span> body.</figcaption>
+   </figure>
+  </div>
+  <details class="aside"><summary>See the arithmetic, and what it does not claim</summary>
+   <p class="sums">ΔH = −16.0 kcal·mol⁻¹ · ΔS = −22.0 cal·mol⁻¹·K⁻¹<br>−TΔS = −T · ΔS / 1000 = +0.0220 · T<br>ΔG = ΔH − TΔS = −16.0 + 0.0220 · T → −9.18 at 310 K<br>ΔS<sub>vib</sub> = 0.75 + 0.45 · ΔH = −6.45 cal·mol⁻¹·K⁻¹<br>ΔS<sub>conf</sub> = ΔS − ΔS<sub>vib</sub> = −15.55 cal·mol⁻¹·K⁻¹</p>
+   <p><b>The unit trap, named so it cannot come back.</b> ΔH and ΔG are kcal·mol⁻¹. ΔS is cal·mol⁻¹·K⁻¹ — the convention entropies are tabulated in — so T·ΔS lands in cal·mol⁻¹ and must be divided by 1000 before it can be subtracted from an enthalpy. Miss that and every ΔG is off by three orders of magnitude while still looking plausible.</p>
+   <p><b>Where ΔS<sub>vib</sub> comes from, and where it does not.</b> The coefficients <code>0.75 + 0.45·ΔH</code> are tui.js's own <code>V_B0</code> and <code>V_B1</code>, applied at this page's ΔH. They live on the terminal's compensation line, and this page's published pair (−16.0 / −22.0) does <em>not</em> sit on that line — the relation would put ΔS near −14.06 at ΔH = −16.0. Fig. 4 plots both, which is why the tangerine marker there is below the violet line rather than on it.</p>
+   <p><b>What this is not.</b> Two held constants and a temperature sweep. No pose was docked to produce them, no receptor was scored, and nothing here is a measurement. The identity is real; the numbers are an illustration of it, and the one percentage on this page is arithmetic on those two constants. No success rate, RMSD, rank or benchmark figure appears anywhere until the campaign finishes.</p>
+  </details>
+ </div></section>
+ <section class="argument" id="argument-iv" aria-labelledby="arg4"><div class="frame">
+  <article>
+   <div class="argNum"><b>IV</b><span class="mono">Argument</span></div>
+   <div>
+    <h2 id="arg4">Correctness requires an independent reference.</h2>
+    <p class="prose">There is a great deal of money in announcing that a neural network has solved binding affinity. It has not. It has learned the distribution of its training set, which in structural biology means it has learned which proteins crystallographers found tractable thirty years ago. Ask it about a pocket nobody has deposited and it answers with total confidence and no information. Correlation without mechanism is astrology with better marketing.</p>
+    <p class="prose">The alternative is not a better model. It is a checkable one. Proprietary docking licences survive because their outputs are unfalsifiable by anyone outside the licence — a convenient property for a vendor and a fatal one for a field. So everything here ships open: engine, protocol, seeds, receipts. Every run writes an engine SHA and a settings block next to the poses, which is why every figure above names its generator rather than asserting itself.</p>
+    <p class="prose">Take a target we have never touched. Run it. Diff your receipt against ours. If the numbers disagree, that is a finding and it belongs in the open — which is the only arrangement under which any of this is science rather than advertising.</p>
+    <details class="aside"><summary>On benchmark figures, and why none appear on this page</summary>
+     <p>The Astex campaign is still running. A number quoted before it finishes is a claim nobody has measured, and a number that wobbles on reload is worse — live-looking telemetry makes a fabricated figure <em>more</em> convincing, not less. The protocol is published now so the run is reproducible before the claim is made rather than after it is challenged. The figures will appear here with their receipts.</p>
+    </details>
+   </div>
+  </article>
+ </div></section>
  <section class="directory" id="projects" aria-labelledby="works"><div id="products" class="frame">
- <div class="eyebrow">Open science</div><div class="cap"><h2 id="works">Check my work.</h2><a class="flat mono" href="https://github.com/LeBonhommePharma">All repositories <svg aria-hidden="true" class="icon"><use href="#external"/></svg></a></div>
+ <div class="eyebrow">Open science · Index of works</div><div class="cap"><h2 id="works">Check my work.</h2><a class="flat mono" href="https://github.com/LeBonhommePharma">All repositories <svg aria-hidden="true" class="icon"><use href="#external"/></svg></a></div>
+ <p class="standfirst">Not a portfolio. Each of these exists because one of the four arguments needed something to stand on, and none of the four is worth reading if none of it runs. Where a work carries a quantity its glyph takes that quantity's crayon; where it does not, it has none.</p>
+ <h3 class="groupLabel">Pharmacology</h3>
  <div class="rows">
- <a href="/flexaid-ds/"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg></span><h3>FlexAIDΔS</h3><p>Dock a ligand. Compare binding modes. Inspect the contact scores and entropy estimates side by side.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
- <a href="/benchmark/"><span class="glyph" aria-hidden="true">Å</span><h3>Benchmark protocol</h3><p>Which structure did the search start with? Which pose counted as correct? Check the inputs and the criteria.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
- <a id="profile" href="/drug-of-the-day/"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4.1 12.7 12.7 4a5.2 5.2 0 0 1 7.4 7.3L11.3 20a5.15 5.15 0 1 1-7.2-7.3Zm4.3-4.3 7.2 7.2"/></svg></span><h3>Drug of the Day</h3><p><strong id="pick">One compound at a time.</strong> Eighty-two profiles covering targets, mechanisms and interactions.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
- <a href="/shannon/" aria-label="Explore Shannon"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 20v-5m4.5 5V9m4.5 11V3m4.5 17v-9M21 20v-3" stroke-width="2.7"/></svg></span><h3>Shannon</h3><p>Swap the docking scores for next-token probabilities. Watch how the distribution changes as a model writes.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/flexaid-ds/"><span class="glyph w2 q-dg" aria-hidden="true">ΔG</span><h3>FlexAIDΔS</h3><p>Molecular docking ranked by a Voronoi contact function, with Shannon configurational entropy and a torsional ENCoM vibrational term computed alongside in contact-function units. No controlled test so far has shown that adding them improves pose choice or affinity ranking.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/entropy/"><span class="glyph w2 q-ds" aria-hidden="true">pᵢ</span><h3>Entropy — in your hands</h3><p>The shared kernel, walked slowly: eight states, one probability budget, the free-score identity, and an explicit account of what entropy collapse does and does not license you to conclude. Read this one first if you only read one.<span class="tag">Essay · EN / FR / ES</span></p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a id="profile" href="/drug-of-the-day/"><span class="glyph q-rec" aria-hidden="true">℞</span><h3>Drug of the Day</h3><p><strong id="pick">One compound at a time.</strong> Eighty-two compounds with full receptor binding tables, real experimental structures, metabolite pharmacology and interaction lethality. Arguments II and III, one molecule at a time, with the moralising removed rather than softened.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/benchmark/"><span class="glyph w2 q-dh" aria-hidden="true">ΔH</span><h3>The benchmark protocol</h3><p>Astex Diverse, Astex Non-Native and HAP2 — inputs, settings and seeds written down so that any figure, when it arrives, can be rerun instead of taken on faith. Argument IV, in the form of a procedure.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/periodic/"><span class="glyph" aria-hidden="true">⊞</span><h3>Periodic table of psychoactives</h3><p>Pharmacological classes, receptor targets and structural families on one sheet. The reference your professor would not hand out.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="https://github.com/LeBonhommePharma"><span class="glyph w3" aria-hidden="true">{ }</span><h3>The source</h3><p>Every claim above is meant to be checked, which is why the code is the artefact and not the screenshot. Clone it, run the protocol on your own targets, diff the receipts against ours. NATURaL, Symphony, Exergy and Rive live here too.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ </div>
+ <h3 class="groupLabel">Beyond pharmacology — the same kernel, further back</h3>
+ <div class="rows">
+ <a href="/shannon/" aria-label="Explore Shannon"><span class="glyph w2 q-ds" aria-hidden="true">H↓</span><h3>Shannon</h3><p>Entropy-collapse detection for frontier LLM agents — evaluation-awareness and strategic-deception monitoring, on the identical estimator that reads pose ensembles. Same kernel, different state space, thresholds stated rather than implied.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/NATURaL/"><span class="glyph w5 q-dsv" aria-hidden="true">ΔSvib</span><h3>NATURaL</h3><p>Free guided chair yoga for iPhone and iPad with a Watch companion. On-device history, optional Apple Health. Experimental entropy indicators, with their limits made explicit.<span class="tag">App Store release in preparation</span></p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/Exergy/"><span class="glyph" aria-hidden="true">Δ</span><h3>Exergy</h3><p>Quota tracker for Claude, Codex, Cursor and Grok across Mac, iPhone, iPad and Watch. OAuth, private iCloud, tokens stay on device. Shannon watches entropy collapse; Exergy watches how much you have left to spend.<span class="tag">App Store release in preparation</span></p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/entropy-docking/"><span class="glyph" aria-hidden="true">♪</span><h3>Entropy Docking</h3><p>Shannon × music × molecular, in AR/VR. BPM drives temperature, Crooks cycles, HRV coupling and binding entropy collapse — playable in-browser.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="https://thebonhomme.com/SymphonyInstrumentAnalysis/"><span class="glyph w2" aria-hidden="true">Hz</span><h3>Symphony</h3><p>Pitch and spectrum from the live microphone. Log-Hz axis, peak-picking across 27.5–5000 Hz, density-clustered tracks and note names over all 88 keys. It listens and never plays back — and it never fakes a tune.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="/rive/"><span class="glyph" aria-hidden="true">⇄</span><h3>Rive</h3><p>Public-transit atlas for Québec, Montréal, Sherbrooke and Trois-Rivières from the agencies' official GTFS feeds. Next departures at a stop you are not standing at, route shapes, walk-plus-transit with one transfer. Apache 2.0.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
  </div>
  <details class="more"><summary>How the molecular figures are made</summary>
  <p class="figtext">These are experimental structures from the Protein Data Bank. The figure opens on one copy of the bound ligand and the protein residue closest to it. The dashed line joins the closest pair of heavy atoms and marks their distance in the deposited model. “Show me the residue” names that residue and gives the distance. “Show me the protein” steps back to the ribbon, which traces protein chains near the ligand. A short distance alone tells you neither binding affinity nor pharmacological effect.</p>
@@ -686,9 +1156,6 @@ footer a.flat{font-size:12px}
  <span class="sr" id="plateText" aria-live="polite">X-ray reference structure at 2.60 Å resolution.</span>
  </figcaption></figure>
  </div></details>
- <details class="more js-only"><summary>Explore 12 structures in the binding lab</summary>
- <p class="figtext">A surrogate shows the target with a different ligand. Open a structure to see exactly what was measured.</p>
- <div id="structures"></div></details>
  <details class="more"><summary>More tools, documentation and side projects</summary>
  <a href="/entropy-driven/">FlexAIDΔS docs</a><a href="https://github.com/LeBonhommePharma/FlexAIDdS">Engine source</a><a href="/periodic/">Periodic Table of Psychoactives</a><a href="/entropy-docking/">Entropy Docking</a><a href="/NATURaL/">NATURaL</a><a href="/Exergy/">Exergy · remaining quota</a><a href="https://thebonhomme.com/SymphonyInstrumentAnalysis/">Symphony</a><a href="https://thebonhomme.com/SymphonyInstrumentAnalysis/piano/">Piano-crayon</a><a href="/rive/"><span>Rive</span></a></details>
  </div></section>
@@ -702,11 +1169,23 @@ footer a.flat{font-size:12px}
  <img src="/assets/lp-portrait.jpg" alt="Louis-Philippe Morency with a potted plant.">
  <div id="about"><div class="eyebrow">Little Burgundy · Montréal, Québec</div>
  <h2 id="name">Louis-Philippe Morency</h2>
- <p class="prose">Call me LP. I’m a PhD candidate in pharmacology at Université de Montréal and the founder of Le Bonhomme Pharma. I’m writing a book about housing, organised crime and harm reduction in Montréal.</p>
- <p class="prose" style="margin-top:1em">If you think I got a result wrong, send me the input files. Let’s find out.</p>
- <div class="footlinks"><a class="flat" href="mailto:lp@thebonhomme.com">lp@thebonhomme.com <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/cv.html">CV <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/resume.html">Résumé <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></div></section>
+ <p class="mono role">PhD candidate · Pharmacology · <span lang="fr">Université de Montréal</span> · Le Bonhomme Pharma</p>
+ <p class="prose">Call me LP. I’m a PhD candidate in pharmacology at Université de Montréal and the founder of Le Bonhomme Pharma.</p>
+ <p class="prose">Wrote FlexAIDΔS because the field needed thermodynamically honest docking and nobody else was going to do it from a basement in Little Burgundy. Main coder on FlexAIDΔS, Shannon, ClusterFuck and NRGsuite. Anti-prohibitionist. Writing a book on housing, organised crime and harm reduction in Montréal — which is argument II with the addresses left in.</p>
+ <p class="prose">Shannon entropy and cats. Correspondence welcome, including the hostile kind: if a number on this site is wrong, the correction is worth more than the page it breaks. If you think I got a result wrong, send me the input files. Let’s find out.</p>
+ <div class="footlinks"><a class="flat" href="mailto:lp@thebonhomme.com">lp@thebonhomme.com <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/cv.html">CV <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/resume.html">Résumé <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="https://github.com/LeBonhommePharma">@LeBonhommePharma <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div>
+ <span class="mono paletteLabel">Palette v2 · option 6a · seven crayons, each bound to a quantity; a key colour is never reassigned</span>
+ <ul class="crayons">
+  <li style="--c:var(--mint)"><b>mint</b> ΔH</li>
+  <li style="--c:var(--violet)"><b>violet</b> ΔS</li>
+  <li style="--c:var(--tangerine)"><b>tangerine</b> ΔG</li>
+  <li style="--c:var(--firetruck)"><b>firetruck</b> T · failure</li>
+  <li style="--c:var(--aqua)"><b>aqua</b> ΔS<sub>vib</sub></li>
+  <li style="--c:var(--strawberry)"><b>strawberry</b> receptor</li>
+  <li style="--c:var(--magnesium)"><b>magnesium</b> apo baseline</li>
+ </ul></div></section>
 </main>
-<footer><div class="frame bottomrow"><span class="mono">© 2026 Le Bonhomme Pharma · Montréal</span><a href="#top" class="flat">Back to top <svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a><a class="flat" href="/rive/"><span>Rive</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></footer>
+<footer><div class="frame bottomrow"><span class="mono">© 2025–2026 Le Bonhomme Pharma · Apache 2.0 · Montréal, Québec · Mechanism over moralising</span><a href="#top" class="flat">Back to top <svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a><a class="flat" href="/rive/"><span>Rive</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></footer>
 <script>
 // Keep local names out of the global scope used by the deferred 3Dmol bundle.
 (() => {
@@ -965,27 +1444,6 @@ window.addEventListener('DOMContentLoaded',()=>{
  dialog.addEventListener('close',dailyFeature);
 });
 // /online-viewer
-// Quick index into the article. Every entry retains its experimental or surrogate label.
-  var C = [
-    ['001','Cocaine','4XP4','co-crystal'],
-    ['002','MDMA','6DZV','surrogate'],
-    ['005','LSD','6WGT','co-crystal'],
-    ['007','Fentanyl','8EF5','cryo-EM'],
-    ['008','Salvinorin A','4DJH','surrogate'],
-    ['011','Ketamine','7EU7','cryo-EM'],
-    ['014','Caffeine','5MZP','co-crystal'],
-    ['015','Diazepam','6HUP','cryo-EM'],
-    ['020','Buprenorphine','5C1M','surrogate'],
-    ['056','Aripiprazole','7E2Z','cryo-EM'],
-    ['058','Lithium','1PYX','surrogate'],
-    ['060','Cannabidiol','5U09','surrogate']
-  ];
-C.forEach(([id,name,pdb,kind])=>{
- const link=document.createElement('a'),note=document.createElement('span');
- link.href='/binding.html?entry='+id+'#compounds';
- link.textContent=name;note.textContent=pdb+' · '+kind;link.append(note);
- $('structures').append(link);
-});
 const pics=[...document.querySelectorAll('.art')],choices=[...document.querySelectorAll('.segments button')];
 let active=0, model=null, moving=false;
 function hint(text){
@@ -1096,7 +1554,7 @@ function plot(){
   bars[i].style.visibility=v===0?'hidden':'visible';
   bars[i].title='Bin '+(i+1)+' · '+(100*v).toFixed(2)+'%';
  });
- $('entropy').value=H.toFixed(3);
+ $('nats').value=H.toFixed(3);
  $('strength').value=Math.round(100*t)+'%';
  $('spread').style.setProperty('--pct',Math.round(100*t)+'%');
  const pct=t===0?'6.25%':(Math.max(...p)*100).toFixed(1)+'%';
@@ -1123,4 +1581,6 @@ temperature();
 })();
 </script>
 
+<script src="/assets/tui.js" defer></script>
+<script src="/assets/home-figures.js" defer></script>
 </body></html>
