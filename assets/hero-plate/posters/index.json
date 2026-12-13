@@ -1,0 +1,760 @@
+{
+ "4XP4": {
+  "point": [
+   646,
+   481
+  ],
+  "contact": [
+   775,
+   696
+  ],
+  "ligand": "COC",
+  "ligandChain": "A",
+  "ligandSeq": "706",
+  "ligandAtom": "C14",
+  "chain": "A",
+  "residue": "Asp46",
+  "atom": "OD1",
+  "distance": 3.2
+ },
+ "6DZV": {
+  "point": [
+   613,
+   407
+  ],
+  "contact": [
+   783,
+   420
+  ],
+  "ligand": "HJM",
+  "ligandChain": "A",
+  "ligandSeq": "703",
+  "ligandAtom": "C9",
+  "chain": "A",
+  "residue": "Asp98",
+  "atom": "OD2",
+  "distance": 2.9
+ },
+ "6WHA": {
+  "point": [
+   747,
+   586
+  ],
+  "contact": [
+   702,
+   406
+  ],
+  "ligand": "U0G",
+  "ligandChain": "A",
+  "ligandSeq": "501",
+  "ligandAtom": "N15",
+  "chain": "A",
+  "residue": "Ser159",
+  "atom": "OG",
+  "distance": 2.8
+ },
+ "7WC7": {
+  "point": [
+   872,
+   576
+  ],
+  "contact": [
+   574,
+   436
+  ],
+  "ligand": "H8G",
+  "ligandChain": "A",
+  "ligandSeq": "1212",
+  "ligandAtom": "NAX",
+  "chain": "A",
+  "residue": "Asp155",
+  "atom": "OD1",
+  "distance": 2.7
+ },
+ "6WGT": {
+  "point": [
+   595,
+   316
+  ],
+  "contact": [
+   908,
+   285
+  ],
+  "ligand": "7LD",
+  "ligandChain": "B",
+  "ligandSeq": "1201",
+  "ligandAtom": "N1",
+  "chain": "B",
+  "residue": "Ser242",
+  "atom": "OG",
+  "distance": 2.9
+ },
+ "7XNA": null,
+ "8EF5": {
+  "point": [
+   815,
+   368
+  ],
+  "contact": [
+   662,
+   367
+  ],
+  "ligand": "7V7",
+  "ligandChain": "M",
+  "ligandSeq": "501",
+  "ligandAtom": "N09",
+  "chain": "M",
+  "residue": "Asp149",
+  "atom": "OD2",
+  "distance": 3.0
+ },
+ "4DJH": {
+  "point": [
+   520,
+   677
+  ],
+  "contact": [
+   633,
+   537
+  ],
+  "ligand": "JDC",
+  "ligandChain": "A",
+  "ligandSeq": "1300",
+  "ligandAtom": "N2A",
+  "chain": "A",
+  "residue": "Asp138",
+  "atom": "OD1",
+  "distance": 2.6
+ },
+ "7EU7": {
+  "point": [
+   333,
+   248
+  ],
+  "contact": [
+   791,
+   434
+  ],
+  "ligand": "JC9",
+  "ligandChain": "D",
+  "ligandSeq": "905",
+  "ligandAtom": "C4",
+  "chain": "D",
+  "residue": "Leu642",
+  "atom": "CD2",
+  "distance": 2.8
+ },
+ "4XP6": {
+  "point": [
+   549,
+   446
+  ],
+  "contact": [
+   653,
+   515
+  ],
+  "ligand": "B40",
+  "ligandChain": "A",
+  "ligandSeq": "601",
+  "ligandAtom": "N",
+  "chain": "A",
+  "residue": "Asp46",
+  "atom": "OD2",
+  "distance": 2.9
+ },
+ "5C1M": {
+  "point": [
+   756,
+   580
+  ],
+  "contact": [
+   700,
+   519
+  ],
+  "ligand": "VF1",
+  "ligandChain": "A",
+  "ligandSeq": "407",
+  "ligandAtom": "NBB",
+  "chain": "A",
+  "residue": "Asp147",
+  "atom": "OD2",
+  "distance": 2.7
+ },
+ "4DKL": {
+  "point": [
+   286,
+   370
+  ],
+  "contact": [
+   548,
+   127
+  ],
+  "ligand": "BF0",
+  "ligandChain": "A",
+  "ligandSeq": "601",
+  "ligandAtom": "CAW",
+  "chain": "A",
+  "residue": "Lys233",
+  "atom": "NZ",
+  "distance": 1.5
+ },
+ "6HUP": {
+  "point": [
+   737,
+   521
+  ],
+  "contact": [
+   944,
+   564
+  ],
+  "ligand": "DZP",
+  "ligandChain": "E",
+  "ligandSeq": "502",
+  "ligandAtom": "CL",
+  "chain": "E",
+  "residue": "Met261",
+  "atom": "O",
+  "distance": 3.0
+ },
+ "6HUO": {
+  "point": [
+   865,
+   447
+  ],
+  "contact": [
+   786,
+   652
+  ],
+  "ligand": "08H",
+  "ligandChain": "D",
+  "ligandSeq": "501",
+  "ligandAtom": "NAN",
+  "chain": "D",
+  "residue": "Ser205",
+  "atom": "OG",
+  "distance": 2.9
+ },
+ "8DD2": {
+  "point": [
+   829,
+   297
+  ],
+  "contact": [
+   716,
+   329
+  ],
+  "ligand": "R5R",
+  "ligandChain": "D",
+  "ligandSeq": "601",
+  "ligandAtom": "O20",
+  "chain": "D",
+  "residue": "Ser205",
+  "atom": "OG",
+  "distance": 2.7
+ },
+ "6X3T": {
+  "point": [
+   453,
+   193
+  ],
+  "contact": [
+   712,
+   301
+  ],
+  "ligand": "PFL",
+  "ligandChain": "D",
+  "ligandSeq": "601",
+  "ligandAtom": "O1",
+  "chain": "D",
+  "residue": "Ile228",
+  "atom": "O",
+  "distance": 2.8
+ },
+ "4PE5": {
+  "point": [
+   305,
+   241
+  ],
+  "contact": [
+   769,
+   635
+  ],
+  "ligand": "QEL",
+  "ligandChain": "B",
+  "ligandSeq": "920",
+  "ligandAtom": "O2",
+  "chain": "B",
+  "residue": "Glu236",
+  "atom": "OE2",
+  "distance": 2.4
+ },
+ "7SAD": {
+  "point": [
+   334,
+   254
+  ],
+  "contact": [
+   712,
+   359
+  ],
+  "ligand": "377",
+  "ligandChain": "B",
+  "ligandSeq": "903",
+  "ligandAtom": "N01",
+  "chain": "B",
+  "residue": "Asn615",
+  "atom": "OD1",
+  "distance": 3.2
+ },
+ "5MZP": {
+  "point": [
+   328,
+   349
+  ],
+  "contact": [
+   782,
+   475
+  ],
+  "ligand": "CFF",
+  "ligandChain": "A",
+  "ligandSeq": "2401",
+  "ligandAtom": "O11",
+  "chain": "A",
+  "residue": "Asn253",
+  "atom": "ND2",
+  "distance": 2.9
+ },
+ "5KXI": {
+  "point": [
+   822,
+   366
+  ],
+  "contact": [
+   616,
+   261
+  ],
+  "ligand": "NCT",
+  "ligandChain": "D",
+  "ligandSeq": "402",
+  "ligandAtom": "C1",
+  "chain": "D",
+  "residue": "Trp156",
+  "atom": "O",
+  "distance": 3.0
+ },
+ "6UR8": {
+  "point": [
+   430,
+   165
+  ],
+  "contact": [
+   612,
+   421
+  ],
+  "ligand": "QMR",
+  "ligandChain": "D",
+  "ligandSeq": "702",
+  "ligandAtom": "N02",
+  "chain": "D",
+  "residue": "Trp156",
+  "atom": "O",
+  "distance": 3.3
+ },
+ "5XRA": {
+  "point": [
+   957,
+   600
+  ],
+  "contact": [
+   802,
+   473
+  ],
+  "ligand": "8D3",
+  "ligandChain": "A",
+  "ligandSeq": "602",
+  "ligandAtom": "O1",
+  "chain": "A",
+  "residue": "Ser383",
+  "atom": "OG",
+  "distance": 2.8
+ },
+ "5U09": {
+  "point": [
+   912,
+   545
+  ],
+  "contact": [
+   770,
+   470
+  ],
+  "ligand": "7DY",
+  "ligandChain": "A",
+  "ligandSeq": "1210",
+  "ligandAtom": "OAF",
+  "chain": "A",
+  "residue": "Met103",
+  "atom": "CG",
+  "distance": 2.9
+ },
+ "7WC5": {
+  "point": [
+   885,
+   568
+  ],
+  "contact": [
+   612,
+   340
+  ],
+  "ligand": "91Q",
+  "ligandChain": "A",
+  "ligandSeq": "1206",
+  "ligandAtom": "N1",
+  "chain": "A",
+  "residue": "Asp155",
+  "atom": "OD1",
+  "distance": 2.9
+ },
+ "7RAN": {
+  "point": [
+   788,
+   461
+  ],
+  "contact": [
+   663,
+   184
+  ],
+  "ligand": "3IQ",
+  "ligandChain": "A",
+  "ligandSeq": "501",
+  "ligandAtom": "C10",
+  "chain": "A",
+  "residue": "Asp155",
+  "atom": "OD2",
+  "distance": 3.2
+ },
+ "4MM8": {
+  "point": [
+   617,
+   422
+  ],
+  "contact": [
+   778,
+   273
+  ],
+  "ligand": "RFX",
+  "ligandChain": "A",
+  "ligandSeq": "603",
+  "ligandAtom": "C1",
+  "chain": "A",
+  "residue": "Phe253",
+  "atom": "O",
+  "distance": 2.8
+ },
+ "6AWO": {
+  "point": [
+   647,
+   473
+  ],
+  "contact": [
+   930,
+   591
+  ],
+  "ligand": "SRE",
+  "ligandChain": "A",
+  "ligandSeq": "701",
+  "ligandAtom": "N11",
+  "chain": "A",
+  "residue": "Phe335",
+  "atom": "O",
+  "distance": 3.0
+ },
+ "5I73": {
+  "point": [
+   576,
+   546
+  ],
+  "contact": [
+   872,
+   571
+  ],
+  "ligand": "68P",
+  "ligandChain": "A",
+  "ligandSeq": "705",
+  "ligandAtom": "F01",
+  "chain": "A",
+  "residue": "Phe556",
+  "atom": "CB",
+  "distance": 3.0
+ },
+ "5I6X": {
+  "point": [
+   541,
+   465
+  ],
+  "contact": [
+   668,
+   580
+  ],
+  "ligand": "8PR",
+  "ligandChain": "A",
+  "ligandSeq": "705",
+  "ligandAtom": "NAN",
+  "chain": "A",
+  "residue": "Asp98",
+  "atom": "OD2",
+  "distance": 3.1
+ },
+ "4M48": {
+  "point": [
+   613,
+   396
+  ],
+  "contact": [
+   749,
+   171
+  ],
+  "ligand": "21B",
+  "ligandChain": "A",
+  "ligandSeq": "704",
+  "ligandAtom": "N",
+  "chain": "A",
+  "residue": "Phe43",
+  "atom": "O",
+  "distance": 2.7
+ },
+ "7E2Y": {
+  "point": [
+   899,
+   440
+  ],
+  "contact": [
+   829,
+   342
+  ],
+  "ligand": "SRO",
+  "ligandChain": "R",
+  "ligandSeq": "501",
+  "ligandAtom": "CZ2",
+  "chain": "R",
+  "residue": "Ser199",
+  "atom": "OG",
+  "distance": 3.0
+ },
+ "7E2Z": {
+  "point": [
+   899,
+   488
+  ],
+  "contact": [
+   810,
+   193
+  ],
+  "ligand": "9SC",
+  "ligandChain": "R",
+  "ligandSeq": "501",
+  "ligandAtom": "CL1",
+  "chain": "R",
+  "residue": "Ser199",
+  "atom": "OG",
+  "distance": 2.7
+ },
+ "6CM4": {
+  "point": [
+   288,
+   292
+  ],
+  "contact": [
+   726,
+   307
+  ],
+  "ligand": "8NU",
+  "ligandChain": "A",
+  "ligandSeq": "2001",
+  "ligandAtom": "N06",
+  "chain": "A",
+  "residue": "Asp114",
+  "atom": "OD2",
+  "distance": 2.7
+ },
+ "8JXV": {
+  "point": [
+   767,
+   454
+  ],
+  "contact": [
+   553,
+   298
+  ],
+  "ligand": "VBU",
+  "ligandChain": "R",
+  "ligandSeq": "401",
+  "ligandAtom": "CL1",
+  "chain": "R",
+  "residue": "Thr99",
+  "atom": "OG1",
+  "distance": 2.9
+ },
+ "6LUQ": {
+  "point": [
+   286,
+   288
+  ],
+  "contact": [
+   599,
+   395
+  ],
+  "ligand": "GMJ",
+  "ligandChain": "A",
+  "ligandSeq": "1201",
+  "ligandAtom": "N12",
+  "chain": "A",
+  "residue": "Asp114",
+  "atom": "OD2",
+  "distance": 2.3
+ },
+ "1PYX": {
+  "point": [
+   688,
+   588
+  ],
+  "contact": [
+   885,
+   353
+  ],
+  "ligand": "ANP",
+  "ligandChain": "A",
+  "ligandSeq": "1001",
+  "ligandAtom": "N6",
+  "chain": "A",
+  "residue": "Asp133",
+  "atom": "O",
+  "distance": 2.6
+ },
+ "8THH": {
+  "point": [
+   499,
+   443
+  ],
+  "contact": [
+   672,
+   294
+  ],
+  "ligand": "IYJ",
+  "ligandChain": "A",
+  "ligandSeq": "2003",
+  "ligandAtom": "C14",
+  "chain": "A",
+  "residue": "Ser1697",
+  "atom": "CB",
+  "distance": 3.3
+ },
+ "7VFS": null,
+ "6ME3": {
+  "point": [
+   301,
+   300
+  ],
+  "contact": [
+   814,
+   376
+  ],
+  "ligand": "JEY",
+  "ligandChain": "A",
+  "ligandSeq": "1201",
+  "ligandAtom": "O1",
+  "chain": "A",
+  "residue": "Asn162",
+  "atom": "ND2",
+  "distance": 2.8
+ },
+ "3RZE": {
+  "point": [
+   310,
+   281
+  ],
+  "contact": [
+   584,
+   182
+  ],
+  "ligand": "5EH",
+  "ligandChain": "A",
+  "ligandSeq": "1200",
+  "ligandAtom": "N02",
+  "chain": "A",
+  "residue": "Asp107",
+  "atom": "OD1",
+  "distance": 2.7
+ },
+ "5CXV": {
+  "point": [
+   834,
+   565
+  ],
+  "contact": [
+   682,
+   333
+  ],
+  "ligand": "0HK",
+  "ligandChain": "A",
+  "ligandSeq": "501",
+  "ligandAtom": "O33",
+  "chain": "A",
+  "residue": "Asn382",
+  "atom": "OD1",
+  "distance": 2.7
+ },
+ "6O4W": {
+  "point": [
+   732,
+   435
+  ],
+  "contact": [
+   830,
+   404
+  ],
+  "ligand": "E20",
+  "ligandChain": "B",
+  "ligandSeq": "604",
+  "ligandAtom": "O24",
+  "chain": "B",
+  "residue": "Phe295",
+  "atom": "N",
+  "distance": 2.9
+ },
+ "7C7Q": {
+  "point": [
+   830,
+   593
+  ],
+  "contact": [
+   714,
+   349
+  ],
+  "ligand": "2C0",
+  "ligandChain": "A",
+  "ligandSeq": "1007",
+  "ligandAtom": "O1",
+  "chain": "A",
+  "residue": "Ser247",
+  "atom": "OG",
+  "distance": 2.3
+ },
+ "7T2G": {
+  "point": [
+   404,
+   344
+  ],
+  "contact": [
+   709,
+   557
+  ],
+  "ligand": "EIG",
+  "ligandChain": "R",
+  "ligandSeq": "501",
+  "ligandAtom": "C21",
+  "chain": "R",
+  "residue": "Asp147",
+  "atom": "OD1",
+  "distance": 2.3
+ }
+}

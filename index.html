@@ -43,9 +43,10 @@
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/interaction.css">
 <link rel="stylesheet" href="/assets/hero-plate/hero-plate.css">
-<link rel="preload" as="image" href="/assets/hero-plate/1stp-ribbon.webp">
+
 <script src="/assets/dotd.js"></script>
-<script src="/assets/hero-plate/hero-plate.js" defer></script>
+<script src="/assets/hero-plate/hero-plate.js?v=1stp" defer></script>
+<script src="/assets/hero-plate/molecule-gpu.js" defer></script>
 <script>
 (function () {
   // Preserve deep links into the six-stage interactive article.
@@ -235,8 +236,8 @@ summary::-webkit-details-marker{display:none}
 .more summary{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding-block:10px;gap:20px}
 .more summary:after{content:"+";font:500 25px var(--display)}
 .more[open] summary:after{content:"−"}
-.more a{display:inline-flex;align-items:center;font-size:14px;gap:6px;padding:10px 0;margin-right:25px}
-.more a:after{content:"↗"}
+.more:not(.refDemo) a{display:inline-flex;align-items:center;font-size:14px;gap:6px;padding:10px 0;margin-right:25px}
+.more:not(.refDemo) a:after{content:"↗"}
 .manifesto{position:relative;overflow:hidden;background:var(--paper);border-block:1px solid var(--rule);padding-block:clamp(80px,7.2vw,125px)}
 .manifesto .frame{display:grid;grid-template-columns:1fr 2.15fr;gap:5%;align-items:start}
 .manifesto .eyebrow{padding-top:12px}
@@ -370,6 +371,130 @@ footer a.flat{font-size:14px}
 }
 .art{transition:opacity var(--dur-base),scale var(--dur-base) var(--ease-out)}
 @media(prefers-reduced-motion:reduce){.art{scale:1!important}}
+
+/* The caption, atom marker and viewer share one calendar entry. */
+.dailyPlate{width:100%;min-width:0;align-self:center;position:relative;container-type:inline-size}
+.specimen{position:relative;aspect-ratio:1.32}
+.specimen .orbits{width:98%;left:1%}
+#modelOpen,#dailyPicture,#pointer{position:absolute;inset:0;height:100%;width:100%}
+#dailyPicture{filter:drop-shadow(0 14px 14px var(--shadow));object-fit:contain}
+#pointer text{font:500 27px var(--mono);letter-spacing:1.5px;text-transform:uppercase;fill:currentColor;stroke:var(--paper);stroke-width:8px;paint-order:stroke}
+#pointer path{filter:drop-shadow(0 0 2px var(--bg))}
+#pdbCode{display:flex;align-items:center;gap:5px;position:absolute;top:0;left:1%;padding:8px 5px;letter-spacing:.04em;color:var(--text);border-radius:var(--r-sm);background:color-mix(in srgb,var(--paper) 90%,transparent)}
+#pdbCode .icon{width:13px;height:13px}
+.dailyPlate figcaption{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin:17px 5% 0 5%;padding:18px 0 0;border-top:1px solid var(--rule)}
+.specLabel{display:grid;justify-items:start;gap:4px}
+#series{color:var(--strawberry-fg);letter-spacing:.08em}
+.dailyName{font:700 clamp(24px,2.3vw,38px)/1.1 var(--display);letter-spacing:-.055em;overflow-wrap:anywhere}
+.dailyName:hover,#pdbCode:hover{color:var(--strawberry-fg)}
+#targetName,#surrogate{font:500 14px/1.45 var(--body);color:var(--text)}
+#surrogate{grid-column:1/-1;font-size:13px}
+#showDaily{display:inline-flex;align-items:center;gap:9px;font:700 14px var(--body);border:1px solid var(--rule);border-radius:var(--r-lg);padding:12px 16px;min-height:46px;background:var(--sheet);white-space:nowrap}
+#showDaily .icon{height:22px;width:22px;color:var(--strawberry-fg)}
+.dailyPlate:has(#modelOpen:hover) #showDaily,#showDaily:hover{border-color:var(--strawberry-fg)}
+.refLayout{display:grid;grid-template-columns:40% 52%;justify-content:space-between;align-items:center;margin:30px 0 50px}
+.refLayout h3{font-size:clamp(30px,3.5vw,56px);letter-spacing:-.06em}
+.refLayout .prose{margin-top:16px;color:var(--text)}
+@media(max-width:760px){
+ .refLayout{grid-template-columns:1fr;gap:38px}
+ .dailyPlate{max-width:535px;margin:10px auto 0}
+}
+@container(max-width:480px){
+ .dailyPlate figcaption{margin-inline:1%;padding-top:13px}
+ #showDaily{padding:9px 10px;gap:6px;font-size:12px}
+ #series{letter-spacing:.03em}
+ #targetName{font-size:13px}
+ #pointer text{font-size:34px}
+ #pdbCode{top:-11px;left:0}
+}
+@container(max-width:320px){
+ #showDaily{padding-inline:8px}
+ #showDaily .icon{display:none}
+}
+#residue{font:inherit;letter-spacing:-.034em;line-height:1.55}
+#residue:enabled{border-bottom:1.5px dotted var(--strawberry-fg)}
+#residue:enabled:hover,#residue[aria-pressed=true]{color:var(--strawberry-fg)}
+#residue:disabled{cursor:text}
+#scene{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+.modelTools,.browse,.sceneActions{display:flex;align-items:center;gap:4px}
+.modelTools{gap:clamp(6px,1vw,16px)}
+.browse button,.sceneActions button{display:grid;place-items:center;width:38px;height:42px;border-radius:var(--r-pill);color:var(--text)}
+.browse button:hover,.sceneActions button:hover{color:var(--fg);background:var(--spot)}
+.browse .icon{width:18px}
+#orbit[aria-pressed=false] path:last-child,#orbit[aria-pressed=true] path:first-child{display:none}
+#showDaily[aria-busy=true] .icon{animation:preparing 1s ease-in-out infinite alternate}
+@keyframes preparing{to{transform:rotate(36deg);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#showDaily[aria-busy=true] .icon{animation:none}}
+.sceneActions{position:absolute;right:0;top:0;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg)}
+#renderer{position:absolute;bottom:0;right:0;font:500 11px var(--mono);background:var(--paper);padding:4px 7px;border-radius:var(--r-md);pointer-events:none}
+#todayAgain{font-size:13px;font-weight:700;color:var(--strawberry-fg);text-align:left;justify-self:start;min-height:30px}
+#contactNote{grid-column:1/-1;font-size:14px;line-height:1.55;color:var(--text);max-width:48em}
+#contactNote strong{color:var(--fg)}
+#surrogate{grid-row:2}
+#contactNote:not([hidden]) ~ #surrogate{grid-row:3}
+#dailyPicture,#scene{animation:focusPlate .44s var(--ease-out) both}
+@keyframes focusPlate{from{opacity:0;transform:scale(.972)}to{opacity:1;transform:none}}
+@keyframes traceLigand{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#pointerLine{stroke-dasharray:1;animation:traceLigand .6s var(--ease-out) both}
+#pointerName{animation:focusPlate .35s .2s ease both}
+@container(max-width:510px){
+ .modelTools{flex-direction:column-reverse;gap:0}
+ .browse button{height:36px;width:43px}
+ .sceneActions button{width:34px;height:35px}
+}
+@media(prefers-reduced-motion:reduce){#dailyPicture,#scene,#pointerLine,#pointerName{animation:none}}
+/* Direct manipulation of the crystallographic reference is opt-in. */
+.spin{position:absolute;inset:0;z-index:1;background:none;border:none;overflow:visible}
+.spin .hpl-stage{height:100%;background:none}
+.spin .hpl-tools,.spin .hpl-cap{display:none}
+.spin .hpl-touch{font-size:11px}
+.spin .hpl-status{display:none}
+.plate.live .art,.plate.live .labels{opacity:0}
+.spin-toggle,.figureHint{display:inline-flex;align-items:center;gap:7px;position:absolute;left:3%;z-index:2;font:700 13px/1.3 var(--body);letter-spacing:-.01em}
+.spin-toggle{top:0;min-height:42px;padding:7px 12px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--paper)}
+.spin-toggle .icon{width:21px;height:21px;color:var(--strawberry-fg)}
+.spin-toggle:hover{border-color:var(--strawberry-fg)}
+.figureHint{bottom:0;right:0;left:0;justify-content:center;pointer-events:none}
+.figureHint span{border-radius:var(--r-md);padding:5px 9px;background:var(--paper);color:var(--text);font:500 11px/1.45 var(--mono)}
+@container (max-width:480px){
+ .spin-toggle{left:0;top:-5px;min-height:36px;padding:5px 10px;font-size:12px}
+ .spin-toggle .icon{width:18px;height:18px}
+ .figureHint{bottom:-8px}
+}
+/* One equation, two fixed inputs, and one experimental variable. */
+.thermo{border-bottom:1px solid var(--rule)}
+.thermo .frame{display:grid;grid-template-columns:45% 49%;align-items:center;justify-content:space-between;padding-block:clamp(52px,5.4vw,94px)}
+.thermo .eyebrow{color:var(--tangerine-fg)}
+.equation{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin:26px 0 22px;font:700 clamp(45px,5.1vw,83px)/1 var(--display);letter-spacing:-.06em}
+.equation span{display:grid;gap:12px;justify-items:center}
+.equation small{font:500 clamp(11px,1vw,15px)/1.35 var(--body);color:var(--text);letter-spacing:0}
+.equation i{font:400 .67em/1 var(--body);color:var(--dim)}
+.free{color:var(--tangerine-fg)}
+.heat{color:var(--mint-fg)}
+.temp{color:var(--firetruck-fg)}
+.disorder{color:var(--violet-fg)}
+.thermo .flat{margin-top:10px;padding-block:8px}
+.thermo .flat:hover{color:var(--tangerine-fg)}
+.thermo .law{--accent:var(--firetruck-fg);--line:var(--rule);padding-left:6%;border-left:1px solid var(--rule)}
+.law .plotBottom{margin:0 0 6px}
+.law .plotBottom output{color:var(--fg);font-size:15px}
+.law .ends{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--dim)}
+.law input::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 4px var(--firetruck-14)}
+.law input::-moz-range-thumb{background:var(--accent)}
+.law .result{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;font:500 clamp(14px,1.4vw,22px)/1.3 var(--mono);letter-spacing:-.02em;margin-top:20px}
+.result strong{font:500 1.45em/1.15 var(--mono);letter-spacing:-.05em;color:var(--tangerine-fg)}
+.result small{font-size:.83em;color:var(--text)}
+.law p{font-size:14px;line-height:1.6;margin-top:12px;max-width:43em;color:var(--text)}
+@media(max-width:925px){.thermo .frame{grid-template-columns:46% 50%}.law .result{gap:5px}.equation{font-size:5vw}}
+@media(max-width:760px){
+ .thermo .frame{grid-template-columns:1fr;gap:22px}
+ .thermo .law{padding-left:0;border-left:none}
+ .equation{font-size:clamp(34px,10vw,68px);max-width:500px;margin-bottom:8px}
+ .equation small{font-size:clamp(11px,2.8vw,15px)}
+ .law .result{font-size:clamp(13px,3.7vw,20px);gap:6px}
+ .thermo .flat{font-size:14px}
+}
 </style>
 </head>
 <body id="top">
@@ -398,37 +523,53 @@ footer a.flat{font-size:14px}
  <div class="lead">
  <div class="eyebrow"><svg viewBox="0 0 28 23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 7-4 7 4v8l-7 4-7-4zm14 0 7-4m-7 12 6 3"/><circle cx="23" cy="5" r="3.1" stroke="none" fill="var(--pink)"/><path d="m5 10 4-2M5 16l4 2m4-8v5"/></svg>Open-source psychopharmacology</div>
  <h1 id="headline">Where does<br><em>stigma<svg class="swash" viewBox="0 0 260 19" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14Q75 -2 165 3T259 13Q208 9 132 10T1 18Z" fill="var(--pink)"/></svg></em> bind?</h1>
- <p class="preamble">Show me the residue. I’ll wait.</p>
+ <p class="preamble"><button id="residue" type="button" disabled aria-pressed="false" aria-controls="contactNote">Show me the residue.</button> <span id="retort">I’ll wait.</span></p>
  <p class="bio">I write molecular docking software in Little Burgundy, Montréal. I also write about the drugs people actually take, without the moral lecture.</p>
  <div class="actions"><a class="btn filled" href="/flexaid-ds/">Explore FlexAIDΔS <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn outline" id="daily" href="/drug-of-the-day/">Drug of the Day <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg></a></div>
  </div>
- <figure class="plate" aria-label="Streptavidin and biotin, PDB 1STP">
- <div class="stage">
- <svg class="orbits" viewBox="0 0 620 620" fill="none" stroke="currentColor" aria-hidden="true">
+ <figure class="dailyPlate" aria-labelledby="dailyName">
+  <div class="specimen">
+   <svg class="orbits" viewBox="0 0 620 620" fill="none" stroke="currentColor" aria-hidden="true">
   <circle cx="310" cy="300" r="217" stroke-width=".7"/><circle cx="310" cy="300" r="183" stroke-dasharray="2 5" stroke-width=".7"/>
   <circle cx="310" cy="300" r="224" stroke-width="6" stroke-dasharray="1 16.593"/>
   <path d="M310 67v20M310 513v20M77 300h20M523 300h20M33 122h13m-6.5-6.5v13M573 497h13m-6.5-6.5v13M33 497h13m-6.5-6.5v13M573 122h13m-6.5-6.5v13"/>
  </svg>
- <img src="/assets/hero-plate/1stp-ribbon.webp" decoding="async" fetchpriority="high" alt="Streptavidin chain A in pink ribbon representation with biotin shown as spheres and bonds." class="art current" data-name="Ribbon" data-note="The protein backbone folds around biotin. The ribbon follows chain A of the crystal structure."/>
- <img src="/assets/hero-plate/1stp-surface.webp" decoding="async" fetchpriority="low" alt="The molecular surface of streptavidin around biotin." class="art" data-name="Surface" data-note="A translucent molecular surface shows how far the ligand sits inside the protein." aria-hidden="true"/>
- <img src="/assets/hero-plate/1stp-pocket.webp" decoding="async" fetchpriority="low" alt="Biotin with nearby amino acid residues from streptavidin chain A." class="art" data-name="Pocket" data-note="The sticks show chain A residues with an atom within 3.5 Å of biotin. Proximity alone cannot establish a hydrogen bond." aria-hidden="true"/>
- <svg class="labels" viewBox="0 0 620 620" aria-hidden="true">
-  <path d="M329 199 427 114H491"/><circle cx="329" cy="199" r="4" fill="var(--paper)" stroke="var(--fg)"/>
-  <text x="437" y="104">BIOTIN</text>
-  <path d="M301 335 383 424H522"/><circle cx="301" cy="335" r="4" fill="var(--paper)" stroke="var(--fg)"/>
-  <text x="390" y="413">STREPTAVIDIN</text>
- </svg>
- </div>
- <figcaption class="readout">
- <a class="mono figlink" data-ix-chrome href="https://www.rcsb.org/structure/1STP" title="Crystal structure in the RCSB Protein Data Bank"><span>PDB 1STP <svg aria-hidden="true" class="icon"><use href="#external"/></svg></span><small>X-ray · 2.60 Å</small></a>
- <div role="group" class="segments" aria-label="Reference structure view"><button aria-pressed="true">Ribbon</button><button aria-pressed="false">Surface</button><button aria-pressed="false">Pocket</button></div>
- <button class="round open" id="enlarge" aria-label="Enlarge structure and read figure notes" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
- <span class="sr" id="plateText" aria-live="polite">X-ray reference structure at 2.60 Å resolution.</span>
- </figcaption></figure>
+<a id="modelOpen" href="/drug-of-the-day/" aria-label="Today’s molecular structure">
+    <img id="dailyPicture" alt="" width="1188" height="900" decoding="async" fetchpriority="high" hidden>
+    <svg id="pointer" viewBox="0 0 1188 900" aria-hidden="true" hidden>
+     <path id="pointerLine" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+     <circle id="pointerEnd" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+     <text id="pointerName"></text>
+    </svg>
+   </a>
+   <canvas id="scene" tabindex="0" role="application" aria-label="3D structure" aria-describedby="gpuHelp" hidden></canvas>
+   <div class="sceneActions" hidden><button id="orbit" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8Z"/><path d="M8 5v14m8-14v14"/></svg></button><button id="zero" aria-label="Reset orientation" title="Reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .7 6"/></svg></button><button id="still" aria-label="Back to illustration" title="Back to illustration"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+   <span id="gpuHelp" hidden>Drag to rotate. Arrow keys turn the model. Plus or minus zoom. Zero resets. Escape returns to the illustration.</span>
+   <span id="renderer" hidden></span>
+   <a id="pdbCode" class="mono" data-ix-chrome hidden><span></span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+  <figcaption>
+   <div class="specLabel" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow" id="series">Drug of the Day</span>
+    <a class="dailyName" id="dailyName" href="/drug-of-the-day/">Read today’s profile</a>
+    <span id="targetName"></span>
+   </div>
+   <div class="modelTools">
+   <div class="browse js-only" hidden>
+    <button id="prevModel" type="button" aria-label="Previous compound" title="Previous compound"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="nextModel" type="button" aria-label="Next compound" title="Next compound"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+   <button type="button" id="showDaily" class="outline" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 12 4l5 3v7l-5 3-5-3Z M7 7l5 3 5-3m-5 3v7 M4 11c-5 4 0 9 8 9s13-5 8-9 M3 15l1-4-4 1"/></svg><span>View in 3D</span></button>
+   </div>
+   <p id="contactNote" aria-live="polite" hidden></p>
+   <button id="todayAgain" hidden>Back to today</button>
+   <span id="surrogate" hidden></span>
+  </figcaption>
+ </figure>
  </div></section>
  <dialog id="todayDialog" aria-labelledby="todayTitle">
   <div class="zoomhead"><div id="todayTitle">Drug of the Day</div><button autofocus id="closeToday" class="round" aria-label="Close daily viewer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-  <figure data-hero-plate></figure>
+  <figure id="dailyMount"></figure>
   <div class="zoomfoot"><a id="drugPage" class="flat" href="/drug-of-the-day/">Read today’s profile <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a href="/drug-of-the-day/?all">Browse the archive · 82 entries</a></div>
  </dialog>
  <dialog id="plateDialog" aria-labelledby="figtitle"><div class="zoomhead"><div id="figtitle">Streptavidin + biotin</div><button autofocus id="close" class="round" aria-label="Close enlarged view"><svg viewBox="0 0 24 24" class="icon"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
@@ -452,6 +593,27 @@ footer a.flat{font-size:14px}
  <noscript>The histogram requires JavaScript. Reversing the order of a distribution leaves its Shannon entropy unchanged.</noscript>
  </figure>
  </div></section>
+ <section class="thermo" aria-labelledby="energyTitle">
+  <div class="frame">
+   <div>
+    <h2 class="eyebrow" id="energyTitle">Binding free energy</h2>
+    <div class="equation" role="img" aria-label="Binding free energy equals enthalpy minus temperature times entropy">
+     <span class="free">ΔG<small>Free energy</small></span><i>=</i>
+     <span class="heat">ΔH<small>Enthalpy</small></span><i>−</i>
+     <span class="temp">T<small>Kelvin</small></span>
+     <span class="disorder">ΔS<small>Entropy</small></span>
+    </div>
+    <a class="flat" href="/binding.html#ledger">Open the free-energy lab <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+   <div class="law">
+    <div class="plotBottom"><label for="kelvin">Temperature</label><output id="tempVal" for="kelvin">310 K</output></div>
+    <input id="kelvin" type="range" class="js-only" min="200" max="350" step="1" value="310" aria-describedby="constants">
+    <div class="ends js-only"><span>200 K</span><span>350 K</span></div>
+    <output for="kelvin" class="result"><span>−16.00 + <span id="penalty">6.82</span> =</span> <strong id="deltaG">−9.18</strong> <small>kcal/mol</small></output>
+    <p id="constants">This example holds ΔH at −16 kcal/mol and ΔS at −22 cal/(mol·K). Raise the temperature and the same loss of entropy costs more. The numbers are illustrative.</p>
+   </div>
+  </div>
+ </section>
  <section class="directory" id="projects" aria-labelledby="works"><div id="products" class="frame">
  <div class="eyebrow">Open science</div><div class="cap"><h2 id="works">Check my work.</h2><a class="flat mono" href="https://github.com/LeBonhommePharma">All repositories <svg aria-hidden="true" class="icon"><use href="#external"/></svg></a></div>
  <div class="rows">
@@ -460,6 +622,42 @@ footer a.flat{font-size:14px}
  <a id="profile" href="/drug-of-the-day/"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4.1 12.7 12.7 4a5.2 5.2 0 0 1 7.4 7.3L11.3 20a5.15 5.15 0 1 1-7.2-7.3Zm4.3-4.3 7.2 7.2"/></svg></span><h3>Drug of the Day</h3><p><strong id="pick">One compound at a time.</strong> Eighty-two profiles covering targets, mechanisms and interactions.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
  <a href="/shannon/" aria-label="Explore Shannon"><span class="glyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 20v-5m4.5 5V9m4.5 11V3m4.5 17v-9M21 20v-3" stroke-width="2.7"/></svg></span><h3>Shannon</h3><p>Swap the docking scores for next-token probabilities. Watch how the distribution changes as a model writes.</p><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
  </div>
+ <details class="more"><summary>How the molecular figures are made</summary>
+ <p class="figtext">These are experimental structures from the Protein Data Bank. The ribbon traces protein chains near the ligand. “Show me the residue” selects one copy of the bound ligand and finds the closest pair of heavy atoms between it and the protein. The dashed line marks the distance in the deposited model. A short distance alone tells you neither binding affinity nor pharmacological effect.</p>
+ <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
+ <details class="more refDemo"><summary>Reference structure · Streptavidin and biotin</summary>
+ <div class="refLayout">
+ <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within 3.5 Å of biotin.</p><p class="prose">This fixed example uses chain A of the 1STP crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
+  <figure class="plate" aria-label="Streptavidin and biotin, PDB 1STP">
+ <div class="stage">
+ <!-- online-reference -->
+ <button class="spin-toggle" id="turn" aria-controls="liveRef" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 12 4l5 3v7l-5 3-5-3Z M7 7l5 3 5-3m-5 3v7 M4 11c-5 4 0 9 8 9s13-5 8-9 M3 15l1-4-4 1"/></svg><span>Rotate in 3D</span></button>
+ <figure id="liveRef" class="spin" data-reference data-autoload="off" hidden></figure>
+ <div class="figureHint" role="status" hidden><span id="hintText"></span></div>
+ <!-- /online-reference -->
+ <svg class="orbits" viewBox="0 0 620 620" fill="none" stroke="currentColor" aria-hidden="true">
+  <circle cx="310" cy="300" r="217" stroke-width=".7"/><circle cx="310" cy="300" r="183" stroke-dasharray="2 5" stroke-width=".7"/>
+  <circle cx="310" cy="300" r="224" stroke-width="6" stroke-dasharray="1 16.593"/>
+  <path d="M310 67v20M310 513v20M77 300h20M523 300h20M33 122h13m-6.5-6.5v13M573 497h13m-6.5-6.5v13M33 497h13m-6.5-6.5v13M573 122h13m-6.5-6.5v13"/>
+ </svg>
+ <img src="/assets/hero-plate/1stp-ribbon.webp" decoding="async" loading="lazy" alt="Streptavidin chain A in pink ribbon representation with biotin shown as spheres and bonds." class="art current" data-name="Ribbon" data-note="The protein backbone folds around biotin. The ribbon follows chain A of the crystal structure."/>
+ <img src="/assets/hero-plate/1stp-surface.webp" decoding="async" loading="lazy" alt="The molecular surface of streptavidin around biotin." class="art" data-name="Surface" data-note="A translucent molecular surface shows how far the ligand sits inside the protein." aria-hidden="true"/>
+ <img src="/assets/hero-plate/1stp-pocket.webp" decoding="async" loading="lazy" alt="Biotin with nearby amino acid residues from streptavidin chain A." class="art" data-name="Pocket" data-note="The sticks show chain A residues with an atom within 3.5 Å of biotin. Proximity alone cannot establish a hydrogen bond." aria-hidden="true"/>
+ <svg class="labels" viewBox="0 0 620 620" aria-hidden="true">
+  <path d="M329 199 427 114H491"/><circle cx="329" cy="199" r="4" fill="var(--paper)" stroke="var(--fg)"/>
+  <text x="437" y="104">BIOTIN</text>
+  <path d="M301 335 383 424H522"/><circle cx="301" cy="335" r="4" fill="var(--paper)" stroke="var(--fg)"/>
+  <text x="390" y="413">STREPTAVIDIN</text>
+ </svg>
+ </div>
+ <figcaption class="readout">
+ <a class="mono figlink" data-ix-chrome href="https://www.rcsb.org/structure/1STP" title="Crystal structure in the RCSB Protein Data Bank"><span>PDB 1STP <svg aria-hidden="true" class="icon"><use href="#external"/></svg></span><small>X-ray · 2.60 Å</small></a>
+ <div role="group" class="segments" aria-label="Reference structure view"><button aria-pressed="true">Ribbon</button><button aria-pressed="false">Surface</button><button aria-pressed="false">Pocket</button></div>
+ <button class="round open" id="enlarge" aria-label="Enlarge structure and read figure notes" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+ <button class="round open" id="resetRef" aria-label="Reset 3D orientation" title="Reset 3D orientation" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .7 6"/></svg></button>
+ <span class="sr" id="plateText" aria-live="polite">X-ray reference structure at 2.60 Å resolution.</span>
+ </figcaption></figure>
+ </div></details>
  <details class="more js-only"><summary>Explore 12 structures in the binding lab</summary>
  <p class="figtext">A surrogate shows the target with a different ligand. Open a structure to see exactly what was measured.</p>
  <div id="structures"></div></details>
@@ -468,7 +666,7 @@ footer a.flat{font-size:14px}
  </div></section>
  <section class="manifesto" id="manifesto" aria-labelledby="manifest"><div class="frame">
  <div class="eyebrow"><svg class="cat" aria-hidden="true"><use href="#mark"/></svg>Manifesto</div>
- <div><h2 id="manifest">Every molecule is a hypothesis. <em>Run the experiment.</em></h2>
+ <div><h2 id="manifest">Every molecule is a hypothesis. <em>Prohibition is the refusal to run the experiment.</em></h2>
  <p class="prose">Ask me what a drug does and I’ll have questions. Which drug? How much? With what else? In whom? Funny how we insist on all four answers in a pharmacology seminar and settle for “just say no” the minute we leave the building.</p>
  <p class="prose">I want the person taking the drug to have access to the same pharmacology as the person prescribing it. The code is open. The pharmacology should be, too.</p>
  <a class="flat" href="/periodic/">Explore the periodic table of psychoactives <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div></div></section>
@@ -476,7 +674,8 @@ footer a.flat{font-size:14px}
  <img src="/assets/lp-portrait.jpg" alt="Louis-Philippe Morency with a potted plant.">
  <div id="about"><div class="eyebrow">Little Burgundy · Montréal, Québec</div>
  <h2 id="name">Louis-Philippe Morency</h2>
- <p class="prose">Call me LP. I’m a PhD candidate in pharmacology at Université de Montréal and the founder of Le Bonhomme Pharma. If you think I got a result wrong, send me the input files. Let’s find out.</p>
+ <p class="prose">Call me LP. I’m a PhD candidate in pharmacology at Université de Montréal and the founder of Le Bonhomme Pharma. I’m writing a book about housing, organised crime and harm reduction in Montréal.</p>
+ <p class="prose" style="margin-top:1em">If you think I got a result wrong, send me the input files. Let’s find out.</p>
  <div class="footlinks"><a class="flat" href="mailto:lp@thebonhomme.com">lp@thebonhomme.com <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/cv.html">CV <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><a class="flat" href="/resume.html">Résumé <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></div></section>
 </main>
 <footer><div class="frame bottomrow"><span class="mono">© 2026 Le Bonhomme Pharma · Montréal</span><a href="#top" class="flat">Back to top <svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a><a class="flat" href="/rive/"><span>Rive</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a></div></footer>
@@ -511,23 +710,214 @@ document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&$('mast').classList.contains('show')){menu(false);$('menu').focus()}
 });
 // The shared calendar owns the selection. The WebGL viewer starts only when opened.
-const today=window.LBP_DOTD && window.LBP_DOTD.today();
-if(today){
- $('pick').textContent='Today · '+today.name+'.';
- $('drugPage').href=$('profile').href=$('daily').href=today.href;
- $('drugPage').firstChild.textContent='Read about '+today.name+' ';
+const plates='/assets/hero-plate/';
+const data=Promise.all(['/assets/hero-plate/structures.json','/assets/hero-plate/posters/index.json'].map(path=>
+ fetch(path).then(r=>{if(!r.ok)throw new Error(path);return r.json()})
+)).catch(()=>null);
+function drawMarker(x,y,title){
+ const right=x>=594, top=y<520;
+ const yEnd=top?(right?90:196):810;
+ const xEnd=right?1100:86;
+ const dx=Math.min(155,Math.abs(yEnd-y)*.75);
+ const elbow=right?Math.min(1060,x+dx):Math.max(125,x-dx);
+ $('pointerLine').setAttribute('d','M'+x+' '+y+' L'+elbow+' '+yEnd+' H'+xEnd);
+ $('pointerEnd').setAttribute('cx',x);
+ $('pointerEnd').setAttribute('cy',y);
+ $('pointerName').setAttribute('x',xEnd);
+ $('pointerName').setAttribute('text-anchor',right?'end':'start');
+ $('pointerName').setAttribute('y',yEnd+(top?-19:45));
+ $('pointerName').textContent=title;
+ $('pointer').removeAttribute('hidden');
 }
-if($('todayDialog').showModal && document.querySelector('[data-hero-plate]')){
- $('daily').setAttribute('aria-haspopup','dialog');
- $('daily').title='Explore today’s 3D structure and drug profile';
- $('daily').addEventListener('click',e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.HeroPlate)return;
-  e.preventDefault();
-  $('todayDialog').showModal();
- });
- $('closeToday').onclick=()=>$('todayDialog').close();
- $('todayDialog').onclick=e=>{if(e.target===$('todayDialog'))$('todayDialog').close()};
+const calendar=window.LBP_DOTD;
+const canvas=$('scene'), photo=$('dailyPicture'), touch=$('residue'), controls=$('zero').parentNode;
+const expand=$('showDaily'), infoText=$('contactNote');
+let today,selected,record,entry,closeUp=false,version=0,gpu=null,initGPU=null,modelData=null;
+let detailView=null;
+function imgURL(id,close){return plates+'posters/'+id+(close?'-contact':'')+'.webp'}
+function hide3D(){
+ version++;
+ if(gpu)gpu.play(false);
+ $('orbit').setAttribute('aria-pressed','false');
+ canvas.hidden=controls.hidden=$('renderer').hidden=true;
+ $('modelOpen').hidden=false;
+ expand.querySelector('span').textContent='View in 3D';
+ expand.removeAttribute('aria-busy');
+ expand.hidden=!detailView&&!window.MolecularGPU;
 }
+function showStill(){
+ hide3D();
+ const id=selected.pdb.toUpperCase(), close=!!(closeUp&&record);
+ $('pointer').setAttribute('hidden','');
+ const name=entry?.bound?selected.name:'Ligand '+record?.ligand;
+ if(close){
+  photo.alt=name+' with '+record.residue+' in chain '+record.chain;
+  drawMarker(...record.contact,record.residue+' · '+record.chain);
+ }else{
+  photo.alt='PDB '+id+' · '+selected.target;
+  if(record)drawMarker(...record.point,name);
+ }
+ photo.onerror=()=>{photo.hidden=true;$('pointer').setAttribute('hidden','')};
+ const url=imgURL(id,close);
+ if(photo.getAttribute('src')!==url){
+  photo.hidden=true;photo.src=url;
+  photo.decode().then(()=>{if(photo.getAttribute('src')===url)photo.hidden=false}).catch(()=>{});
+ }else photo.hidden=false;
+}
+function setContact(on){
+ closeUp=!!(on&&record);
+ touch.setAttribute('aria-pressed',String(closeUp));
+ touch.textContent=closeUp?'Show me the protein.':'Show me the residue.';
+ $('retort').textContent=closeUp?'': 'I’ll wait.';
+ infoText.hidden=!closeUp;
+ if(closeUp){
+  const {residue,chain,atom,ligand,ligandChain,ligandSeq,ligandAtom,distance}=record;
+  const title=document.createElement('strong');
+  title.textContent=residue+' · Chain '+chain+' · '+distance.toFixed(1)+' Å. ';
+  infoText.replaceChildren(title,'The closest heavy-atom pair for '+ligand+' (chain '+ligandChain+', residue '+ligandSeq+') is '+ligandAtom+' to '+atom+' on '+residue+'. This is a distance in the deposited model.');
+ }
+ showStill();
+}
+async function selectCompound(pick){
+ selected=pick;record=entry=modelData=null;
+ const id=pick.pdb.toUpperCase(),isToday=pick.slug===today.slug;
+ $('dailyName').href=$('modelOpen').href=pick.href;
+ $('series').textContent=(isToday?'Drug of the Day · ':'Archive · ')+pick.series;
+ $('todayAgain').hidden=isToday;
+ $('dailyName').textContent=pick.name;
+ $('targetName').textContent=pick.target;
+ $('pdbCode').href='https://www.rcsb.org/structure/'+id;
+ $('pdbCode').querySelector('span').textContent='PDB '+id;
+ $('pdbCode').hidden=false;
+ $('surrogate').hidden=true;
+ touch.disabled=true;
+ setContact(false);
+ const info=await data;
+ if(selected!==pick)return;
+ if(!info||info[0].drugs[pick.slug]?.pdb!==id){
+  $('surrogate').textContent='Ligand identity unavailable. Check the PDB entry.';
+  $('surrogate').hidden=false;return;
+ }
+ entry=info[0].drugs[pick.slug];
+ record=info[1][id];
+ if(record?.ligand!==entry.ligand)record=null;
+ const note=!entry.ligand?'This structure shows the protein without a ligand.':
+  entry.bound?'':'Surrogate structure · Bound ligand '+entry.ligand+'. '+pick.name+' is absent from this structure.';
+ $('surrogate').textContent=note;
+ $('surrogate').hidden=!note;
+ touch.disabled=!record;
+ if(!entry.ligand){touch.textContent='Show me the ligand.';$('retort').textContent='None in this structure.'}
+ if(record&&!closeUp&&!(photo.complete&&photo.naturalWidth===0))drawMarker(...record.point,entry.bound?pick.name:'Ligand '+entry.ligand);
+}
+function dailyFeature(){
+ const pick=calendar?.today();
+ if(pick)$('prevModel').parentNode.hidden=false;
+ if(!pick||pick.slug===today?.slug||document.querySelector('dialog[open]'))return;
+ today=pick;
+ $('pick').textContent='Today · '+pick.name+'.';
+ $('profile').href=$('daily').href=pick.href;
+ selectCompound(pick);
+}
+dailyFeature();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyFeature()});
+setInterval(()=>{if(!document.hidden)dailyFeature()},60000);
+function stepCompound(delta){
+ const list=calendar.rotation;
+ selectCompound(list[(selected.index+list.length+delta)%list.length]);
+}
+$('prevModel').onclick=()=>stepCompound(-1);
+$('nextModel').onclick=()=>stepCompound(1);
+$('todayAgain').onclick=()=>selectCompound(today);
+function orbit(on){
+ $('orbit').setAttribute('aria-pressed',String(on));
+ gpu?.play(on);
+}
+$('orbit').onclick=()=>orbit($('orbit').getAttribute('aria-pressed')!=='true');
+$('zero').onclick=()=>{orbit(false);gpu.reset()};
+canvas.addEventListener('pointerdown',()=>orbit(false));
+canvas.addEventListener('keydown',()=>orbit(false));
+$('still').onclick=()=>{showStill();expand.focus({preventScroll:true})};
+canvas.addEventListener('keydown',e=>{if(e.key==='Escape')$('still').click()});
+function loadGeometry(id){
+ return fetch(plates+'posters/'+id+'.json').then(r=>{if(!r.ok)throw Error(id);return r.json()});
+}
+async function engage(fromContact=false){
+ if(!canvas.hidden){if(detailView){orbit(false);detailView()}else showStill();return}
+ if(expand.hasAttribute('aria-busy')){showStill();if(detailView&&!fromContact)detailView();return}
+ const ticket=++version;
+ expand.setAttribute('aria-busy','true');
+ expand.querySelector('span').textContent='Loading…';
+ const delayedHint=setTimeout(()=>{
+  if(ticket===version&&detailView)expand.querySelector('span').textContent='Full viewer';
+ },1200);
+ try{
+  if(!window.MolecularGPU||!navigator.gpu)throw Error('WebGPU unavailable');
+  initGPU??=window.MolecularGPU.create(canvas,()=>{gpu=initGPU=null;showStill()});
+  modelData??=loadGeometry(selected.pdb.toUpperCase());
+  const [engine,model]=await Promise.race([
+   Promise.all([initGPU,modelData]),
+   new Promise((_,reject)=>setTimeout(()=>reject(Error('Renderer startup timeout')),fromContact?20000:6000))
+  ]);
+  if(version!==ticket)return;
+  gpu=engine;
+  canvas.hidden=false;
+  engine.show(model,closeUp);
+  $('modelOpen').hidden=true;
+  controls.hidden=$('renderer').hidden=false;
+  $('renderer').textContent='WebGPU · Drag to rotate';
+  canvas.setAttribute('aria-label',selected.name+' · '+(closeUp?record.residue+' contact':selected.target)+' · '+selected.pdb.toUpperCase());
+  expand.querySelector('span').textContent=detailView?'Full viewer':'Still image';
+  if(!fromContact&&document.activeElement===expand)canvas.focus({preventScroll:true});
+ }catch(e){
+  if(version!==ticket)return;
+  modelData=null;
+  console.warn('Showing the reference image.',e.message);
+  showStill();
+  if(!fromContact&&detailView)detailView();
+  if(!detailView)expand.hidden=true;
+ }finally{
+  clearTimeout(delayedHint);
+  if(ticket===version)expand.removeAttribute('aria-busy');
+ }
+}
+touch.onclick=()=>{
+ setContact(!closeUp);
+ if(closeUp)engage(true);
+ if(matchMedia('(max-width:760px)').matches){
+  document.querySelector('.dailyPlate').scrollIntoView({block:'nearest'});
+ }
+};
+expand.onclick=()=>engage();
+$('modelOpen').onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||expand.hidden)return;
+ e.preventDefault();engage();
+};
+// online-viewer
+const dialog=$('todayDialog');
+window.addEventListener('DOMContentLoaded',()=>{
+ if(!window.HeroPlate||!dialog.showModal||!today)return;
+ expand.hidden=false;
+ $('modelOpen').setAttribute('aria-label','Open the displayed structure in 3D');
+ detailView=()=>{
+  const mount=$('dailyMount');
+  if(mount.dataset.drug!==selected.slug){
+   mount.__heroPlate?.dispose?.();
+   const newMount=document.createElement('figure');
+   newMount.id='dailyMount';
+   newMount.dataset.drug=selected.slug;
+   mount.replaceWith(newMount);
+   window.HeroPlate.boot(newMount);
+  }
+  $('todayTitle').textContent=selected===today?'Drug of the Day':'Drug archive';
+  $('drugPage').href=selected.href;
+  $('drugPage').firstChild.textContent='Read about '+selected.name+' ';
+  dialog.showModal();
+ };
+ $('closeToday').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ dialog.addEventListener('close',dailyFeature);
+});
+// /online-viewer
 // Quick index into the article. Every entry retains its experimental or surrogate label.
   var C = [
     ['001','Cocaine','4XP4','co-crystal'],
@@ -550,15 +940,77 @@ C.forEach(([id,name,pdb,kind])=>{
  $('structures').append(link);
 });
 const pics=[...document.querySelectorAll('.art')],choices=[...document.querySelectorAll('.segments button')];
-let active=0;
+let active=0, model=null, moving=false;
+function hint(text){
+ const label=$('hintText');
+ label.textContent=text;
+ label.parentNode.hidden=!text;
+}
+function syncModel(){
+ if(!moving)return;
+ model.setMode(pics[active].dataset.name.toLowerCase());
+ hint(model.locked?'Tap to rotate':'Drag to rotate · F to flip');
+}
+// online-reference
+const turn=$('turn'), figure=$('liveRef'), plate=document.querySelector('.refLayout .plate');
+let loading=false;
+function toggleReference(on){
+ moving=on;
+ plate.classList.toggle('live',on);
+ figure.hidden=!on;
+ $('enlarge').hidden=on;
+ $('resetRef').hidden=!on;
+ turn.querySelector('span').textContent=on?'Still image':'Rotate in 3D';
+ pics.forEach((im,i)=>im.setAttribute('aria-hidden',String(on||i!==active)));
+ if(!on){hint('');return}
+ model.viewer.resize();
+ model.lock(false);
+ syncModel();
+ model.stage.focus({preventScroll:true});
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ if(window.HeroPlate)turn.hidden=false;
+});
+turn.onclick=async()=>{
+ if(loading)return;
+ if(moving){toggleReference(false);return}
+ if(model&&model.viewer){toggleReference(true);return}
+ loading=true;
+ turn.setAttribute('aria-busy','true');
+ turn.querySelector('span').textContent='Loading…';
+ // Give the renderer a measured stage without covering the still during the fetch.
+ figure.style.visibility='hidden';
+ figure.hidden=false;
+ try{
+  model=window.HeroPlate.boot(figure);
+  model.loadBtn.hidden=true;
+  if(!await model.start())throw new Error('No 3D view');
+  toggleReference(true);
+ }catch(e){
+  toggleReference(false);
+  turn.hidden=true;
+  hint('3D unavailable. The three illustrated views still work.');
+ }finally{
+  figure.style.visibility='';
+  if(moving)model.stage.focus({preventScroll:true});
+  loading=false;
+  turn.removeAttribute('aria-busy');
+ }
+};
+$('resetRef').onclick=()=>model.reset();
+figure.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){toggleReference(false);turn.focus({preventScroll:true})}
+});
+// /online-reference
 function selectView(n){
  active=n;
  pics.forEach((im,i)=>{
-  im.classList.toggle('current',i===n);im.setAttribute('aria-hidden',String(i!==n));
+  im.classList.toggle('current',i===n);im.setAttribute('aria-hidden',String(moving||i!==n));
   choices[i].setAttribute('aria-pressed',String(i===n));
  });
- document.querySelector('.labels').style.visibility=n===0?'visible':'hidden';
- $('plateText').textContent=pics[n].alt+' '+pics[n].dataset.note;
+ document.querySelector('.refLayout .labels').style.visibility=n===0?'visible':'hidden';
+ if(moving)syncModel();
+ $('plateText').textContent=moving?'Rotatable 1STP · '+pics[n].dataset.name:pics[n].alt+' '+pics[n].dataset.note;
 }
 choices.forEach((btn,i)=>{
  btn.onclick=()=>selectView(i);
@@ -606,6 +1058,17 @@ function plot(){
 $('spread').oninput=plot;
 $('flip').onclick=()=>{reverse=!reverse;plot()};
 plot();
+// Same illustrative constants and units as the lab. Convert calories to kcal once.
+function temperature(){
+ const t=Number($('kelvin').value), correction=t*22/1000;
+ $('kelvin').style.setProperty('--pct',100*(t-200)/150+'%');
+ $('kelvin').setAttribute('aria-valuetext',t+' kelvin');
+ $('tempVal').value=t+' K';
+ $('penalty').textContent=correction.toFixed(2);
+ $('deltaG').textContent=(correction-16).toFixed(2).replace('-','−');
+}
+$('kelvin').oninput=temperature;
+temperature();
 })();
 </script>
 
