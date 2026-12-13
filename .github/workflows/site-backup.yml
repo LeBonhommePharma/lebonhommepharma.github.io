@@ -1,0 +1,74 @@
+name: Site backup
+
+# Daily full backup of this repository, which is the whole of https://thebonhomme.com.
+#
+# WHAT IT KEEPS
+# -------------
+# Every branch, tag and pull-request ref with all history, as one git bundle,
+# kept as a workflow artifact for 90 days. A force-push or a deleted branch is
+# still recoverable from any bundle taken before it. Each bundle is checked by
+# restoring it: verified as self-contained, cloned, every ref compared, fsck'd,
+# and main's tree compared, before it is uploaded.
+#
+# WHY A SEPARATE WORKFLOW
+# -----------------------
+# Same reasoning as linkcheck.yml: pages.yml is the transit bot's publish path.
+# This runs on its own schedule, reads only, needs no secrets, and gates nothing.
+#
+# RESTORE
+# -------
+# Download the artifact from the run, unzip it, then
+#   sha256sum -c thebonhomme-site_<stamp>_<main>.bundle.sha256
+#   git clone --mirror thebonhomme-site_<stamp>_<main>.bundle site.git
+
+on:
+  schedule:
+    - cron: '47 7 * * *'   # 02:47 Toronto in winter, 03:47 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup · full git bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Mirror every branch, tag and pull request ref
+        run: git clone --mirror "https://github.com/${GITHUB_REPOSITORY}.git" site.git
+
+      - name: Bundle and verify by restoring
+        id: bundle
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          main="$(git -C site.git rev-parse refs/heads/main)"
+          name="thebonhomme-site_${stamp}_${main:0:7}"
+          git -C site.git bundle create "$PWD/$name.bundle" --all
+          git init -q --bare empty.git
+          git -C empty.git bundle verify "$PWD/$name.bundle"
+          git clone -q --mirror "$name.bundle" check.git
+          diff <(git -C site.git for-each-ref --format='%(objectname) %(refname)') \
+               <(git -C check.git for-each-ref --format='%(objectname) %(refname)')
+          git -C check.git fsck --full --no-dangling
+          test "$(git -C check.git rev-parse 'refs/heads/main^{tree}')" = "$(git -C site.git rev-parse 'refs/heads/main^{tree}')"
+          sha256sum "$name.bundle" > "$name.bundle.sha256"
+          refs="$(git -C site.git for-each-ref | wc -l)"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Bundle $name.bundle: $(stat -c %s "$name.bundle") bytes, $refs refs, main $main" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the bundle for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: |
+            ${{ steps.bundle.outputs.name }}.bundle
+            ${{ steps.bundle.outputs.name }}.bundle.sha256
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
