@@ -152,12 +152,22 @@ h1 em{position:relative;margin-right:.028em}
 .btn:hover .icon,.flat:hover .icon{transform:translateX(3px)}
 .plate{position:relative;min-width:0;align-self:center;text-align:center;container-type:inline-size}
 .stage{position:relative;width:100%;aspect-ratio:1.27}
-.orbits,.art,.labels{position:absolute;width:100%;height:auto;left:0;top:50%;transform:translateY(-50%);pointer-events:none}
+.orbits,.art,.artInk,.labels{position:absolute;width:100%;height:auto;left:0;top:50%;transform:translateY(-50%);pointer-events:none}
 .orbits{color:var(--fg);opacity:.23}
 [data-theme=dark] .orbits{opacity:.35}
 .art{filter:drop-shadow(0 16px 10px var(--shadow));transform:translateY(-51%);transition:opacity .25s;opacity:0}
 .art.current{opacity:1}
 .art:not(:first-of-type){width:86%;left:7%;transform:translateY(-50%)}
+/* Figure ink. PyMOL drew the ligand carbons once, in the light theme's --fig-ink.
+   In the dark theme an alpha mask of those pixels is painted in the live token,
+   so the stills follow tokens.css the way the 3D viewers do. */
+.ink{display:none;pointer-events:none}
+@supports (mask-image:url("data:,")) or (-webkit-mask-image:url("data:,")){
+ [data-theme=dark] .ink:not([hidden]){display:block;background:var(--fig-ink);-webkit-mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat;mask:var(--ink,linear-gradient(transparent,transparent)) center/contain no-repeat}
+}
+.artInk{aspect-ratio:1;transform:translateY(-51%);transition:opacity .25s;opacity:0}
+.art.current+.artInk{opacity:1}
+.art:not(:first-of-type)+.artInk{width:86%;left:7%;transform:translateY(-50%)}
 .labels{color:var(--fg);font:500 12px var(--mono);letter-spacing:1px}
 .labels line,.labels path{stroke:currentColor;stroke-width:1;opacity:.7;fill:none}
 .labels text{fill:currentColor;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
@@ -175,6 +185,8 @@ dialog::backdrop{background:color-mix(in srgb,var(--low) 78%,transparent);backdr
 .zoomhead button{flex:none}
 .zoomfoot{border-top:1px solid var(--rule);font-size:14px;color:var(--text);flex-wrap:wrap}
 #larger{width:100%;height:60dvh;object-fit:contain;display:block;background:radial-gradient(ellipse at center,var(--spot),transparent 70%)}
+.zoomfig{position:relative}
+#largerInk{position:absolute;inset:0}
 .lab{--wash:color-mix(in srgb,var(--high) 6%,var(--low));
  --secondary:color-mix(in srgb,var(--high) 82%,var(--low));
  --soft:color-mix(in srgb,var(--high) 70%,var(--low));
@@ -367,16 +379,16 @@ footer a.flat{font-size:14px}
 }
 @media(hover:hover){
   .readout .figlink:hover,.readout .open:hover{color:var(--fg);border-color:var(--fg-muted)}
-  .plate:has(#enlarge:hover) .art.current{scale:1.025;transform-origin:center top}
+  .plate:has(#enlarge:hover) .art.current,.plate:has(#enlarge:hover) .art.current+.artInk{scale:1.025;transform-origin:center top}
 }
-.art{transition:opacity var(--dur-base),scale var(--dur-base) var(--ease-out)}
-@media(prefers-reduced-motion:reduce){.art{scale:1!important}}
+.art,.artInk{transition:opacity var(--dur-base),scale var(--dur-base) var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.art,.artInk{scale:1!important}}
 
 /* The caption, atom marker and viewer share one calendar entry. */
 .dailyPlate{width:100%;min-width:0;align-self:center;position:relative;container-type:inline-size}
 .specimen{position:relative;aspect-ratio:1.32}
 .specimen .orbits{width:98%;left:1%}
-#modelOpen,#dailyPicture,#pointer{position:absolute;inset:0;height:100%;width:100%}
+#modelOpen,#dailyPicture,#dailyInk,#pointer{position:absolute;inset:0;height:100%;width:100%}
 #dailyPicture{filter:drop-shadow(0 14px 14px var(--shadow));object-fit:contain}
 #pointer text{font:500 27px var(--mono);letter-spacing:1.5px;text-transform:uppercase;fill:currentColor;stroke:var(--paper);stroke-width:8px;paint-order:stroke}
 #pointer path{filter:drop-shadow(0 0 2px var(--bg))}
@@ -433,7 +445,7 @@ footer a.flat{font-size:14px}
 #contactNote strong{color:var(--fg)}
 #surrogate{grid-row:2}
 #contactNote:not([hidden]) ~ #surrogate{grid-row:3}
-#dailyPicture,#scene{animation:focusPlate .44s var(--ease-out) both}
+#dailyPicture,#dailyInk,#scene{animation:focusPlate .44s var(--ease-out) both}
 @keyframes focusPlate{from{opacity:0;transform:scale(.972)}to{opacity:1;transform:none}}
 @keyframes traceLigand{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 #pointerLine{stroke-dasharray:1;animation:traceLigand .6s var(--ease-out) both}
@@ -443,14 +455,14 @@ footer a.flat{font-size:14px}
  .browse button{height:36px;width:43px}
  .sceneActions button{width:34px;height:35px}
 }
-@media(prefers-reduced-motion:reduce){#dailyPicture,#scene,#pointerLine,#pointerName{animation:none}}
+@media(prefers-reduced-motion:reduce){#dailyPicture,#dailyInk,#scene,#pointerLine,#pointerName{animation:none}}
 /* Direct manipulation of the crystallographic reference is opt-in. */
 .spin{position:absolute;inset:0;z-index:1;background:none;border:none;overflow:visible}
 .spin .hpl-stage{height:100%;background:none}
 .spin .hpl-tools,.spin .hpl-cap{display:none}
 .spin .hpl-touch{font-size:11px}
 .spin .hpl-status{display:none}
-.plate.live .art,.plate.live .labels{opacity:0}
+.plate.live .art,.plate.live .artInk,.plate.live .labels{opacity:0}
 .spin-toggle,.figureHint{display:inline-flex;align-items:center;gap:7px;position:absolute;left:3%;z-index:2;font:700 13px/1.3 var(--body);letter-spacing:-.01em}
 .spin-toggle{top:0;min-height:42px;padding:7px 12px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--paper)}
 .spin-toggle .icon{width:21px;height:21px;color:var(--strawberry-fg)}
@@ -536,6 +548,7 @@ footer a.flat{font-size:14px}
  </svg>
 <a id="modelOpen" href="/drug-of-the-day/" aria-label="Today’s molecular structure">
     <img id="dailyPicture" alt="" width="1188" height="900" decoding="async" fetchpriority="high" hidden>
+    <span id="dailyInk" class="ink" aria-hidden="true" hidden></span>
     <svg id="pointer" viewBox="0 0 1188 900" aria-hidden="true" hidden>
      <path id="pointerLine" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.8"/>
      <circle id="pointerEnd" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
@@ -573,7 +586,7 @@ footer a.flat{font-size:14px}
   <div class="zoomfoot"><a id="drugPage" class="flat" href="/drug-of-the-day/">Read today’s profile <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a href="/drug-of-the-day/?all">Browse the archive · 82 entries</a></div>
  </dialog>
  <dialog id="plateDialog" aria-labelledby="figtitle"><div class="zoomhead"><div id="figtitle">Streptavidin + biotin</div><button autofocus id="close" class="round" aria-label="Close enlarged view"><svg viewBox="0 0 24 24" class="icon"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
- <img id="larger" alt="">
+ <div class="zoomfig"><img id="larger" alt=""><span id="largerInk" class="ink" aria-hidden="true" hidden></span></div>
  <div class="zoomfoot"><a href="https://www.rcsb.org/structure/1STP" class="flat">PDB 1STP <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a><span class="mono">X-ray reference · 2.60 Å · Chain A</span><p id="figdesc"></p></div></dialog>
  <section class="lab" id="research" aria-labelledby="question"><div class="frame">
  <div>
@@ -624,7 +637,7 @@ footer a.flat{font-size:14px}
  </div>
  <details class="more"><summary>How the molecular figures are made</summary>
  <p class="figtext">These are experimental structures from the Protein Data Bank. The ribbon traces protein chains near the ligand. “Show me the residue” selects one copy of the bound ligand and finds the closest pair of heavy atoms between it and the protein. The dashed line marks the distance in the deposited model. A short distance alone tells you neither binding affinity nor pharmacological effect.</p>
- <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
+ <p class="figtext">Some structures use another ligand as a surrogate. The figure identifies that ligand. Entries without a ligand have no contact measurement. The illustrations are rendered in PyMOL. In the dark theme the ligand’s carbon atoms are repainted in the text colour so they stay visible. Nothing else in a picture changes. The interactive view draws the coordinates directly with WebGPU on supported devices.</p></details>
  <details class="more refDemo"><summary>Reference structure · Streptavidin and biotin</summary>
  <div class="refLayout">
  <div><h3>Where’s the biotin?</h3><p class="prose">Follow the ribbon of streptavidin, switch to its surface, then look inside the pocket. The highlighted residues have at least one atom within 3.5 Å of biotin.</p><p class="prose">This fixed example uses chain A of the 1STP crystal structure. The daily feature above changes at midnight in Montréal.</p></div>
@@ -641,8 +654,11 @@ footer a.flat{font-size:14px}
   <path d="M310 67v20M310 513v20M77 300h20M523 300h20M33 122h13m-6.5-6.5v13M573 497h13m-6.5-6.5v13M33 497h13m-6.5-6.5v13M573 122h13m-6.5-6.5v13"/>
  </svg>
  <img src="/assets/hero-plate/1stp-ribbon.webp" decoding="async" loading="lazy" alt="Streptavidin chain A in pink ribbon representation with biotin shown as spheres and bonds." class="art current" data-name="Ribbon" data-note="The protein backbone folds around biotin. The ribbon follows chain A of the crystal structure."/>
+ <span class="ink artInk" aria-hidden="true" style="--ink:url(/assets/hero-plate/1stp-ribbon.ink.webp)"></span>
  <img src="/assets/hero-plate/1stp-surface.webp" decoding="async" loading="lazy" alt="The molecular surface of streptavidin around biotin." class="art" data-name="Surface" data-note="A translucent molecular surface shows how far the ligand sits inside the protein." aria-hidden="true"/>
+ <span class="ink artInk" aria-hidden="true" style="--ink:url(/assets/hero-plate/1stp-surface.ink.webp)"></span>
  <img src="/assets/hero-plate/1stp-pocket.webp" decoding="async" loading="lazy" alt="Biotin with nearby amino acid residues from streptavidin chain A." class="art" data-name="Pocket" data-note="The sticks show chain A residues with an atom within 3.5 Å of biotin. Proximity alone cannot establish a hydrogen bond." aria-hidden="true"/>
+ <span class="ink artInk" aria-hidden="true" style="--ink:url(/assets/hero-plate/1stp-pocket.ink.webp)"></span>
  <svg class="labels" viewBox="0 0 620 620" aria-hidden="true">
   <path d="M329 199 427 114H491"/><circle cx="329" cy="199" r="4" fill="var(--paper)" stroke="var(--fg)"/>
   <text x="437" y="104">BIOTIN</text>
@@ -735,6 +751,12 @@ const expand=$('showDaily'), infoText=$('contactNote');
 let today,selected,record,entry,closeUp=false,version=0,gpu=null,initGPU=null,modelData=null;
 let detailView=null;
 function imgURL(id,close){return plates+'posters/'+id+(close?'-contact':'')+'.webp'}
+// Dark theme only (see .ink): the ligand carbons of the overview take --fig-ink through a mask.
+function ink(){
+ const on=!!record&&!closeUp&&!photo.hidden;
+ if(on)$('dailyInk').style.setProperty('--ink','url("'+plates+'posters/'+selected.pdb.toUpperCase()+'.ink.webp")');
+ $('dailyInk').hidden=!on;
+}
 function hide3D(){
  version++;
  if(gpu)gpu.play(false);
@@ -757,12 +779,13 @@ function showStill(){
   photo.alt='PDB '+id+' · '+selected.target;
   if(record)drawMarker(...record.point,name);
  }
- photo.onerror=()=>{photo.hidden=true;$('pointer').setAttribute('hidden','')};
+ photo.onerror=()=>{photo.hidden=true;$('pointer').setAttribute('hidden','');ink()};
  const url=imgURL(id,close);
  if(photo.getAttribute('src')!==url){
   photo.hidden=true;photo.src=url;
-  photo.decode().then(()=>{if(photo.getAttribute('src')===url)photo.hidden=false}).catch(()=>{});
+  photo.decode().then(()=>{if(photo.getAttribute('src')===url){photo.hidden=false;ink()}}).catch(()=>{});
  }else photo.hidden=false;
+ ink();
 }
 function setContact(on){
  closeUp=!!(on&&record);
@@ -808,6 +831,7 @@ async function selectCompound(pick){
  touch.disabled=!record;
  if(!entry.ligand){touch.textContent='Show me the ligand.';$('retort').textContent='None in this structure.'}
  if(record&&!closeUp&&!(photo.complete&&photo.naturalWidth===0))drawMarker(...record.point,entry.bound?pick.name:'Ligand '+entry.ligand);
+ ink();
 }
 function dailyFeature(){
  const pick=calendar?.today();
@@ -1024,6 +1048,7 @@ choices.forEach((btn,i)=>{
 $('enlarge').onclick=()=>{
  const im=pics[active];
  $('larger').src=im.src;$('larger').alt=im.alt;
+ $('largerInk').style.setProperty('--ink','url("'+im.src.replace(/\.webp$/,'.ink.webp')+'")');$('largerInk').hidden=false;
  $('figtitle').textContent='Streptavidin + biotin · '+im.dataset.name;
  $('figdesc').textContent=im.dataset.note+' Reference coordinates from PDB 1STP, rendered with PyMOL.';
  $('plateDialog').showModal();

@@ -1,6 +1,8 @@
 // Verify every daily asset and remeasure the exported contact from its 3-D endpoints.
+// Then verify the dark-theme ink masks against the stills they were derived from.
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const {rotation} = createRequire(import.meta.url)('../assets/dotd.js');
 const root = new URL('../assets/hero-plate/', import.meta.url);
@@ -36,4 +38,27 @@ for (const {slug,pdb} of rotation) {
   }
   verified.add(id);
 }
-console.log(rotation.length+' entries, '+verified.size+' structures, '+withContact+' contacts verified.');
+// Figure ink. tokens.css draws ligand carbons in --fig-ink, which follows the text
+// colour. The PyMOL stills were rendered once in the light theme's ink, so the
+// page paints the token through a mask in the dark theme. A still with a ligand
+// needs a mask, a ligand-free still must not have one, and ink.json pins each
+// mask to the exact still it was derived from (scripts/derive-figure-ink.py).
+const ink = json('ink.json');
+const sha = name => createHash('sha256').update(readFileSync(new URL(name,root))).digest('hex');
+const stills = [...verified].map(id=>['posters/'+id+'.webp',!!index[id]])
+  .concat(['ribbon','surface','pocket'].map(view=>['1stp-'+view+'.webp',true]));
+let masks = 0;
+for (const [name,hasLigand] of stills) {
+  const entry = ink[name];
+  assert.ok(entry,name+' is missing from ink.json');
+  assert.equal(entry.sha256,sha(name),name+' changed after its ink mask was derived');
+  const maskName = name.replace(/\.webp$/,'.ink.webp');
+  assert.equal(entry.ink,hasLigand?maskName:null,name);
+  assert.equal(existsSync(new URL(maskName,root)),hasLigand,maskName);
+  if (hasLigand) { assert.ok(statSync(new URL(maskName,root)).size>256,maskName); masks++; }
+}
+const page = readFileSync(new URL('../../index.html',root),'utf8');
+for (const view of ['ribbon','surface','pocket'])
+  assert.ok(page.includes('--ink:url(/assets/hero-plate/1stp-'+view+'.ink.webp)'),'index.html does not ink the '+view+' still');
+assert.ok(page.includes("'.ink.webp\")'"),'index.html does not ink the daily poster');
+console.log(rotation.length+' entries, '+verified.size+' structures, '+withContact+' contacts verified, '+masks+' ink masks current.');
