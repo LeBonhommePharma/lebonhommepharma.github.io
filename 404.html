@@ -7,11 +7,13 @@
      Without it, missing paths got GitHub's own 503 error page instead of a 404.
      Pages paths are case-sensitive, so /dotd, /DOTD or /Rx would land here. Those go straight on
      to the real short links (/DotD/ and /rx/), which hand off to /assets/dotd.js; this page
-     names no drug itself. Every URL here is absolute, because this file answers at any depth. -->
+     names no drug itself. /flexaidds/ and /flexaid in any capitals go to /flexaid-ds/, the one
+     canonical FlexAIDΔS page (exact /FlexAIDdS/ is answered by the FlexAIDdS repo's own Pages site,
+     never by this file). Every URL here is absolute, because this file answers at any depth. -->
 <script>
 (function () {
   var p = location.pathname.replace(/\/+$/, '').toLowerCase();
-  var to = { '/dotd': '/DotD/', '/rx': '/rx/' }[p];
+  var to = { '/dotd': '/DotD/', '/rx': '/rx/', '/flexaidds': '/flexaid-ds/', '/flexaid': '/flexaid-ds/' }[p];
   if (to && location.pathname !== to) location.replace(to);
 })();
 </script>

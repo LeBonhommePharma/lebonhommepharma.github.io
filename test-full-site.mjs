@@ -250,6 +250,7 @@ function validateStaticAssets() {
     'entropy-help/ledger.html',
     'entropy-help/request.html',
     'flexaid/index.html',
+    'flexaidds.html',
     'periodic/index.html',
     'cv.html',
     'cv.pdf',
@@ -590,15 +591,14 @@ async function browserSmoke(engineName, launcher) {
     if (ehelp > 100) ok(`${engineName}: entropy-help`, `${ehelp} chars`);
     else fail(`${engineName}: entropy-help`, `chars=${ehelp}`);
 
-    // flexaid landing
-    await page.goto(BASE + 'flexaid/', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-    await page.waitForTimeout(800);
-    const flexaid = await page.evaluate(() => ({
-      title: document.title,
-      textLen: document.body.innerText.length,
-    }));
-    if (flexaid.textLen > 50) ok(`${engineName}: flexaid landing`, flexaid.title);
-    else fail(`${engineName}: flexaid landing`, JSON.stringify(flexaid));
+    // FlexAIDΔS aliases: /flexaid/ and /flexaidds hand off to the canonical /flexaid-ds/
+    for (const alias of ['flexaid/', 'flexaidds']) {
+      await page.goto(BASE + alias, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      await page.waitForTimeout(800);
+      const landed = new URL(page.url()).pathname;
+      if (landed.endsWith('/flexaid-ds/')) ok(`${engineName}: /${alias} -> /flexaid-ds/`, landed);
+      else fail(`${engineName}: /${alias} -> /flexaid-ds/`, landed);
+    }
 
     // EntropyDocking (canvas/WebGL heavy — just load)
     await page.goto(BASE + 'EntropyDocking.html', { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
