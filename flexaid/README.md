@@ -1,35 +1,21 @@
-# /flexaid — FlexAID • Entropy Docking (thebonhomme.com/FlexAID)
+# `/flexaid` → `/flexaid-ds`
 
-Serves the clean dedicated landing at:
+FlexAIDΔS has one canonical page: **`https://thebonhomme.com/flexaid-ds/`**.
 
-**https://thebonhomme.com/flexaid** (and /FlexAID)
+`flexaid/index.html` is an apex-authored **200 alias**, not a page of its own.
+It hands off to `/flexaid-ds/` and keeps the query and hash, the same pattern as
+`/transit/` → `/rive/`. GitHub Pages cannot send an HTTP 301.
 
-This is the focused home for **entropy docking**:
+| Address | Served by | Lands on |
+| --- | --- | --- |
+| `/flexaid`, `/flexaid/` | `flexaid/index.html` (this alias) | `/flexaid-ds/` |
+| `/flexaidds` | `flexaidds.html` (alias) | `/flexaid-ds/` |
+| `/flexaidds/`, other capitals | `404.html` alias map | `/flexaid-ds/` |
+| `/FlexAIDdS/` | the FlexAIDdS repo's own Pages project site, not this repo | itself |
 
-- Prominent "Drug of the Day (DotD)" tag
-- **Only the current day's entry appears** (stable daily rotation via day-of-year). No list of everything — just today's.
-- Live "Entropy Docking • Tempo of the Beat + Microphone" visual: ensemble states pulse rhythmically (~110 bpm), bottom waveform represents signal. Click the mic to activate live mode (boosts amplitude, jitter, slight tempo shift). Click canvas for tempo bump. Keyboard `m` toggles mic mode.
-- Direct ties between thermodynamic entropy collapse and rhythmic/beat metaphors + live signal input (shared kernel language with NATURaL).
+`flexaidds` is a file, not a folder: a `flexaidds/` folder would collide with
+`FlexAIDdS/` on a case-insensitive disk (macOS).
 
-The page is intentionally lightweight and self-contained so it renders beautifully at the clean root path.
-
-## Deployment & Cloudflare
-
-- Source lives in `site/flexaid/`.
-- CI + GitHub Pages (via the user-site sync) publishes it.
-- If a Cloudflare redirect rule still forces `/flexaid` → `/FlexAIDdS/`, remove or adjust it (see `CLOUDFLARE_SETUP.md`). The HTML here is the source of truth for the path.
-
-## Local Testing
-
-```bash
-python3 -m http.server 8000 --directory site
-# Visit http://localhost:8000/flexaid/
-```
-
-## Notes
-
-- Daily DotD logic is pure JS (no server). Uses published entries from the canonical queue.
-- Beat + mic visual is canvas + RAF, no external deps.
-- Links through to the full `/FlexAIDdS/`, `/entropy-driven/`, and the complete Drug of the Day series.
-
-Le Bonhomme Pharma · 2026
+Until this alias, `/flexaid` held a separate "FlexAID · Entropy Docking" landing
+(Drug of the Day + beat visual). It is in git history before the commit that
+added this file.

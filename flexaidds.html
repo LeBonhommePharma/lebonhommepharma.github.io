@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- /flexaidds -> /flexaid-ds/. A file, not a flexaidds/ folder: a folder would collide with FlexAIDdS/ on a
+     case-insensitive disk (macOS). Pages serves /flexaidds from flexaidds.html; /flexaidds/ and other
+     capitalisations reach /flexaid-ds/ through the alias map in 404.html.
+     GitHub Pages cannot send an HTTP 301, so this is a 200 page that hands off to the one canonical
+     FlexAIDΔS page, /flexaid-ds/, keeping any query and hash (same pattern as /transit/ -> /rive/).
+     Every URL here is absolute. -->
+<script>
+(function () {
+  location.replace('/flexaid-ds/' + location.search + location.hash);
+})();
+</script>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+})();
+</script>
+<meta http-equiv="refresh" content="0;url=/flexaid-ds/">
+<title>FlexAIDΔS — Le Bonhomme Pharma</title>
+<link rel="canonical" href="https://thebonhomme.com/flexaid-ds/">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon-flexaid-ds.svg">
+<link rel="stylesheet" href="/tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body);
+  }
+  main { width: 100%; max-width: 32rem; padding: var(--sp-8) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); }
+  .eyebrow { margin: 0; font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: var(--tracking-tag); text-transform: uppercase; color: var(--violet-fg); }
+  .mark { width: 40px; height: 40px; }
+  a { color: var(--mint-fg); font-family: var(--font-mono); font-size: var(--fs-sm); text-underline-offset: 2px; display: inline-flex; align-items: center; min-height: 24px; }
+  a:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 3px; border-radius: var(--r-xs); }
+  @media (pointer: coarse) { a { min-height: 44px; } }
+  p { margin: 0; color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<main>
+  <img class="mark" src="/assets/brand/bonhomme-mark.svg" alt="" width="40" height="40">
+  <p class="eyebrow">// FlexAIDΔS · thebonhomme.com</p>
+  <p>FlexAIDΔS lives at one address.</p>
+  <a href="/flexaid-ds/">Continue to /flexaid-ds/</a>
+</main>
+</body>
+</html>
