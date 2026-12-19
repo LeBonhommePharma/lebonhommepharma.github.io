@@ -1,18 +1,18 @@
 {
-  "builtAt": "2026-09-20T20:48:29.091Z",
+  "builtAt": "2026-12-19T18:19:49.772Z",
   "cities": [
     {
       "city": "quebec",
       "name": "Québec",
       "agencyId": "RTC",
       "agencyName": "Réseau de transport de la capitale (RTC)",
-      "agencyUrl": "https://www.rtcquebec.ca",
+      "agencyUrl": "https://www.rtc.ca/",
       "timezone": "America/Montreal",
-      "lang": "fr",
+      "lang": "fr-FR",
       "phone": "+1-418-627-2511",
-      "updated": "20260919",
+      "updated": "20261219",
       "start": "20260824",
-      "end": "20261220",
+      "end": "20270319",
       "version": "",
       "attribution": "Informations publiques du Réseau de transport de la Capitale. Horaires et parcours STLévis, données ouvertes.",
       "licenseUrl": "https://www.rtcquebec.ca/donnees-ouvertes",
@@ -23,17 +23,17 @@
       ],
       "zoom": 12.4,
       "counts": {
-        "routes": 263,
-        "stops": 5983,
-        "trips": 71612,
-        "services": 33,
-        "timetableStops": 5762
+        "routes": 226,
+        "stops": 5866,
+        "trips": 49935,
+        "services": 67,
+        "timetableStops": 5737
       },
       "agencies": [
         {
           "id": "RTC",
           "name": "Réseau de transport de la capitale (RTC)",
-          "url": "https://www.rtcquebec.ca",
+          "url": "https://www.rtc.ca/",
           "attribution": "Informations publiques du Réseau de transport de la Capitale.",
           "licenseUrl": "https://www.rtcquebec.ca/donnees-ouvertes",
           "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip"
@@ -57,10 +57,10 @@
       "timezone": "America/Montreal",
       "lang": "fr",
       "phone": "",
-      "updated": "20260615",
-      "start": "20260615",
-      "end": "20261101",
-      "version": "20260805110000_26S",
+      "updated": "20261026",
+      "start": "20261026",
+      "end": "20270321",
+      "version": "20261111085000_27J",
       "attribution": "Horaires et parcours STM, données ouvertes. Horaires et parcours STL Laval, données ouvertes. Horaires et parcours RTL Longueuil, données ouvertes.",
       "licenseUrl": "https://www.stm.info/fr/a-propos/developpeurs",
       "sourceUrl": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip",
@@ -70,11 +70,11 @@
       ],
       "zoom": 12.1,
       "counts": {
-        "routes": 460,
-        "stops": 14890,
-        "trips": 164509,
-        "services": 103,
-        "timetableStops": 14820
+        "routes": 566,
+        "stops": 17699,
+        "trips": 288464,
+        "services": 175,
+        "timetableStops": 17627
       },
       "agencies": [
         {
@@ -99,7 +99,7 @@
           "url": "http://www.rtl-longueuil.qc.ca",
           "attribution": "Horaires et parcours RTL Longueuil, données ouvertes.",
           "licenseUrl": "https://www.rtl-longueuil.qc.ca/donnees-ouvertes",
-          "sourceUrl": "https://www.rtl-longueuil.qc.ca/transit/latestfeed/RTL.zip"
+          "sourceUrl": "https://gtfs.rtl-longueuil.qc.ca/archive/2026/RTL_202610291532.zip"
         }
       ]
     },
@@ -112,10 +112,10 @@
       "timezone": "America/Toronto",
       "lang": "FR",
       "phone": "819-564-2687",
-      "updated": "20260622",
-      "start": "20260622",
-      "end": "20261220",
-      "version": "",
+      "updated": "20260817",
+      "start": "20260817",
+      "end": "20270103",
+      "version": "1.0",
       "attribution": "Horaires et parcours STS Sherbrooke, données ouvertes.",
       "licenseUrl": "https://www.sts.qc.ca/a-propos/la-sts/donnees-ouvertes/",
       "sourceUrl": "https://gtfs.sts.qc.ca:8443/gtfs/client/GTFS_clients.zip",
@@ -126,10 +126,10 @@
       "zoom": 12.6,
       "counts": {
         "routes": 58,
-        "stops": 1469,
-        "trips": 7642,
-        "services": 11,
-        "timetableStops": 1466
+        "stops": 1470,
+        "trips": 8219,
+        "services": 12,
+        "timetableStops": 1467
       },
       "agencies": [
         {
