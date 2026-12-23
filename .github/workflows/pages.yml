@@ -12,7 +12,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # NOT cancel-in-progress. publish-transit.yml waits on the pages run its own
+  # merge starts (scripts/land-via-pr.sh wait_pages) and reads ANY non-success
+  # conclusion as a failed live verification -- cancelled included. A deploy
+  # cancelled by a later push would therefore revert a correct /rive publish.
+  # Queued runs still collapse to the latest; the in-flight one is allowed to
+  # finish. Matches GitHub's own Pages starter workflow.
+  cancel-in-progress: false
 
 jobs:
   deploy:
