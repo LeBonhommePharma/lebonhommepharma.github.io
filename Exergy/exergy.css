@@ -203,7 +203,14 @@
   margin: 0;
   color: var(--exergy-mute);
 }
-.exergy-cta {
+/* Scoped, not reordered. `.exergy-page a` above sets colour to
+   --exergy-chrome at (0,1,1); bare `.exergy-cta` is (0,1,0) and lost,
+   so the pill rendered chrome text on its own chrome fill — 1.00:1,
+   invisible in both appearances, because foreground and background
+   were the same token and moved together. Source order cannot fix a
+   specificity loss, so the selector carries the page scope instead.
+   Keep the scope if you touch this rule. */
+.exergy-page a.exergy-cta {
   background: var(--exergy-chrome);
   color: var(--bg);
   text-decoration: none;
@@ -212,7 +219,7 @@
   font-weight: var(--fw-600);
   min-height: 44px;
 }
-.exergy-cta:hover {
+.exergy-page a.exergy-cta:hover {
   color: var(--bg);
   opacity: 0.92;
 }
