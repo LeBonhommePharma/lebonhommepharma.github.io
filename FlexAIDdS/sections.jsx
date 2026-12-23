@@ -172,7 +172,7 @@ function BindingSection() {
       bg: "rgba(236,72,153,0.05)",
       border: "rgba(236,72,153,0.3)",
       desc: <>Drug molecules explore <span className="kw">conformational space</span> freely. High <span className="kw">Shannon entropy</span> reflects many accessible microstates.</>,
-      ds: "+8.5", dh: "0.0", dg: "+8.5",
+      ds: "0.0", dh: "0.0", dg: "0.0",
     },
     {
       lbl: "Encounter",
@@ -180,7 +180,7 @@ function BindingSection() {
       bg: "rgba(69,224,168,0.05)",
       border: "rgba(69,224,168,0.3)",
       desc: <>The ligand <span className="kw">electrostatically encounters</span> the binding pocket. Translational entropy begins to drop as orientation locks.</>,
-      ds: "+4.2", dh: "−3.1", dg: "+1.1",
+      ds: "−4.2", dh: "−3.1", dg: "+1.1",
     },
     {
       lbl: "Binding",
@@ -235,7 +235,7 @@ function BindingSection() {
         <div className="binding-desc" style={{ background: p.bg, border: "1px solid " + p.border }}>
           <p style={{ fontSize: "13px", color: "var(--fg-muted)", lineHeight: 1.6 }}>{p.desc}</p>
           <div className="thermo-row">
-            <div><span style={{ color: "var(--fg-muted)" }}>ΔS = </span><span style={{ color: "#EC4899" }}>{p.ds}</span></div>
+            <div><span style={{ color: "var(--fg-muted)" }}>TΔS = </span><span style={{ color: "#EC4899" }}>{p.ds}</span></div>
             <div><span style={{ color: "var(--fg-muted)" }}>ΔH = </span><span style={{ color: "var(--mint-fg)" }}>{p.dh}</span></div>
             <div><span style={{ color: "var(--fg-muted)" }}>ΔG = </span><span style={{ color: "var(--tangerine-fg)", fontWeight: 700 }}>{p.dg}</span></div>
           </div>
