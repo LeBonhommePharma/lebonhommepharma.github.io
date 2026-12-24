@@ -41,7 +41,7 @@ route.
 ```
 push to Transit main
    └─ (optional) repository_dispatch transit-publish
-apex .github/workflows/publish-transit.yml   also: */15 cron, workflow_dispatch
+apex .github/workflows/publish-transit.yml   also: cron, workflow_dispatch
         Gate A  npm test on the Transit checkout
         Gate B  compose + stamp + verify artifact
         rsync --delete into rive/ only, commit
@@ -115,6 +115,11 @@ organizations.
    ```
 
    Then delete the `.pem`.
+4. In `.github/workflows/publish-transit.yml`, put the schedule back to
+   `*/15 * * * *`. It runs once a day while the key is missing, because every
+   run with something to publish fails until then and each failure sends a
+   mail. Merging that change also starts a publish, so nothing has to wait for
+   the next scheduled run.
 
 Until both exist, a run with something to publish fails at
 **Bot landing token — preflight** naming the missing one; runs with nothing to
