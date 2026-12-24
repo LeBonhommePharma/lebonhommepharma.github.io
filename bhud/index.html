@@ -566,12 +566,19 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
 
   /* ---- numbers that land on you: sizes, places and times from Text.lua ---- */
   var box = $('hits-box'), slot = 0;
+  /* the share of the climb that fits under the words above it, on whatever screen this is; with no room for the number itself there is none */
+  function room(e, s) {
+    var words = ch ? d.querySelector('.ch[data-n="' + ch + '"] .say') : $('install'), w = words.getBoundingClientRect(), h = box.getBoundingClientRect(), c = getComputedStyle(e), size = parseFloat(c.fontSize), unit = size / s / (parseFloat(c.getPropertyValue('--hitx')) || 1);
+    if (w.right < h.left - 90 * unit || w.left > h.left + 90 * unit) return 1;
+    return Math.max(0, Math.min(1, (h.top - w.bottom - size) / (136 * unit * parseFloat(c.getPropertyValue('--rise')))));
+  }
   function land(n, school, gain, crit) {
     if (off() && ch !== 2) return;
     var c = SCHOOL[off() ? gain ? 'gameHeal' : school === 'physical' ? 'gameBlow' : 'gameSpell' : gain ? 'heal' : school], e = el('span', 'hit', n), side = gain ? 1 : -1, x = side * (48 + (slot++ % 3) * 14), u = 'calc(var(--u)*';
     e.setAttribute('data-n', n); e.style.setProperty('--n', c[0]); e.style.setProperty('--o', off() ? 'transparent' : c[1]); e.style.setProperty('--s', crit ? 26 : 18);
     box.appendChild(e); while (box.children.length > 9) box.removeChild(box.firstChild);
-    var at = function (dx, y, s) { return 'translate(-50%,-50%) translate(' + u + 'var(--hx)*' + (x + dx) + '),' + u + 'var(--rise)*' + y + ')) scale(' + s + ')'; };
+    var k = room(e, crit ? 26 : 18); if (!k) { e.remove(); return; }
+    var at = function (dx, y, s) { return 'translate(-50%,-50%) translate(' + u + 'var(--hx)*' + (x + dx) + '),' + u + 'var(--rise)*' + y * k + ')) scale(' + s + ')'; };
     if (!e.animate || still.matches) { e.style.transform = at(0, -20 - (slot % 3) * 26, 1); setTimeout(function () { e.remove(); }, 1900); return; }
     e.animate([{ transform: at(0, 20, crit ? 1.4 : 1), opacity: 1 }, { transform: at(0, 6, 1), opacity: 1, offset: .095 }, { transform: at(side * 8, -88, 1), opacity: 1, offset: .684 }, { transform: at(side * 12, -136, 1), opacity: 0 }], { duration: 1900 }).onfinish = function () { e.remove(); };
   }
