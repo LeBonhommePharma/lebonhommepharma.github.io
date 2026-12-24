@@ -47,9 +47,9 @@ on:
     # token", step 4). Merging that change also starts a publish at once.
     #
     # Without the key a run that has something to publish always fails at the
-    # preflight below. Every 15 minutes, that was 93 identical failures a day
-    # from 2026-12-20 on. Nothing is relaxed: the run is still red whenever
-    # /rive is behind, and it says so once a day.
+    # preflight below, and at every 15 minutes that is about 93 failures a day.
+    # Nothing is relaxed: the run is still red whenever /rive is behind, and it
+    # says so once a day.
     #
     # After the 06:17 UTC feed refresh in Transit.
     - cron: "50 6 * * *"
