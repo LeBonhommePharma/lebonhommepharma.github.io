@@ -1,18 +1,5 @@
 import { remainMinutes, watchPulseFromPayload } from "./rive-kit.js";
 
-function minutesNow() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "America/Montreal",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
-  return (
-    Number(parts.find((p) => p.type === "hour")?.value) * 60 +
-    Number(parts.find((p) => p.type === "minute")?.value)
-  );
-}
-
 function readLive() {
   try {
     const q = new URLSearchParams(location.search);
@@ -37,9 +24,13 @@ function paint() {
     if (!live) return;
     document.getElementById("route").textContent = live.route || "Rive";
     document.getElementById("route").style.color = live.color || "#fff";
-    const wait = remainMinutes(live.departs || [], minutesNow());
-    document.getElementById("remain").textContent = wait == null ? "—" : wait === 0 ? "now" : String(wait);
-    document.getElementById("clocks").textContent = (live.clocks || []).slice(0, 4).join("  ") || "—";
+    // The departures are instants. One that has gone leaves the face, and yesterday's page shows none.
+    const now = new Date();
+    const departs = live.departs || [];
+    const wait = remainMinutes(departs, now);
+    const coming = (live.clocks || []).filter((_, i) => remainMinutes([departs[i]], now) != null);
+    document.getElementById("remain").textContent = wait == null ? "—" : String(wait);
+    document.getElementById("clocks").textContent = coming.slice(0, 4).join("  ") || "—";
     document.getElementById("stop").textContent = live.stop || "";
   } catch {
     /* stay on the empty face */

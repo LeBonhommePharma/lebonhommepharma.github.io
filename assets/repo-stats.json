@@ -1,12 +1,12 @@
 {
-  "commits": 2693,
+  "commits": 2740,
   "languageCount": 18,
-  "lastUpdated": "2026-09-20",
+  "lastUpdated": "2026-12-24",
   "languages": [
     {
       "id": "cpp",
       "name": "C++",
-      "percent": 50.0,
+      "percent": 50.1,
       "color": "#f34b7d"
     },
     {
@@ -24,31 +24,31 @@
     {
       "id": "swift",
       "name": "Swift",
-      "percent": 3.8,
+      "percent": 3.7,
       "color": "#F05138"
     },
     {
       "id": "cmake",
       "name": "CMake",
-      "percent": 2.2,
+      "percent": 2.1,
       "color": "#8b949e"
     },
     {
       "id": "ts",
       "name": "TypeScript",
-      "percent": 2.0,
+      "percent": 1.9,
       "color": "#3178c6"
     },
     {
       "id": "objcpp",
       "name": "Obj-C++",
-      "percent": 1.1,
+      "percent": 1.2,
       "color": "#438eff"
     },
     {
       "id": "other",
       "name": "Other",
-      "percent": 2.2,
+      "percent": 2.0,
       "color": "#555555"
     }
   ],

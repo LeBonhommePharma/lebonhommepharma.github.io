@@ -11,28 +11,31 @@ function clamp(n, lo, hi) {
   return Math.min(hi, Math.max(lo, n));
 }
 
-function asFinitePositive(value) {
+/** Zero counts: it is a visibility (a whiteout) and a weather code (clear sky). */
+function asFiniteNonNegative(value) {
   const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
-  if (!Number.isFinite(n) || n <= 0) return null;
+  if (!Number.isFinite(n) || n < 0) return null;
   return n;
 }
 
+/**
+ * The field's name gives the unit, never the size of the value: a bare
+ * `visibility` is Open-Meteo's, in metres, and 50 of those are dense fog.
+ */
 function readVisibilityM(row) {
   if (!row || typeof row !== "object") return null;
-  const meters = asFinitePositive(row.visibilityM) ?? asFinitePositive(row.visibility_m);
-  if (meters != null && meters <= 50000) return clamp(meters, MIN_VISIBILITY_M, MAX_VISIBILITY_M);
-  const vis = asFinitePositive(row.visibility);
-  if (vis != null && vis <= 50000) {
-    return clamp(vis > 80 ? vis : vis * 1000, MIN_VISIBILITY_M, MAX_VISIBILITY_M);
+  for (const value of [row.visibilityM, row.visibility_m, row.visibility]) {
+    const meters = asFiniteNonNegative(value);
+    if (meters != null && meters <= 50000) return clamp(meters, MIN_VISIBILITY_M, MAX_VISIBILITY_M);
   }
-  const km = asFinitePositive(row.visibilityKm) ?? asFinitePositive(row.visibility_km);
+  const km = asFiniteNonNegative(row.visibilityKm) ?? asFiniteNonNegative(row.visibility_km);
   if (km != null && km <= 50) return clamp(km * 1000, MIN_VISIBILITY_M, MAX_VISIBILITY_M);
   return null;
 }
 
 function conditionVisibilityM(row) {
   if (!row || typeof row !== "object") return null;
-  const code = asFinitePositive(row.weatherCode ?? row.weather_code);
+  const code = asFiniteNonNegative(row.weatherCode ?? row.weather_code);
   if (code != null) {
     const c = Math.round(code);
     if (c === 45 || c === 48) return 400;

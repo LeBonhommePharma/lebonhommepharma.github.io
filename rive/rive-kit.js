@@ -114,23 +114,16 @@ export function formatClock(minutes, hour12) {
   return `${h12}:${mm} ${suffix}`;
 }
 
+/** 16:00, 1600, 16 h 05, 7h, 4:05 PM, 4 p.m. Nonsense is null. */
 export function parseClock24(value) {
   if (value == null) return null;
-  const raw = String(value).trim();
-  const ampm = raw.match(/^(\d{1,2})(?:[:hH.\s](\d{2}))?\s*([ap]m)$/i);
-  if (ampm) {
-    let h = Number(ampm[1]);
-    const min = Number(ampm[2] || 0);
-    if (!Number.isFinite(h) || !Number.isFinite(min) || h < 1 || h > 12 || min > 59) return null;
-    if (h === 12) h = 0;
-    if (ampm[3].toLowerCase() === "pm") h += 12;
-    return h * 60 + min;
-  }
-  const m = raw.match(/^(\d{1,2})(?:[:hH.\s]?(\d{2}))?$/);
-  if (!m) return null;
-  const h = Number(m[1]);
-  const min = Number(m[2] || 0);
-  if (!Number.isFinite(h) || !Number.isFinite(min) || h > 23 || min > 59) return null;
+  const [, hours, minutes = "0", half] =
+    String(value).trim().match(/^(\d{1,2})\s*(?:[:h.]?\s*(\d{2})|h)?\s*(?:([ap])\.?\s*m\.?)?$/i) || [];
+  if (hours === undefined) return null;
+  let h = Number(hours);
+  const min = Number(minutes);
+  if (min > 59 || h > 23 || (half && (h < 1 || h > 12))) return null;
+  if (half) h = (h % 12) + (half.toLowerCase() === "p" ? 12 : 0);
   return h * 60 + min;
 }
 
@@ -148,16 +141,25 @@ export function acceptRiderFix(store, sample, now) {
   return { here: { lon, lat, at, source, accuracy } };
 }
 
+const MINUTE_MS = 60_000;
+
+/**
+ * Minutes until the next departure still to come, or null when there is none.
+ * With a number for `now`, both are minutes of one service day, and a smaller
+ * one has left. With a Date, `departs` are instants in milliseconds: anything
+ * read later than it was written needs that, because a minute does not say
+ * which day it belongs to. The twin of src/lib/watch-remain.ts.
+ */
 export function remainMinutes(departs, now) {
-  if (!Number.isFinite(now)) return null;
+  // Whole clock minutes on both sides, so the count agrees with the times on screen.
+  const minuteOf = (value) => (now instanceof Date ? Math.floor(value / MINUTE_MS) : value);
+  const current = minuteOf(Number(now));
+  if (!Number.isFinite(current)) return null;
   const list = Array.isArray(departs) ? departs.slice(0, 16) : [];
   let best = null;
   for (const raw of list) {
-    let t = typeof raw === "number" ? raw : Number(raw);
-    if (!Number.isFinite(t)) continue;
-    if (t < now - 90) t += 1440;
-    const wait = t - now;
-    if (wait < 0) continue;
+    const wait = minuteOf(Number(raw)) - current;
+    if (!Number.isFinite(wait) || wait < 0) continue;
     if (best == null || wait < best) best = wait;
   }
   return best;
@@ -407,7 +409,7 @@ export function fuseRouteProbes(input) {
   };
 }
 
-export function applyFusedEtaToDue(due, fused, now) {
+export function applyFusedEtaToDue(due, fused, now, hour12) {
   if (!fused || !due || !due.length) return due || [];
   if (!Number.isFinite(fused.etaShiftMinutes) || fused.etaShiftMinutes === 0) return due;
   return due.map((row) => {
@@ -418,7 +420,7 @@ export function applyFusedEtaToDue(due, fused, now) {
       ...row,
       depart,
       wait: depart - now,
-      clocks: [formatClock(depart), ...clocks.slice(1)],
+      clocks: [formatClock(depart, hour12), ...clocks.slice(1)],
     };
   });
 }
@@ -691,6 +693,7 @@ export function annotateTimeGaps(options) {
   return options.map((row) => ({ ...row, gap: row.minutes - fastest }));
 }
 
+/** For the app.js of the release before this one, which a cache can still hold beside this file. */
 export function lineSlice(coords, from, to) {
   if (!coords || coords.length < 2) return coords || [];
   let i0 = 0;

@@ -44,6 +44,18 @@ export function feedUrl(discovery, name, allowedOrigin) {
   return null;
 }
 
+/** GBFS 3 names a station once per language: [{ text, language }]. Older versions give a plain string. */
+function stationName(value, id) {
+  if (typeof value === "string") return value;
+  const names = (Array.isArray(value) ? value : []).filter((item) => item && typeof item.text === "string");
+  return (names.find((item) => String(item.language).startsWith("fr")) ?? names[0])?.text ?? id;
+}
+
+/** GBFS 1 writes its flags as 0 and 1, later versions as booleans. A missing flag closes nothing. */
+function isOff(flag) {
+  return flag === false || flag === 0;
+}
+
 export function mergeStations(info, status, system) {
   const live = new Map();
   const statusRows = status && status.data && Array.isArray(status.data.stations) ? status.data.stations : [];
@@ -60,12 +72,15 @@ export function mergeStations(info, status, system) {
     const lon = Number(row.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0)) continue;
     const pos = live.get(id) || {};
-    const bikes = Number(pos.num_bikes_available ?? 0);
-    const docks = Number(pos.num_docks_available ?? 0);
+    // A station closed for the winter may still count the bikes left in it.
+    const closed = isOff(pos.is_installed);
+    // GBFS 3 renamed bikes to vehicles.
+    const bikes = closed || isOff(pos.is_renting) ? 0 : Number(pos.num_vehicles_available ?? pos.num_bikes_available ?? 0);
+    const docks = closed || isOff(pos.is_returning) ? 0 : Number(pos.num_docks_available ?? 0);
     if (!Number.isFinite(bikes) || !Number.isFinite(docks) || bikes < 0 || docks < 0 || bikes > 100000 || docks > 100000 || (bikes < 1 && docks < 1)) continue;
     out.push({
       id,
-      name: (typeof row.name === "string" ? row.name : id).slice(0, 160),
+      name: stationName(row.name, id).slice(0, 160),
       lat,
       lon,
       bikes,
