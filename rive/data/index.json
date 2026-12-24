@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-19T18:19:49.772Z",
+  "builtAt": "2026-12-23T23:43:34.200Z",
   "cities": [
     {
       "city": "quebec",
@@ -10,7 +10,7 @@
       "timezone": "America/Montreal",
       "lang": "fr-FR",
       "phone": "+1-418-627-2511",
-      "updated": "20261219",
+      "updated": "20261223",
       "start": "20260824",
       "end": "20270319",
       "version": "",
@@ -25,9 +25,9 @@
       "counts": {
         "routes": 226,
         "stops": 5866,
-        "trips": 49935,
-        "services": 67,
-        "timetableStops": 5737
+        "trips": 50168,
+        "services": 68,
+        "timetableStops": 5742
       },
       "agencies": [
         {
@@ -36,7 +36,10 @@
           "url": "https://www.rtc.ca/",
           "attribution": "Informations publiques du Réseau de transport de la Capitale.",
           "licenseUrl": "https://www.rtcquebec.ca/donnees-ouvertes",
-          "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip"
+          "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
+          "start": "20261223",
+          "end": "20270319",
+          "modified": "Tue, 22 Dec 2026 23:30:32 GMT"
         },
         {
           "id": "STLévis",
@@ -44,9 +47,12 @@
           "url": "http://www.stlevis.ca/",
           "attribution": "Horaires et parcours STLévis, données ouvertes.",
           "licenseUrl": "https://www.stlevis.ca/stlevis/donnees-ouvertes",
-          "sourceUrl": "https://www.stlevis.ca/sites/default/files/public/assets/gtfs/transit/gtfs_stlevis.zip"
+          "sourceUrl": "https://www.stlevis.ca/sites/default/files/public/assets/gtfs/transit/gtfs_stlevis.zip",
+          "start": "20260824",
+          "end": "20270307"
         }
-      ]
+      ],
+      "build": "0b018906ad9b0e3b"
     },
     {
       "city": "montreal",
@@ -59,7 +65,7 @@
       "phone": "",
       "updated": "20261026",
       "start": "20261026",
-      "end": "20270321",
+      "end": "20270404",
       "version": "20261111085000_27J",
       "attribution": "Horaires et parcours STM, données ouvertes. Horaires et parcours STL Laval, données ouvertes. Horaires et parcours RTL Longueuil, données ouvertes.",
       "licenseUrl": "https://www.stm.info/fr/a-propos/developpeurs",
@@ -72,9 +78,9 @@
       "counts": {
         "routes": 566,
         "stops": 17699,
-        "trips": 288464,
+        "trips": 288429,
         "services": 175,
-        "timetableStops": 17627
+        "timetableStops": 17626
       },
       "agencies": [
         {
@@ -83,7 +89,9 @@
           "url": "https://www.stm.info",
           "attribution": "Horaires et parcours STM, données ouvertes.",
           "licenseUrl": "https://www.stm.info/fr/a-propos/developpeurs",
-          "sourceUrl": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip"
+          "sourceUrl": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip",
+          "start": "20261026",
+          "end": "20270321"
         },
         {
           "id": "STL",
@@ -91,7 +99,9 @@
           "url": "https://stlaval.ca",
           "attribution": "Horaires et parcours STL Laval, données ouvertes.",
           "licenseUrl": "https://stlaval.ca/affaires/donnees-ouvertes",
-          "sourceUrl": "https://stlaval.ca/datas/opendata/GTF_STL.zip"
+          "sourceUrl": "https://stlaval.ca/datas/opendata/GTF_STL.zip",
+          "start": "20261031",
+          "end": "20270319"
         },
         {
           "id": "RTL",
@@ -99,9 +109,12 @@
           "url": "http://www.rtl-longueuil.qc.ca",
           "attribution": "Horaires et parcours RTL Longueuil, données ouvertes.",
           "licenseUrl": "https://www.rtl-longueuil.qc.ca/donnees-ouvertes",
-          "sourceUrl": "https://gtfs.rtl-longueuil.qc.ca/archive/2026/RTL_202610291532.zip"
+          "sourceUrl": "https://gtfs.rtl-longueuil.qc.ca/archive/2026/RTL_202610291532.zip",
+          "start": "20261105",
+          "end": "20270404"
         }
-      ]
+      ],
+      "build": "3e8808bfe23890e2"
     },
     {
       "city": "sherbrooke",
@@ -112,9 +125,9 @@
       "timezone": "America/Toronto",
       "lang": "FR",
       "phone": "819-564-2687",
-      "updated": "20260817",
-      "start": "20260817",
-      "end": "20270103",
+      "updated": "20261221",
+      "start": "20261221",
+      "end": "20270328",
       "version": "1.0",
       "attribution": "Horaires et parcours STS Sherbrooke, données ouvertes.",
       "licenseUrl": "https://www.sts.qc.ca/a-propos/la-sts/donnees-ouvertes/",
@@ -126,10 +139,10 @@
       "zoom": 12.6,
       "counts": {
         "routes": 58,
-        "stops": 1470,
-        "trips": 8219,
+        "stops": 1461,
+        "trips": 8227,
         "services": 12,
-        "timetableStops": 1467
+        "timetableStops": 1458
       },
       "agencies": [
         {
@@ -138,9 +151,12 @@
           "url": "http://www.sts.qc.ca/",
           "attribution": "Horaires et parcours STS Sherbrooke, données ouvertes.",
           "licenseUrl": "https://www.sts.qc.ca/a-propos/la-sts/donnees-ouvertes/",
-          "sourceUrl": "https://gtfs.sts.qc.ca:8443/gtfs/client/GTFS_clients.zip"
+          "sourceUrl": "https://gtfs.sts.qc.ca:8443/gtfs/client/GTFS_clients.zip",
+          "start": "20261221",
+          "end": "20270328"
         }
-      ]
+      ],
+      "build": "9d023cd43b19956f"
     },
     {
       "city": "trois-rivieres",
@@ -153,7 +169,7 @@
       "phone": "819-373-4533",
       "updated": "20260816",
       "start": "20260816",
-      "end": "20261226",
+      "end": "20270306",
       "version": "",
       "attribution": "Horaires et parcours STTR Trois-Rivières, données ouvertes.",
       "licenseUrl": "https://www.donneesquebec.ca/recherche/dataset/gtsf",
@@ -177,9 +193,12 @@
           "url": "http://www.sttr.qc.ca/",
           "attribution": "Horaires et parcours STTR Trois-Rivières, données ouvertes.",
           "licenseUrl": "https://www.donneesquebec.ca/recherche/dataset/gtsf",
-          "sourceUrl": "https://sttr.qc.ca/app/uploads/2026/08/sttr_aut26.zip"
+          "sourceUrl": "https://sttr.qc.ca/app/uploads/2026/08/sttr_aut26.zip",
+          "start": "20260816",
+          "end": "20270306"
         }
-      ]
+      ],
+      "build": "8df9c67b1824793a"
     }
   ]
 }
