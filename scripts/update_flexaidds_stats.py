@@ -236,6 +236,17 @@ def build_snapshot_from_api(repo: str) -> dict | None:
     return snapshot
 
 
+def _date_of_same_numbers(previous: str | None, payload: dict) -> str | None:
+    """The date in the JSON on the site, if everything but the date matches."""
+    try:
+        old = json.loads(previous or "")
+    except ValueError:
+        return None
+    if not isinstance(old, dict) or {**old, "lastUpdated": None} != {**payload, "lastUpdated": None}:
+        return None
+    return old.get("lastUpdated") or None
+
+
 def apply_snapshot(tree: str, snapshot: dict) -> list[str]:
     commit_count = int(snapshot["commits"])
     language_count = snapshot.get("languageCount")
@@ -246,6 +257,26 @@ def apply_snapshot(tree: str, snapshot: dict) -> list[str]:
         stars = int(stars)
     release = snapshot.get("latestRelease")
     last_updated = snapshot.get("lastUpdated") or datetime.date.today().isoformat()
+    payload = {
+        "commits": commit_count,
+        "languageCount": language_count,
+        "lastUpdated": last_updated,
+        "languages": snapshot.get("languages") or [],
+    }
+    if stars is not None:
+        payload["stars"] = stars
+    if release:
+        payload["latestRelease"] = release
+
+    json_path = os.path.join(tree, STATS_JSON_PATH)
+    previous = None
+    if os.path.isfile(json_path):
+        with open(json_path, encoding="utf-8") as f:
+            previous = f.read()
+    # The date is when the numbers changed, not when this script ran. Same
+    # numbers keep the date already on the site, so a quiet day has nothing
+    # to commit.
+    last_updated = payload["lastUpdated"] = _date_of_same_numbers(previous, payload) or last_updated
     changed: list[str] = []
 
     for relpath in HTML_TARGETS:
@@ -272,23 +303,8 @@ def apply_snapshot(tree: str, snapshot: dict) -> list[str]:
                 f.write(updated)
             changed.append(path)
 
-    json_path = os.path.join(tree, STATS_JSON_PATH)
     os.makedirs(os.path.dirname(json_path), exist_ok=True)
-    payload = {
-        "commits": commit_count,
-        "languageCount": language_count,
-        "lastUpdated": last_updated,
-        "languages": snapshot.get("languages") or [],
-    }
-    if stars is not None:
-        payload["stars"] = stars
-    if release:
-        payload["latestRelease"] = release
     serialized = json.dumps(payload, indent=2) + "\n"
-    previous = None
-    if os.path.isfile(json_path):
-        with open(json_path, encoding="utf-8") as f:
-            previous = f.read()
     if serialized != previous:
         with open(json_path, "w", encoding="utf-8") as f:
             f.write(serialized)

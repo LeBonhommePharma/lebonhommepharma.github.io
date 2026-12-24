@@ -145,6 +145,38 @@ class TestFailsLoudOnZero(unittest.TestCase):
             html = (root / "FlexAIDdS" / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count(">2553<"), 1)
 
+    def test_a_new_day_with_the_same_numbers_is_a_no_op(self) -> None:
+        """The date says when the numbers changed. A date that moves by itself
+        gives the bot a commit to land every day with nothing in it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root, SAMPLE)
+            stats.apply_snapshot(str(root), self.SNAP)
+            again = stats.apply_snapshot(str(root), {**self.SNAP, "lastUpdated": "2026-09-09"})
+            self.assertEqual(again, [])
+
+    def test_new_numbers_move_the_date(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root, SAMPLE)
+            stats.apply_snapshot(str(root), self.SNAP)
+            moved = {**self.SNAP, "lastUpdated": "2026-09-09", "commits": 2554}
+            self.assertEqual(len(stats.apply_snapshot(str(root), moved)), 3)
+            payload = json.loads((root / "assets" / "repo-stats.json").read_text(encoding="utf-8"))
+            self.assertEqual((payload["commits"], payload["lastUpdated"]), (2554, "2026-09-09"))
+            html = (root / "flexaid-ds" / "index.html").read_text(encoding="utf-8")
+            self.assertIn(">2026-09-09<", html)
+
+    def test_a_page_left_behind_is_still_patched(self) -> None:
+        """Same numbers in the JSON must not hide a page that missed them."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root, SAMPLE)
+            stats.apply_snapshot(str(root), self.SNAP)
+            (root / "flexaid-ds" / "index.html").write_text(SAMPLE, encoding="utf-8")
+            again = stats.apply_snapshot(str(root), {**self.SNAP, "lastUpdated": "2026-09-09"})
+            self.assertEqual([Path(p).parent.name for p in again], ["flexaid-ds"])
+
 
 if __name__ == "__main__":
     unittest.main()

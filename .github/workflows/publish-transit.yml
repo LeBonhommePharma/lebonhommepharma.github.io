@@ -42,8 +42,17 @@ on:
         default: ""
         type: string
   schedule:
-    # Automatic publish without any secret. Cheap: exits early when in sync.
-    - cron: "*/15 * * * *"
+    # ONCE A DAY WHILE THE BOT HAS NO PRIVATE KEY. Restore "*/15 * * * *" on
+    # this line as soon as BOT_APP_PRIVATE_KEY is set (DEPLOY.md, "Bot landing
+    # token", step 4). Merging that change also starts a publish at once.
+    #
+    # Without the key a run that has something to publish always fails at the
+    # preflight below. Every 15 minutes, that was 93 identical failures a day
+    # from 2026-12-20 on. Nothing is relaxed: the run is still red whenever
+    # /rive is behind, and it says so once a day.
+    #
+    # After the 06:17 UTC feed refresh in Transit.
+    - cron: "50 6 * * *"
 
 # GITHUB_TOKEN only reads. Writes to main go through a pull request opened and
 # merged with the bot App token (scripts/land-via-pr.sh): ruleset "main
