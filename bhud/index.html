@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BonhommeHUD for World of Warcraft: Forever</title>
+<meta name="description" content="One line installs BonhommeHUD on a Mac or a Windows PC, and the same line updates it.">
+<meta property="og:title" content="BonhommeHUD for World of Warcraft: Forever">
+<meta property="og:description" content="One line installs it on a Mac or a Windows PC, and the same line updates it.">
+<meta property="og:image" content="https://thebonhomme.com/assets/brand/bonhomme-icon-512.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self'">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/bonhomme-favicon.svg">
+<!-- The site's own tokens: every colour, letter and radius below comes from there (design-system/MASTER.md, dark ground). -->
+<link rel="stylesheet" href="/tokens.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body); font-weight: var(--fw-body); line-height: var(--lh-body); color: var(--fg); background: var(--bg);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+}
+main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 1.25rem; }
+header { display: flex; align-items: center; gap: 0.75rem; padding-top: 1.75rem; }
+header img { width: 54px; height: 41px; }
+header a { font-family: var(--font-display); font-weight: var(--fw-700); color: var(--fg); text-decoration: none; }
+.eyebrow { margin-top: 3.5rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.18em; text-transform: uppercase; color: var(--strawberry-fg); }
+h1 { font-family: var(--font-display); font-weight: var(--fw-700); font-size: clamp(2.5rem, 9vw, var(--fs-h1)); line-height: var(--lh-tight); margin-top: 0.75rem; }
+.lede { margin-top: 1rem; font-size: 1.125rem; max-width: 34rem; }
+section { margin-top: 2rem; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--violet-20); border-radius: var(--r-lg); }
+h2 { font-family: var(--font-display); font-weight: var(--fw-700); font-size: var(--fs-h2); line-height: var(--lh-snug); }
+ol { margin: 1rem 0 0 1.25rem; }
+li { margin-top: 0.35rem; }
+li::marker { font-family: var(--font-mono); color: var(--mint-fg); }
+.line { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1rem; padding: 0.875rem 1rem; background: var(--bg); border: 1px solid var(--mint-30); border-radius: var(--r-md); }
+.line code { flex: 1 1 18rem; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--fs-sm); line-height: var(--lh-code); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+button { font: inherit; cursor: pointer; }
+.copy { min-height: 44px; padding: 0 1.25rem; font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-700); color: var(--bg); background: var(--mint); border: 0; border-radius: var(--r-md); }
+.copy:hover { filter: brightness(1.08); }
+.after { margin-top: 1rem; }
+.quiet, footer { color: var(--fg-muted); font-size: var(--fs-sm); }
+.other { display: block; width: 100%; min-height: 44px; margin-top: 1rem; padding: 0 1rem; text-align: left; color: var(--fg); background: none; border: 1px solid var(--violet-20); border-radius: var(--r-md); }
+.other:hover { border-color: var(--violet-40); }
+details { margin-top: 1rem; border-top: 1px solid var(--violet-20); }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-family: var(--font-display); font-weight: var(--fw-700); }
+summary::before { content: "+"; width: 1.25rem; font-family: var(--font-mono); color: var(--mint-fg); }
+details[open] summary::before { content: "\2212"; }
+details p { margin-bottom: 0.75rem; }
+main a, footer a { color: var(--mint-fg); }
+code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 3px; border-radius: 2px; }
+footer { margin-top: 2rem; padding-bottom: 3rem; }
+footer p + p { margin-top: 0.35rem; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/brand/bonhomme-mark.svg" alt="">
+  <a href="/">Le Bonhomme Pharma</a>
+</header>
+<main>
+  <p class="eyebrow">World of Warcraft: Forever</p>
+  <h1>BonhommeHUD</h1>
+  <p class="lede">One line installs it. The same line updates it.</p>
+  <p class="lede quiet" id="phone" hidden>Open this page on the computer that has the game.</p>
+
+  <section id="mac" aria-labelledby="mac-h">
+    <h2 id="mac-h">On a Mac</h2>
+    <ol>
+      <li>Close the game.</li>
+      <li>Open <strong>Terminal</strong>: press Command and Space, type Terminal, press Return.</li>
+      <li>Paste this line and press Return.</li>
+    </ol>
+    <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash</code><button class="copy" type="button" hidden>Copy</button></div>
+    <p class="after">The last lines say <strong>DONE</strong> when it worked. If they say <strong>STOP</strong>, they say why, and the add&#8209;on you had is untouched.</p>
+  </section>
+
+  <section id="win" aria-labelledby="win-h">
+    <h2 id="win-h">On Windows</h2>
+    <ol>
+      <li>Close the game.</li>
+      <li>Open <strong>PowerShell</strong>: press the Windows key, type PowerShell, press Enter.</li>
+      <li>Paste this line and press Enter.</li>
+    </ol>
+    <div class="line"><code>irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div>
+    <p class="after">The last lines say <strong>DONE</strong> when it worked. If they say <strong>STOP</strong>, they say why, and the add&#8209;on you had is untouched.</p>
+    <p class="after quiet">BonhommeHUD is made and played on a Mac. It has not been tried in the game on Windows.</p>
+  </section>
+
+  <button class="other" type="button" id="other" hidden></button>
+
+  <details>
+    <summary>Put it in by hand</summary>
+    <p>Close the game, download <a href="BonhommeHUD.zip">BonhommeHUD.zip</a> and unzip it. Put its BonhommeHUD folder into <code>World of Warcraft/_forever_/Interface/AddOns</code>. To update, delete the BonhommeHUD folder that is there first.</p>
+  </details>
+  <details>
+    <summary>Go back to the copy you had</summary>
+    <p>Close the game, then on a Mac:</p>
+    <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash -s -- --undo</code><button class="copy" type="button" hidden>Copy</button></div>
+    <p class="after">On Windows:</p>
+    <div class="line"><code>$env:BHUD_UNDO = 1; irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div>
+  </details>
+  <details>
+    <summary>What it touches</summary>
+    <p>The line changes one folder, BonhommeHUD in the game's AddOns, and keeps the copy it replaces. Your saved settings and your other add&#8209;ons stay as they are.</p>
+    <p>In the game, BonhommeHUD sets some of the game's own settings at its first login: nameplates, targeting, combat text. <code>/bhud revert</code>, typed twice, puts them back. <code>/bhud help</code> lists what it does.</p>
+  </details>
+</main>
+<footer>
+  <p>Free, MIT licence. <a href="https://github.com/LeBonhommePharma/BonhommeHUD">Read the code</a>.</p>
+  <p>Not made or endorsed by Blizzard Entertainment.</p>
+</footer>
+<p id="said" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<script>
+// Shows the line for this computer. Without this script, or on a computer it does not know, both lines show. Nothing is sent or kept.
+(function () {
+  var d = document, by = function (id) { return d.getElementById(id); };
+  var named = navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || '', agent = navigator.userAgent || '';
+  var phone = /iPhone|iPad|iPod|Android/.test(agent) || /Mac/.test(named) && navigator.maxTouchPoints > 1;      // an iPad calls itself a Mac
+  var mine = phone ? null : /^mac/i.test(named) ? 'mac' : /^win/i.test(named) ? 'win' : null;
+  by('phone').hidden = !phone;
+  if (mine) {
+    var rest = mine === 'mac' ? 'win' : 'mac', button = by('other');
+    by(rest).hidden = true;
+    button.textContent = rest === 'win' ? 'Show the line for Windows' : 'Show the line for a Mac';
+    button.hidden = false;
+    button.onclick = function () { by(rest).hidden = false; button.hidden = true; by(rest).scrollIntoView(); };
+  }
+  Array.prototype.forEach.call(d.querySelectorAll('.copy'), function (b) {
+    var code = b.previousElementSibling, keys = mine === 'mac' ? 'Press Command C' : 'Press Ctrl C';
+    b.hidden = false;
+    function say(text) { b.textContent = text; by('said').textContent = text; setTimeout(function () { b.textContent = 'Copy'; }, 2500); }
+    function byHand() { getSelection().selectAllChildren(code); say(keys); }
+    b.onclick = function () {
+      if (!navigator.clipboard) return byHand();
+      navigator.clipboard.writeText(code.textContent).then(function () { say('Copied'); }, byHand);
+    };
+  });
+})();
+</script>
+</body>
+</html>
