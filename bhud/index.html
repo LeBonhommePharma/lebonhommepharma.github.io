@@ -2,142 +2,721 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BonhommeHUD for World of Warcraft: Forever</title>
-<meta name="description" content="One line installs BonhommeHUD on a Mac or a Windows PC, and the same line updates it.">
-<meta property="og:title" content="BonhommeHUD for World of Warcraft: Forever">
-<meta property="og:description" content="One line installs it on a Mac or a Windows PC, and the same line updates it.">
-<meta property="og:image" content="https://thebonhomme.com/assets/brand/bonhomme-icon-512.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self'">
-<meta name="color-scheme" content="dark">
+<meta name="description" content="A free heads-up display for World of Warcraft: Forever. One line installs it on a Mac or a Windows PC, and the same line updates it.">
+<link rel="canonical" href="https://thebonhomme.com/bhud/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thebonhomme.com/bhud/">
+<meta property="og:title" content="BonhommeHUD: Look less. Live longer.">
+<meta property="og:description" content="A free heads-up display for World of Warcraft: Forever. One line installs it.">
+<meta property="og:image" content="https://thebonhomme.com/bhud/art/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Look less. Live longer. Your health, mana, buffs and cooldowns stand under your character.">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/svg+xml" href="/assets/brand/bonhomme-favicon.svg">
-<!-- The site's own tokens: every colour, letter and radius below comes from there (design-system/MASTER.md, dark ground). -->
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var t; try { t = localStorage.getItem('lbp-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/space-grotesk-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/theme.css">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  font-family: var(--font-body); font-weight: var(--fw-body); line-height: var(--lh-body); color: var(--fg); background: var(--bg);
-  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-step) var(--grid-step);
+/* palette-check-ignore-start: the game's own colours, not the brand's: classes (RAID_CLASS_COLORS), danger (its level colours), power, its health, cast bar and combat text */
+:root {
+  --druid: #FF7C0A; --warrior: #C69B6D; --rogue: #FFF468; --shaman: #0070DD; --paladin: #F48CBA; --hunter: #AAD372; --mage: #3FC7EB; --warlock: #8788EE; --priest: #FFFFFF;
+  --run: #FF1A1A; --hard: #FF8040; --fair: #FFFF00; --elvfair: #FFD100; --easy: #40BF40; --grey: #808080;
+  --mana: #3B82F6; --rage: #E5322D; --energy: #F2D433; --stock: #1FB81F; --gold: #FFB300;
 }
-main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 1.25rem; }
-header { display: flex; align-items: center; gap: 0.75rem; padding-top: 1.75rem; }
-header img { width: 54px; height: 41px; }
-header a { font-family: var(--font-display); font-weight: var(--fw-700); color: var(--fg); text-decoration: none; }
-.eyebrow { margin-top: 3.5rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.18em; text-transform: uppercase; color: var(--strawberry-fg); }
-h1 { font-family: var(--font-display); font-weight: var(--fw-700); font-size: clamp(2.5rem, 9vw, var(--fs-h1)); line-height: var(--lh-tight); margin-top: 0.75rem; }
-.lede { margin-top: 1rem; font-size: 1.125rem; max-width: 34rem; }
-section { margin-top: 2rem; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--violet-20); border-radius: var(--r-lg); }
-h2 { font-family: var(--font-display); font-weight: var(--fw-700); font-size: var(--fs-h2); line-height: var(--lh-snug); }
-ol { margin: 1rem 0 0 1.25rem; }
-li { margin-top: 0.35rem; }
-li::marker { font-family: var(--font-mono); color: var(--mint-fg); }
-.line { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1rem; padding: 0.875rem 1rem; background: var(--bg); border: 1px solid var(--mint-30); border-radius: var(--r-md); }
-.line code { flex: 1 1 18rem; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--fs-sm); line-height: var(--lh-code); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-button { font: inherit; cursor: pointer; }
-.copy { min-height: 44px; padding: 0 1.25rem; font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-700); color: var(--bg); background: var(--mint); border: 0; border-radius: var(--r-md); }
-.copy:hover { filter: brightness(1.08); }
-.after { margin-top: 1rem; }
-.quiet, footer { color: var(--fg-muted); font-size: var(--fs-sm); }
-.other { display: block; width: 100%; min-height: 44px; margin-top: 1rem; padding: 0 1rem; text-align: left; color: var(--fg); background: none; border: 1px solid var(--violet-20); border-radius: var(--r-md); }
-.other:hover { border-color: var(--violet-40); }
-details { margin-top: 1rem; border-top: 1px solid var(--violet-20); }
-summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-family: var(--font-display); font-weight: var(--fw-700); }
-summary::before { content: "+"; width: 1.25rem; font-family: var(--font-mono); color: var(--mint-fg); }
-details[open] summary::before { content: "\2212"; }
-details p { margin-bottom: 0.75rem; }
-main a, footer a { color: var(--mint-fg); }
-code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
-:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 3px; border-radius: 2px; }
-footer { margin-top: 2rem; padding-bottom: 3rem; }
-footer p + p { margin-top: 0.35rem; }
+/* palette-check-ignore-end */
+:root { --ink: #08091A; --paper: #E4E3F5; --dim: rgba(228, 227, 245, .8); --glass: rgba(8, 9, 26, .86); --hair: rgba(228, 227, 245, .16);
+  --you: var(--priest); --foe: var(--druid); --veil: 8, 9, 26; --shade: rgba(8, 9, 26, .8); --blade: rgba(8, 9, 26, .5); --blade2: rgba(8, 9, 26, .22); --glaze: url(/bhud/art/pill-night.webp); --ease: cubic-bezier(.3, .8, .2, 1); }
+[data-theme="light"] { --veil: 244, 246, 251; --shade: rgba(50, 27, 5, .55); --blade: rgba(50, 27, 5, .4); --blade2: rgba(50, 27, 5, .2); --glaze: url(/bhud/art/pill-day.webp); }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: var(--bg); }
+html[data-theme="light"] { color-scheme: light; }
+body { font-family: var(--font-body); font-weight: var(--fw-body); line-height: 1.5; color: var(--fg); background: var(--bg); overflow-x: clip; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+a { color: inherit; }
 [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--mint-fg); outline-offset: 3px; border-radius: 6px; }
+.quiet-btn { color: inherit; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; min-height: 44px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.js) .js-only { display: none !important; }
+
+/* one world, pinned; the words scroll over it */
+.film { display: grid; }
+.film > * { grid-area: 1 / 1; min-width: 0; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; align-self: start; display: flex; align-items: center; gap: 20px; width: 100%; max-width: 1600px; margin: 0 auto; padding: 16px clamp(16px, 3vw, 40px); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin-right: auto; min-height: 44px; font-family: var(--font-display); font-weight: var(--fw-700); text-decoration: none; }
+.brand img { width: 43px; height: 32px; }
+[data-theme="light"] .on-dark, html:not([data-theme="light"]) .on-light { display: none; }
+.get { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.film:not([data-ch="0"]) .get { opacity: 1; visibility: visible; }
+.lbp-theme-toggle { min-height: 44px; }
+
+.reel { position: relative; z-index: 1; pointer-events: none; }
+.reel a, .reel button, .reel input, .reel label, .reel code { pointer-events: auto; }
+.open { min-height: max(100svh, 560px); padding: clamp(64px, 9svh, 88px) 16px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+h1, h2 { font-family: var(--font-display); font-weight: var(--fw-700); letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
+.name-of { display: block; font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: 0; line-height: 1.3; }
+.take { display: block; margin-top: 2px; font-size: clamp(2.75rem, min(6.4vw, 10.4svh), 6rem); }
+.take span { display: inline-block; }
+.what { margin-top: clamp(8px, 1.4svh, 14px); font-size: clamp(1rem, 1.2vw, 1.0625rem); text-wrap: balance; }
+
+/* the line: your cast bar. The only box in the opening view */
+.install { margin-top: clamp(12px, 2.2svh, 22px); width: min(640px, 100%); }
+@media (min-width: 1080px) { .install:not(:has(.way[hidden])) { width: min(1120px, 100%); display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 20px; } .install:not(:has(.way[hidden])) > :not(.way) { grid-column: 1 / -1; } }
+@media (max-width: 1079px) { .way + .way { margin-top: 10px; } }
+.line { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 14px; background: var(--glass); color: var(--paper); border: 1px solid #000; box-shadow: 0 0 0 1px var(--hair) inset, 0 14px 40px -18px rgba(8, 9, 26, .7); text-align: left; }
+.line code { flex: 1 1 auto; font: 500 clamp(.8125rem, 1.15vw, .9375rem)/1.45 var(--font-mono); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.copy { flex: 0 0 auto; min-width: 92px; min-height: 44px; padding: 0 14px; border-radius: 9px; background: var(--mint); color: var(--ink); font-weight: 700; }
+.copy:hover { filter: brightness(1.08); } .line:has(.copy.wide) code { font-size: .8125rem; }
+.how { margin-top: 6px; font-size: .9375rem; text-wrap: balance; } .then { display: block; margin-top: 2px; } .then code { font-family: var(--font-mono); font-weight: 600; font-size: .9375em; }
+@media (min-width: 640px) { .install { position: relative; } .install:has(.way[hidden]) .how { text-align: left; padding-left: 4px; } #other { position: absolute; right: 4px; bottom: -11px; } }
+.install > p { font-size: 1rem; text-wrap: balance; } .install .quiet-btn { font-size: .9375rem; }
+
+/* a chapter: its words stay while the scene answers */
+.ch { width: 100%; max-width: 1680px; margin: 0 auto; height: 150svh; padding: 0 clamp(16px, 6vw, 104px); display: flex; justify-content: flex-end; }
+.say { position: sticky; top: calc(50svh - 190px); align-self: flex-start; width: min(372px, 100%); }
+h2 { font-size: clamp(2rem, min(3.6vw, 6.4svh), 3.25rem); }
+.say > p { margin-top: 14px; font-size: 1.0625rem; text-wrap: pretty; }
+.say .needs { margin-top: 10px; font-size: .9375rem; color: var(--fg-muted); }
+html[data-theme="light"] .say .needs { color: var(--fg); }
+.say .do { margin-top: 20px; }
+.film:has(#hud:not(:checked)) .yes, .film:not(:has(#hud:not(:checked))) .no { display: none; }
+
+/* the stage. --u is one unit of the game's screen, drawn larger than there; --cx and --fy are where your feet stand */
+.stage { position: sticky; top: 0; align-self: start; height: 100svh; min-height: 560px; overflow: hidden; container-type: size; isolation: isolate;
+  --u: clamp(1.15px, .183svh, 2.1px); --cx: 50cqw; --fy: 71cqh; --fx: -196; --fu: -40; --big: 1; --hx: 1; --rise: .5; --sx: 1; --sy: 1; }
+.world { position: absolute; inset: 0 -3%; z-index: -3; background: 50% 62% / cover no-repeat; transition: opacity .9s ease, transform 1.4s var(--ease); }
+.world.n { background-image: url(/bhud/art/night-1280.webp); background-image: image-set(url(/bhud/art/night-1280.avif) type("image/avif"), url(/bhud/art/night-1280.webp) type("image/webp")); }
+.world.d { background-image: url(/bhud/art/day-1280.webp); background-image: image-set(url(/bhud/art/day-1280.avif) type("image/avif"), url(/bhud/art/day-1280.webp) type("image/webp")); }
+@media (min-width: 1281px), (min-width: 761px) and (min-resolution: 1.5dppx) {
+  .world.n { background-image: url(/bhud/art/night-2200.webp); background-image: image-set(url(/bhud/art/night-2200.avif) type("image/avif"), url(/bhud/art/night-2200.webp) type("image/webp")); }
+  .world.d { background-image: url(/bhud/art/day-2200.webp); background-image: image-set(url(/bhud/art/day-2200.avif) type("image/avif"), url(/bhud/art/day-2200.webp) type("image/webp")); }
+}
+html:not([data-theme="light"]) .world.d, html[data-theme="light"] .world.n { opacity: 0; }
+html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="light"] .world.n { background-image: none; }
+.film:not([data-ch="0"]) .world { transform: translateX(-2.5%); }
+.veil { position: absolute; inset: 0; z-index: -2; transition: opacity .8s; background: linear-gradient(rgba(var(--veil), .96), rgba(var(--veil), .85) 22%, rgba(var(--veil), .46) 39%, rgba(var(--veil), 0) 55%); }
+.veil.side { opacity: 0; background: linear-gradient(to left, rgba(var(--veil), .95), rgba(var(--veil), .86) 26%, rgba(var(--veil), .5) 40%, rgba(var(--veil), 0) 56%); }
+.veil.low { background: linear-gradient(to top, rgba(var(--veil), .94), rgba(var(--veil), .7) 9%, rgba(var(--veil), 0) 24%); }
+.film:not([data-ch="0"]) .stage { --rise: 1; }
+.film:not([data-ch="0"]) .veil.top-v { opacity: 0; } .film:not([data-ch="0"]) .veil.side { opacity: 1; }
+
+.at { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .8s var(--ease), opacity .4s; }
+.me { transform: translate(var(--cx), var(--fy)); }
+.them { transform: translate(calc(var(--cx) + var(--fx) * var(--u)), calc(var(--fy) + var(--fu) * var(--u))); }
+.body { position: absolute; left: 0; bottom: 0; width: calc(var(--b) * var(--u)); aspect-ratio: 300 / 660; transform: translateX(-50%); }
+.body > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--c); transition: fill .3s; }
+.body::after { content: ""; position: absolute; inset: 0; background: var(--glaze) 0 0 / 100% 100%; }
+.body::before { content: ""; position: absolute; left: 50%; bottom: -5%; width: 190%; height: 17%; background: radial-gradient(closest-side, var(--shade), transparent); transform: translateX(-50%); transition: transform .9s var(--ease); }
+[data-theme="light"] .body::before { transform: translateX(-66%) rotate(-3deg) scaleX(1.2); }
+.grass { position: absolute; left: 50%; bottom: -3.500%; width: 128%; height: 13%; transform: translateX(-50%); z-index: 1; }
+#me .body { --b: 29; --c: var(--you); } .them .body { --b: 25; --c: var(--foe); }
+
+/* everything the game writes: white or coloured, with a black edge */
+.t { position: relative; display: inline-block; font-weight: 800; line-height: 1; white-space: nowrap; -webkit-text-stroke: .22em #000; paint-order: stroke fill; color: #fff; }
+.bar { position: relative; display: block; height: calc(var(--h) * var(--u)); border-radius: calc(var(--h) * .5 * var(--u)); border: 1px solid #000; background: rgba(8, 9, 26, .82); overflow: hidden; box-shadow: 0 1px 4px rgba(8, 9, 26, .45); }
+.bar i { position: absolute; inset: 0; background: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 45%, rgba(8, 9, 26, .16)) var(--f); transform: translateX(calc((var(--v, 1) - 1) * 100%)); border-radius: inherit; }
+.bar .t { position: absolute; top: 50%; transform: translateY(-50%); font-size: calc(var(--h) * var(--t, .7) * var(--u)); }
+.bar .l { left: calc(6 * var(--u)); } .bar .r { right: calc(6 * var(--u)); }
+
+/* around you. Places and sizes under your feet are the add-on's own (places.json, by its builder), in units of --u, 200 of them the width of your bar.
+   With the switch off: health, buffs, cast bar and the action bar where a new game has them (its own cooldown rows are off then) */
+.stage { --y-hp: 5.4; --h-hp: 15.0; --y-mp: 24.4; --h-mp: 15.0; --y-cast: 45.5; --h-cast: 11.1; --y-swing: 70.8; --h-swing: 16.2; --x-cd: 103.7; --s-big: 30.7; --y-small: 37.3; --s-small: 18.4; --x-buff: 103.6; --y-buff: 14.5; --s-buff: 15.8; --off-big: 16.5; --off-s-big: 40.0; --off-small: 60.5; --off-s-small: 24.0; --off-cast: 91.6; --off-bar: 26.6; }
+.own { --w: 200; width: calc(var(--w) * var(--u)); transform: translate(calc(var(--cx) - 50%), calc(var(--fy) + var(--y-hp) * var(--u))); height: auto; display: grid; gap: calc((var(--y-mp) - var(--y-hp) - var(--h-hp)) * var(--u)); }
+.own .hp { --h: var(--h-hp); --f: var(--you); } .own .mp { --h: var(--h-mp); --f: var(--mana); }
+.own .hp i { transition: transform .25s ease-out; }
+.under { width: calc(200 * var(--u)); height: auto; transform: translate(calc(var(--cx) - 50%), calc(var(--fy) + var(--y-cast) * var(--u))); }
+.under .bar { --h: var(--h-cast); --t: .84; --f: var(--gold); }
+.swing { width: calc(200 * var(--u)); height: auto; transform: translate(calc(var(--cx) - 50%), calc(var(--fy) + var(--y-swing) * var(--u))); }
+.swing .bar { --h: var(--h-swing); --f: var(--you); }
+.icons { display: flex; gap: calc(4 * var(--u)); width: auto; height: auto; }
+.cds { display: grid; justify-items: start; gap: calc((var(--y-small) - var(--y-hp) - var(--s-big)) * var(--u)); transform: translate(calc(var(--cx) + var(--x-cd) * var(--u)), calc(var(--fy) + var(--y-hp) * var(--u))); }
+.cds > span { display: flex; gap: calc(2 * var(--u)); } .big { --s: var(--s-big); } .small { --s: var(--s-small); }
+.buffs { --s: var(--s-buff); flex-direction: row-reverse; gap: calc(2 * var(--u)); transform: translate(calc(var(--cx) - var(--x-buff) * var(--u) - 100%), calc(var(--fy) + var(--y-buff) * var(--u))); }
+.buffs .icon .t { bottom: auto; top: 50%; transform: translate(-50%, -50%); font-size: calc(9.5 * var(--u)); } .icon.bad { border: calc(1.5 * var(--u)) solid var(--kind); }
+.icon { position: relative; display: grid; place-items: center; width: calc(var(--s, 32) * var(--u)); aspect-ratio: 1; border-radius: 22%; border: 1px solid #000; background: linear-gradient(145deg, rgba(255, 255, 255, .24), rgba(8, 9, 26, .3)) var(--k); overflow: hidden; box-shadow: 0 1px 4px rgba(8, 9, 26, .45); }
+.icon svg { width: 62%; height: 62%; fill: #fff; stroke: var(--ink); stroke-width: 1.4; paint-order: stroke; }
+.icon .t { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); font-size: calc(10 * var(--u)); }
+.icon.wait::after { content: ""; position: absolute; inset: 0; background: conic-gradient(transparent calc(var(--cd, .3) * 1turn), rgba(8, 9, 26, .68) 0); } .icon.wait .t { z-index: 1; bottom: auto; top: 50%; transform: translate(-50%, -50%); font-size: calc(13 * var(--u)); }
+
+.stage[data-off] .own { transform: translate(calc(max(22cqw, 104 * var(--u) + 12px) - 50%), calc(61cqh - 50%)); }
+.stage[data-off] .own .bar { border-radius: 2px; } .stage[data-off] .own .hp { --f: var(--stock); } .stage[data-off] .own .t { opacity: 0; }
+.stage[data-off] .under { transform: translate(calc(50cqw - 50%), calc(var(--fy) + var(--off-cast) * var(--u))); } .stage[data-off] .under .bar { border-radius: 2px; }
+.stage[data-off] .buffs { transform: translate(calc(74.7cqw - 50%), calc(5.4cqh - 50%)); } .stage[data-off] .buffs .icon { border-radius: 2px; }
+.film[data-ch="0"] .stage[data-off] { --fu: -84; } .stage[data-off] .swing { opacity: 0; } .stage[data-off] .cds { display: flex; gap: calc(2 * var(--u)); transform: translate(calc(var(--off-bar) * 1cqw - 50%), calc(83cqh - 50%)); } .stage[data-off] .cds :is(.big, .small) { --s: 26; } .stage[data-off] .cds .icon { border-radius: 2px; }
+
+/* how far your eyes go: the sum that slide 1 has, worked out from the layouts */
+.eyes { position: absolute; left: calc(var(--cx) + (var(--x-cd) + 3 * var(--s-big) + 20) * var(--u)); top: calc(var(--fy) + 8 * var(--u)); display: grid; justify-items: start; gap: 6px; transition: opacity .4s; }
+.eyes b { font: 700 clamp(3rem, 9.4svh, 6.5rem)/.8 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--mint); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; } .stage[data-off] .eyes b { color: var(--strawberry); } .eyes span { font-weight: 600; max-width: 12em; }
+.film:not([data-ch="0"]) .eyes { opacity: 0; } @media (max-width: 1000px), (max-aspect-ratio: 1/1) { .eyes { display: none; } }
+.sw { max-width: 100%; } .state { min-width: 0; } .state small { display: none; font-size: .8125rem; font-weight: 600; line-height: 1.2; } @media (max-width: 1000px), (max-aspect-ratio: 1/1) { .film[data-ch="0"] .state small { display: block; } }
+
+/* who walks up */
+.plate { position: absolute; left: 0; bottom: calc(25 * 2.2 * var(--u) + 12px); width: calc(150 * var(--u) * var(--big)); transform: translateX(-50%); transition: width .5s var(--ease); --p: calc(var(--u) * var(--big)); }
+.plate .bar { --h: 10; height: calc(10 * var(--p)); border-radius: calc(5 * var(--p)); --f: var(--foe); }
+.plate .name { display: block; width: max-content; margin: 0 0 calc(4 * var(--p)) calc(2 * var(--p)); font-size: calc(12 * var(--p)); color: var(--foe); }
+.lv { position: absolute; bottom: calc(5 * var(--p)); transform: translateY(50%); display: flex; align-items: center; gap: calc(3 * var(--p)); font-size: calc(18 * var(--p)); right: calc(100% + 6 * var(--p)); color: var(--k); }
+.lv .t { color: inherit; } .lv svg { width: 1.1em; height: 1.1em; fill: #fff; stroke: var(--ink); stroke-width: 2; paint-order: stroke; }
+.lv.game { right: auto; left: calc(100% + 5 * var(--p)); }
+.lv.elv { right: 0; bottom: calc(14 * var(--p)); transform: none; font-size: calc(11 * var(--p)); }
+.lv.elv, .film[data-ch="1"] .lv.game, .film:not([data-ch="1"]) .lv.big { display: none; }
+.film[data-ch="1"] .stage[data-off] .lv.elv { display: flex; } .film[data-ch="1"] .stage[data-off] .lv.big { display: none; }
+.film[data-ch="1"] .stage[data-off] .plate .bar { border-radius: 0; }
+.film:not([data-ch="1"]) .stage[data-off] .plate { opacity: 0; }
+
+/* what lands on you */
+.hits { position: absolute; left: 0; top: calc(-72 * var(--u)); }
+.hit { position: absolute; font-weight: 800; line-height: 1; white-space: nowrap; font-size: calc(var(--s, 18) * var(--u) * var(--hitx, 1)); color: var(--n); transform: translate(-50%, -50%); will-change: transform, opacity; isolation: isolate; }
+.hit::before, .hit::after { content: attr(data-n); position: absolute; left: 0; top: 0; z-index: -1; }
+.hit::before { -webkit-text-stroke: .42em var(--o); } .hit::after { -webkit-text-stroke: .18em #000; }
+
+/* friends around you, in the last chapter */
+.friends { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.film[data-ch="4"] .friends { opacity: 1; visibility: visible; }
+.friend { position: absolute; left: calc(var(--x) * var(--sx) * var(--u)); top: calc(var(--y) * var(--sy) * var(--u)); } .friend .body { --b: 24; }
+.friend .name { position: absolute; bottom: calc(24 * 2.2 * var(--u) + 9px); left: 0; transform: translateX(-50%); font-size: calc(12 * var(--u)); color: var(--c); }
+.miss { position: absolute; bottom: calc(24 * 2.2 * var(--u) + 26px); left: 0; width: calc(26 * var(--u)); height: calc(26 * var(--u)); transform: translateX(-50%); overflow: hidden; border-radius: 22%; }
+.miss .icon { --s: 26; opacity: .62; filter: saturate(.35); transition: transform .45s var(--ease); } .friend.has .miss .icon, .me.has .miss .icon { transform: translateX(110%); }
+.me .miss { display: none; bottom: calc(29 * 2.2 * var(--u) + 12px); } .film[data-ch="4"] .me .miss { display: block; } .stage[data-off] .miss { visibility: hidden; }
+.friend .body, .me .body { transition: filter .4s; } .flash .body { filter: brightness(1.35) drop-shadow(0 0 calc(10 * var(--u)) var(--mint)); }
+
+/* each chapter keeps on the screen what it talks about, and nothing else */
+.film:is([data-ch="1"], [data-ch="4"]) .own, .film:not([data-ch="0"]) :is(.under, .swing, .cds, .buffs), .film:is([data-ch="2"], [data-ch="3"], [data-ch="4"]) .them { opacity: 0 !important; }
+
+/* where your eyes go */
+.gaze { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
+.film[data-ch="0"] .stage[data-off] .gaze { opacity: .85; }
+
+/* the foot of the screen: one switch, nine classes */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(clamp(12px, 2.4svh, 24px) + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 4px 44px; }
+.sw { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sw i { flex: 0 0 auto; width: 48px; height: 28px; border-radius: 14px; background: var(--glass); box-shadow: 0 0 0 1px var(--hair) inset; position: relative; transition: background .2s; }
+.sw i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); transition: transform .25s var(--ease), background .2s; }
+.sw input:checked + i { background: var(--mint); } .sw input:checked + i::after { transform: translateX(20px); background: var(--ink); }
+.sw input:focus-visible + i { outline: 2px solid var(--mint-fg); outline-offset: 3px; }
+.sw .state { display: inline-block; min-width: min(10.6em, 60vw); }
+.row { display: flex; align-items: center; min-width: 0; }
+.row .lead { margin-right: 10px; white-space: nowrap; } .row .lead b { font-weight: 700; display: inline-block; min-width: 4.3em; }
+.row label { position: relative; width: 40px; height: 44px; cursor: pointer; }
+.row input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.mini { position: absolute; left: 50%; top: 50%; width: 13px; aspect-ratio: 300 / 660; transform: translate(-50%, -50%) rotate(38deg); transition: transform .3s var(--ease); }
+.mini svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--c); } .mini::after { content: ""; position: absolute; inset: 0; background: var(--glaze) 0 0 / 100% 100%; }
+.row label:hover .mini { transform: translate(-50%, -50%) rotate(38deg) scale(1.2); }
+.row input:checked + .mini { transform: translate(-50%, -50%) rotate(0) scale(1.42); }
+.row input:focus-visible + .mini { outline: 2px solid var(--mint-fg); outline-offset: 5px; border-radius: 8px; }
+.film[data-ch="1"] #you, .film:not([data-ch="1"]) #foe, .film[data-ch="4"] #you { display: none; }
+
+/* chapter 1: 60 levels, and what each one means to you */
+.levels { position: relative; height: 56px; }
+.ticks { position: absolute; left: 0; right: 0; top: 12px; height: 32px; display: grid; grid-template-columns: repeat(60, 1fr); gap: 1px; pointer-events: none; }
+.ticks i { background: var(--k); border-radius: 1px; transition: background .25s, transform .15s; } .ticks i.here { transform: scale(1.7, 1.35); box-shadow: 0 0 0 1px #000, 0 0 0 2px #fff; z-index: 1; border-radius: 2px; }
+.levels input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .levels:has(input:focus-visible) { outline: 2px solid var(--mint-fg); outline-offset: 4px; border-radius: 6px; }
+.verdict { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; } .verdict span:last-child { font-variant-numeric: tabular-nums; }
+
+/* chapter 2: seven schools and one antidote */
+.schools { display: flex; flex-wrap: wrap; gap: 8px; }
+.schools button { min-height: 44px; padding: 0 14px 0 12px; border-radius: 22px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.schools button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--n); box-shadow: 0 0 0 1px #000; } .schools button:active { transform: translateY(1px); }
+
+/* chapters 3 and 4: one key */
+.key { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 12px 20px 12px 12px; border-radius: 16px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset, 0 5px 0 #000; font-weight: 700; text-align: left; transition: transform .08s, box-shadow .08s; }
+.key:active { transform: translateY(4px); box-shadow: 0 0 0 1px var(--hair) inset, 0 1px 0 #000; }
+.key .icon { --u: 1.6px; flex: 0 0 auto; } .key.dead .icon { filter: grayscale(1) brightness(.5); } .key small { display: block; font-size: .875rem; font-weight: 500; color: var(--dim); }
+.bag { list-style: none; margin-top: 14px; font-size: 1rem; } .bag li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; } .bag li.next { font-weight: 700; } .bag li.gone { opacity: .5; text-decoration: line-through; } .bag b { font-variant-numeric: tabular-nums; }
+
+/* the slides, one row you push sideways */
+.slides { padding-top: clamp(72px, 14svh, 152px); } .slides-top { display: flex; align-items: flex-end; gap: 10px; max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); } .slides-top div { flex: 1; } .slides-top p { margin-top: 10px; }
+.arrow { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--fg-muted); background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; transition: opacity .2s, border-color .2s; } .arrow:hover { border-color: var(--mint-fg); } .arrow:disabled { opacity: .35; cursor: default; } .arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.strip { --edge: max(clamp(16px, 4vw, 40px), calc(50vw - 520px)); list-style: none; display: flex; gap: 20px; margin-top: 28px; padding: 8px var(--edge) 40px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--edge); scrollbar-width: thin; scrollbar-color: var(--fg-muted) transparent; }
+.strip:focus-visible { outline-offset: -2px; } .strip li { flex: 0 0 auto; width: min(78vw, 340px); scroll-snap-align: start; }
+.strip a { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 14px 26px -18px rgba(8, 9, 26, .7); transition: transform .3s var(--ease); } .strip a:hover { transform: translateY(-6px); }
+.strip p { margin-top: 12px; font-size: .9375rem; color: var(--fg-muted); } .strip code { color: var(--fg); margin-right: 4px; }
+.strip img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: var(--ink); }
+
+/* after the film */
+:root { --rule: color-mix(in srgb, var(--fg) 20%, transparent); }
+.rest { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 32px 72px; align-items: start; padding: clamp(72px, 14svh, 152px) 0; }
+.ask p { margin-top: 14px; font-size: 1.0625rem; max-width: 34em; }
+.cmds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.cmds button { min-height: 44px; padding: 0 14px; border-radius: 10px; font: 600 .9375rem/1 var(--font-mono); font-variant-ligatures: none; box-shadow: 0 0 0 1px var(--fg-muted) inset; } .cmds button[aria-pressed="true"] { background: var(--mint); color: var(--ink); box-shadow: none; }
+.chat { min-height: 300px; padding: 20px 22px; border-radius: 16px; background: var(--ink); color: var(--paper); border: 1px solid #000; box-shadow: 0 0 0 1px var(--hair) inset; font-size: .9375rem; line-height: 1.55; overflow-wrap: break-word; }
+.chat p { margin: 0 0 6px; font-size: inherit; max-width: none; } .chat .typed { color: var(--dim); font-family: var(--font-mono); } .chat b { color: var(--c, var(--mint)); } .chat .in { padding-left: 1.2em; }
+.fine { padding: 0 0 clamp(56px, 10svh, 104px); } .fine h2 { margin-bottom: 18px; }
+details { border-top: 1px solid var(--rule); } details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; cursor: pointer; font-weight: 700; font-size: 1.0625rem; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 10px; height: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; margin: 0 6px 4px 0; flex: 0 0 auto; } details[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+details > div { padding: 0 0 22px; max-width: 46em; } details p + p, details p + .line, details .line + p { margin-top: 12px; } details code { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; max-width: 1120px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 40px; font-size: .9375rem; color: var(--fg-muted); } footer a { display: inline-block; padding: 10px 0; }
+
+/* words on the right, screen on the left; under 900 px or on a tall screen, words on top and screen below */
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) { .film:not([data-ch="0"]) .stage { --cx: 36cqw; --fy: 66cqh; } }
+.film[data-ch="1"] .stage { --fx: 0; --fu: -112; --big: 1.75; } .film[data-ch="2"] .stage { --hitx: 1.7; } .film[data-ch="1"] .hits { visibility: hidden; } .film[data-ch="4"] .stage { --u: clamp(1.15px, .23svh, 2.6px); }
+@media (max-width: 1080px) { .foot { gap: 4px 28px; } .ask { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .foot { flex-direction: column; } }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .stage { --u: clamp(.95px, min(.32vw, .165svh), 2.1px); --fx: -120; }
+  .world.n { background-image: url(/bhud/art/night-tall.webp); background-image: image-set(url(/bhud/art/night-tall.avif) type("image/avif"), url(/bhud/art/night-tall.webp) type("image/webp")); background-position: 50% 30%; }
+  .world.d { background-image: url(/bhud/art/day-tall.webp); background-image: image-set(url(/bhud/art/day-tall.avif) type("image/avif"), url(/bhud/art/day-tall.webp) type("image/webp")); background-position: 50% 30%; }
+  .film:not([data-ch="0"]) .stage { --fy: 77cqh; } .film[data-ch="1"] .stage { --fu: -84; --big: 1.25; --fx: 32; } .film[data-ch="2"] .stage { --hitx: 1.5; } .film[data-ch="4"] .stage { --fy: 78cqh; --sx: .66; --sy: 1.6; --u: clamp(1px, min(.3vw, .17svh), 2.4px); }
+  .veil.side { background: linear-gradient(rgba(var(--veil), .97), rgba(var(--veil), .9) 44%, rgba(var(--veil), .5) 54%, rgba(var(--veil), 0) 66%); }
+  .stage[data-off] .own { transform: translate(12px, calc(60cqh - 50%)) scale(.72); transform-origin: 0 50%; }
+  .ch { justify-content: center; } .say { top: clamp(76px, 11svh, 140px); width: min(560px, 100%); }
+}
+@media (max-width: 600px) {
+  .open { padding-top: 64px; } .take { font-size: clamp(2.625rem, 12vw, 3.25rem); } .get { display: none; }
+  .stage { --fx: -62; --fu: -62; --big: .84; --hx: .55; --u: clamp(.95px, min(.33vw, .165svh), 1.7px); --fy: 70cqh; } .big .icon:not(#cd), .small .icon:nth-child(3) { display: none; }
+  .film[data-ch="0"]:has(#mac:not([hidden])):has(#win:not([hidden])) .them { opacity: 0; }
+  h2 { font-size: 2rem; } .say > p { margin-top: 8px; font-size: 1rem; } .say .needs { margin-top: 6px; } .say .do { margin-top: 12px; }
+  .schools button { padding: 0 11px 0 9px; } .key { min-height: 64px; } .bag { margin-top: 8px; } .line { padding-left: 14px; }
+  .row .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .row label { width: calc((100vw - 32px) / 9); }
+  .film[data-ch="0"] .stage[data-off] { --fu: -104; } .stage[data-off] .cds { transform: translate(12px, calc(var(--fy) + 40 * var(--u))); } .stage[data-off] .buffs { transform: translate(calc(100cqw - 100% - 12px), calc(44cqh - 50%)); } .stage[data-off] .own { transform: translate(12px, calc(58cqh - 50%)) scale(.72); transform-origin: 0 50%; }
+}
+@media (max-width: 360px) { .brand span { font-size: .9375rem; } .top { gap: 8px; } }
+@media (max-width: 600px) and (max-height: 760px) { .film[data-ch="0"] .them { opacity: 0; } .stage { --rise: .3; } .what br { display: none; }
+  .film:not([data-ch="0"]) .row { display: none; } .film:is([data-ch="1"], [data-ch="4"]) .stage { --fy: 85cqh; } .film[data-ch="1"] .stage { --fu: -76; } .film:is([data-ch="2"], [data-ch="3"]) .stage { --fy: 78cqh; }
+  h2 { font-size: 1.625rem; } .say { top: 68px; } .say > p { font-size: .9375rem; margin-top: 4px; } .schools { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; } .schools button { padding: 0 4px; justify-content: center; font-size: .875rem; gap: 5px; } .bag { font-size: .9375rem; } .bag li { padding: 1px 0; } }
+@media (max-height: 740px) and (min-aspect-ratio: 1/1) { .film[data-ch="0"] .stage[data-off] .them { opacity: 0; } }
+@media (max-width: 600px) and (max-height: 620px), (max-width: 360px) and (max-height: 700px) { .film[data-ch="0"] .stage[data-off] { --off-cast: 47; } .film .stage[data-off] .own { transform: translate(12px, calc(64.5cqh - 50%)) scale(.72); } .film .stage[data-off] .cds { transform: translate(12px, calc(var(--fy) + 22 * var(--u))); } .swing { display: none; } .film[data-ch="0"] .stage { --fy: 70cqh; } .open { padding-top: 58px; } .take { font-size: 2.5rem; } .what { margin-top: 6px; } #phone { font-size: .9375rem; } }
+/* without scripts: one still screen, then the words one under the other */
+html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; max-width: 1120px; padding: 40px clamp(16px, 4vw, 40px); justify-content: flex-start; } html:not(.js) .say { position: static; } html:not(.js) .sw { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+@media (forced-colors: active) { .bar i, .ticks i, .mini svg, .body svg { forced-color-adjust: none; } }
 </style>
 </head>
 <body>
-<header>
-  <img src="/assets/brand/bonhomme-mark.svg" alt="">
-  <a href="/">Le Bonhomme Pharma</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pill" viewBox="0 0 300 660"><path d="M12.500 145a137 137 0 0 1 274 0v190h-274zM16.500 330h266v183a133 133 0 0 1-266 0z"/></symbol>
+  <symbol id="skull" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.6 2 3 5.700 3 10.300c0 2.900 1.400 5 3.500 6.200V20c0 .8.600 1.400 1.400 1.400h1.300v-2.300h1.700v2.300h2.200v-2.300h1.700v2.300h1.300c.8 0 1.400-.6 1.400-1.400v-3.500c2.100-1.200 3.500-3.300 3.500-6.200C21 5.700 17.400 2 12 2zM8.300 9a2.200 2.200 0 1 1 0 4.400A2.200 2.200 0 0 1 8.300 9zm7.400 0a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM12 13.600l1.300 2.600h-2.600z"/></symbol>
+  <symbol id="blades" viewBox="0 0 128 30" preserveAspectRatio="none"><path style="stroke:var(--blade)" stroke-width="2.2" fill="none" stroke-linecap="round" d="M3.8 30Q4.8 24.3 8.9 20.5M6.7 30Q6.9 24.2 7.7 20.4M8.3 30Q8.6 24.0 9.9 20.1M13.5 30Q13.1 25.8 11.2 23.0M13.5 30Q14.0 21.9 15.8 16.5M16.1 30Q17.2 20.5 21.7 14.2M21.4 30Q20.5 22.1 17.2 16.8M21.6 30Q20.5 22.6 16.3 17.6M25.1 30Q24.0 24.1 19.4 20.1M29.0 30Q29.8 22.4 33.1 17.3M32.0 30Q32.0 20.7 32.0 14.5M35.3 30Q34.8 21.7 32.7 16.1M39.5 30Q40.3 17.1 43.6 8.4M41.1 30Q40.5 22.2 37.9 17.0M42.2 30Q42.9 24.1 45.4 20.1M45.5 30Q45.2 17.4 44.1 9.0M50.5 30Q49.3 16.8 44.5 7.9M50.3 30Q50.2 16.2 49.9 7.0M56.2 30Q55.1 20.2 51.0 13.6M57.5 30Q57.0 16.5 54.8 7.4M58.2 30Q59.3 20.6 63.7 14.3M63.6 30Q63.0 22.2 60.6 17.0M63.8 30Q64.5 22.8 67.4 18.0M66.9 30Q66.8 18.1 66.3 10.2M69.7 30Q68.9 16.8 65.3 8.0M74.3 30Q74.2 22.9 73.4 18.2M75.4 30Q76.5 21.6 81.1 16.1M80.6 30Q81.5 21.8 85.2 16.3M81.0 30Q81.8 21.0 85.2 15.1M85.5 30Q86.7 23.8 91.4 19.7M86.6 30Q87.2 22.6 89.8 17.7M89.8 30Q88.8 22.6 84.7 17.7M91.7 30Q91.0 20.6 88.6 14.4M96.5 30Q96.4 22.6 95.9 17.7M100.7 30Q100.9 22.3 101.6 17.1M103.1 30Q102.3 24.5 99.0 20.8M106.1 30Q105.5 20.7 103.1 14.6M106.0 30Q107.1 21.2 111.3 15.4M108.8 30Q109.8 20.3 113.4 13.8M113.3 30Q112.3 23.9 108.5 19.8M113.8 30Q113.2 20.9 110.6 14.9M119.2 30Q120.0 25.3 123.1 22.2M121.6 30Q120.8 25.3 117.7 22.2M124.9 30Q124.2 26.6 121.6 24.4"/><path style="stroke:var(--blade2)" stroke-width="1.5" fill="none" stroke-linecap="round" d="M4.2 30Q4.5 25.0 5.6 21.6M6.2 30Q5.5 24.5 2.6 20.9M8.2 30Q8.1 26.7 7.6 24.4M11.5 30Q11.2 26.8 9.9 24.7M16.6 30Q16.3 26.7 14.9 24.6M20.9 30Q21.3 22.8 22.8 18.0M23.2 30Q22.4 24.4 18.9 20.6M23.7 30Q24.7 26.9 28.6 24.8M29.4 30Q28.3 22.0 23.7 16.7M32.2 30Q32.8 24.2 35.0 20.3M34.0 30Q33.0 21.4 28.9 15.6M38.0 30Q39.0 22.4 42.8 17.3M41.9 30Q42.6 22.2 45.4 17.1M45.7 30Q46.1 24.0 47.9 20.0M48.7 30Q48.5 20.6 47.7 14.4M51.3 30Q51.5 20.4 52.2 14.1M53.7 30Q53.9 23.3 54.7 18.8M56.7 30Q57.1 25.1 58.4 21.8M61.4 30Q61.9 19.4 64.1 12.3M62.0 30Q62.2 20.3 63.0 13.8M65.3 30Q64.3 19.5 60.3 12.5M69.6 30Q69.9 25.3 70.8 22.2M71.6 30Q72.1 24.1 74.0 20.2M74.8 30Q75.8 21.8 79.8 16.4M76.9 30Q76.4 25.8 74.5 23.0M81.6 30Q80.8 24.8 77.7 21.4M85.6 30Q85.5 22.4 84.9 17.4M88.6 30Q89.0 24.5 90.6 20.9M88.9 30Q89.7 24.0 92.6 20.0M94.9 30Q94.6 22.1 93.5 16.8M96.6 30Q95.8 25.1 92.3 21.8M99.4 30Q100.2 22.7 103.6 17.9M103.3 30Q102.8 22.6 100.6 17.6M104.2 30Q103.7 24.9 101.5 21.5M107.5 30Q107.8 25.3 109.0 22.2M111.7 30Q112.5 26.0 115.7 23.3M116.7 30Q115.7 25.8 111.6 23.0M116.0 30Q114.9 24.1 110.5 20.2M121.8 30Q121.3 25.7 119.5 22.9M125.2 30Q124.3 27.8 120.8 26.3"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.300 8.700-8 11-4.700-2.300-8-6-8-11V5z"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.500 12C4 7.500 7.700 5 12 5s8 2.500 10.500 7C20 16.500 16.300 19 12 19S4 16.500 1.500 12zM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400z"/></symbol>
+  <symbol id="burst" viewBox="0 0 24 24"><path d="M12 1.500l2.600 6.300 6.500-2.100-3.300 6 4.700 4.900-6.800.3-1.200 6.700L12 17.600l-4.500 5-1.200-6.700-6.800-.3 4.700-4.900-3.300-6 6.500 2.100z" transform="translate(.7 0) scale(.94)"/></symbol>
+  <symbol id="flask" viewBox="0 0 24 24"><path d="M9 2h6v2.200h-1v4.300c3.300.9 5.500 3.600 5.500 6.700 0 3.900-3.300 6.800-7.500 6.800s-7.500-2.900-7.500-6.800c0-3.100 2.200-5.800 5.500-6.700V4.200H9z"/></symbol>
+  <symbol id="might" viewBox="0 0 24 24"><path d="M12 2.500l8 8h-4.500v3.200L20 18h-4.700v3.500H8.700V18H4l4.500-4.300v-3.200H4z"/></symbol>
+  <symbol id="wisdom" viewBox="0 0 24 24"><path d="M12 2c3.700 4.600 6.500 8.400 6.500 12.300A6.500 6.500 0 0 1 12 21a6.500 6.500 0 0 1-6.500-6.700C5.500 10.400 8.300 6.600 12 2z"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M15 2.500A9.500 9.500 0 1 0 21.500 15 8 8 0 0 1 15 2.500z"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 1.500L4 14h6.500L9 22.500 20 9.500h-7z"/></symbol>
+  <symbol id="wing" viewBox="0 0 24 24"><path d="M21 3c-9 0-16 4-18 11 2-1 4-1.300 5.500-1C6.500 15 5.500 17.500 5 21c8 0 14-6 16-18z"/></symbol>
+</svg>
+<div class="film" id="film" data-ch="0">
+<header class="top">
+  <a class="brand" href="/"><img class="on-dark" src="/assets/brand/bonhomme-mark.svg" alt="" width="43" height="32"><img class="on-light" src="/assets/brand/bonhomme-mark-light.svg" alt="" width="43" height="32"><span>Le Bonhomme Pharma</span></a>
+  <a class="get" href="#install">Install</a>
+  <button class="lbp-theme-toggle" type="button" role="switch" id="sun" aria-checked="false" aria-label="Day"><span class="lbp-theme-toggle__track"><span class="lbp-theme-toggle__thumb"><svg class="lbp-theme-toggle__icon lbp-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg><svg class="lbp-theme-toggle__icon lbp-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.800A9 9 0 1 1 11.200 3 7 7 0 0 0 21 12.800z"/></svg></span></span></button>
 </header>
-<main>
-  <p class="eyebrow">World of Warcraft: Forever</p>
-  <h1>BonhommeHUD</h1>
-  <p class="lede">One line installs it. The same line updates it.</p>
-  <p class="lede quiet" id="phone" hidden>Open this page on the computer that has the game.</p>
 
-  <section id="mac" aria-labelledby="mac-h">
-    <h2 id="mac-h">On a Mac</h2>
-    <ol>
-      <li>Close the game.</li>
-      <li>Open <strong>Terminal</strong>: press Command and Space, type Terminal, press Return.</li>
-      <li>Paste this line and press Return.</li>
-    </ol>
-    <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash</code><button class="copy" type="button" hidden>Copy</button></div>
-    <p class="after">The last lines say <strong>DONE</strong> when it worked. If they say <strong>STOP</strong>, they say why, and the add&#8209;on you had is untouched.</p>
+<main class="reel">
+  <section class="open">
+    <h1><span class="name-of">BonhommeHUD</span> <span class="take"><span>Look less.</span> <span>Live longer.</span></span></h1>
+    <p class="what">A free heads&#8209;up display for World of&nbsp;Warcraft:&nbsp;Forever.</p>
+    <div class="install" id="install">
+      <p id="phone" hidden>Open this page on the computer that has the game.</p>
+      <section class="way" id="mac" aria-label="On a Mac">
+        <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash</code><button class="copy" type="button" hidden>Copy</button></div>
+        <p class="how">Close the game, paste this in <strong>Terminal</strong>, press Return.</p>
+      </section>
+      <section class="way" id="win" aria-label="On Windows">
+        <div class="line"><code>irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div>
+        <p class="how">Close the game, paste this in <strong>PowerShell</strong>, press Enter.</p>
+      </section>
+      <button class="quiet-btn" type="button" id="other" hidden></button>
+    </div>
   </section>
 
-  <section id="win" aria-labelledby="win-h">
-    <h2 id="win-h">On Windows</h2>
-    <ol>
-      <li>Close the game.</li>
-      <li>Open <strong>PowerShell</strong>: press the Windows key, type PowerShell, press Enter.</li>
-      <li>Paste this line and press Enter.</li>
-    </ol>
-    <div class="line"><code>irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div>
-    <p class="after">The last lines say <strong>DONE</strong> when it worked. If they say <strong>STOP</strong>, they say why, and the add&#8209;on you had is untouched.</p>
-    <p class="after quiet">BonhommeHUD is made and played on a Mac. It has not been tried in the game on Windows.</p>
-  </section>
+  <section class="ch" id="run" data-n="1"><div class="say">
+    <h2>Know who to run from.</h2>
+    <p class="yes">The level wears the colour of the fight. A red skull means run.</p>
+    <p class="no">ElvUI, out of the box, paints a level it can&#8217;t read the same grey as an easy kill.</p>
+    <div class="do js-only">
+      <p class="verdict"><span id="verdict"></span><span id="who"></span></p>
+      <div class="levels"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="level" min="1" max="60" value="60" aria-label="Level of the player who walks up"></div>
+      <p id="greys"></p>
+    </div>
+    <p class="needs">You are level 18. Needs ElvUI.</p>
+  </div></section>
 
-  <button class="other" type="button" id="other" hidden></button>
+  <section class="ch" id="hits" data-n="2"><div class="say">
+    <h2>Know what&#8217;s killing you.</h2>
+    <p class="yes">Every hit wears the colour of its school. A heal is always mint.</p>
+    <p class="no">The game keeps this text off. Turned on, it paints every spell the same purple.</p>
+    <div class="do js-only schools" id="schools" role="group" aria-label="Take a hit"></div>
+    <p class="needs">Works without ElvUI.</p>
+  </div></section>
 
-  <details>
-    <summary>Put it in by hand</summary>
-    <p>Close the game, download <a href="BonhommeHUD.zip">BonhommeHUD.zip</a> and unzip it. Put its BonhommeHUD folder into <code>World of Warcraft/_forever_/Interface/AddOns</code>. To update, delete the BonhommeHUD folder that is there first.</p>
-  </details>
-  <details>
-    <summary>Go back to the copy you had</summary>
-    <p>Close the game, then on a Mac:</p>
-    <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash -s -- --undo</code><button class="copy" type="button" hidden>Copy</button></div>
-    <p class="after">On Windows:</p>
-    <div class="line"><code>$env:BHUD_UNDO = 1; irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div>
-  </details>
-  <details>
-    <summary>What it touches</summary>
-    <p>The line changes one folder, BonhommeHUD in the game's AddOns, and keeps the copy it replaces. Your saved settings and your other add&#8209;ons stay as they are.</p>
-    <p>In the game, BonhommeHUD sets some of the game's own settings at its first login: nameplates, targeting, combat text. <code>/bhud revert</code>, typed twice, puts them back. <code>/bhud help</code> lists what it does.</p>
-  </details>
+  <section class="ch" id="drink" data-n="3"><div class="say">
+    <h2>Know what to drink.</h2>
+    <p class="yes">One key holds the strongest potion you carry.</p>
+    <p class="no">A button holds one potion. When it runs out, the better ones stay in your bag.</p>
+    <div class="do js-only">
+      <button class="key" type="button" id="potion"><span class="icon" style="--k:var(--run)"><svg aria-hidden="true"><use href="#flask"/></svg></span><span><span id="potion-now"></span><small id="potion-next"></small></span></button>
+      <ul class="bag" id="bag"></ul>
+    </div>
+    <p class="needs">Works without ElvUI, in the English game.</p>
+  </div></section>
+
+  <section class="ch" id="bless" data-n="4"><div class="say">
+    <h2>Know who to bless.</h2>
+    <p class="yes">A faded icon marks the friend without your blessing. One key goes round the group.</p>
+    <p class="no">The game shows the blessings a friend has, never the one that&#8217;s missing.</p>
+    <div class="do js-only">
+      <button class="key" type="button" id="blessing"><span class="icon" style="--k:var(--paladin)"><svg aria-hidden="true"><use id="bless-icon" href="#might"/></svg></span><span><span id="bless-now"></span><small id="bless-next"></small></span></button>
+    </div>
+    <p class="needs">For paladins, between fights, in the English game. The icon needs ElvUI. Tested, not yet seen in the game.</p>
+  </div></section>
 </main>
+
+<div class="stage" id="stage" role="region" aria-label="A drawing of the game screen, to play with">
+  <div class="world n" aria-hidden="true"></div><div class="world d" aria-hidden="true"></div>
+  <div class="veil top-v" aria-hidden="true"></div><div class="veil side" aria-hidden="true"></div><div class="veil low" aria-hidden="true"></div>
+  <div aria-hidden="true">
+    <svg class="gaze" id="gaze"><path/></svg>
+    <div class="at them" id="them">
+      <div class="body"><svg><use href="#pill"/></svg><svg class="grass"><use href="#blades"/></svg></div>
+      <div class="plate"><span class="name t" id="foe-name">Some Druid</span><span class="bar"><i></i></span>
+        <span class="lv game" style="--k:var(--run)"><svg><use href="#skull"/></svg></span>
+        <span class="lv big" id="lv-big"><svg><use href="#skull"/></svg><span class="t">??</span></span>
+        <span class="lv elv" id="lv-elv"><span class="t">??</span></span></div>
+    </div>
+    <div class="at me friends" id="friends"></div>
+    <div class="at me" id="me">
+      <div class="body"><svg><use href="#pill"/></svg><svg class="grass"><use href="#blades"/></svg></div>
+      <div class="miss"><span class="icon" style="--k:var(--paladin)"><svg><use href="#might"/></svg></span></div>
+      <div class="hits" id="hits-box"></div>
+    </div>
+    <div class="at own" id="own"><span class="bar hp"><i id="hp" style="--v:.71"></i><span class="t l" id="hp-share">71%</span><span class="t r" id="hp-now">621</span></span><span class="bar mp"><i style="--v:.82"></i><span class="t l">82%</span><span class="t r">729</span></span></div>
+    <div class="at icons buffs" id="buffs"><span class="icon" style="--k:var(--gold)"><svg><use href="#shield"/></svg><span class="t" id="buff-t">24</span></span><span class="icon bad" style="--k:var(--grey);--kind:var(--warlock)"><svg><use href="#moon"/></svg><span class="t" id="bad-t">9</span></span></div>
+    <div class="at icons cds" id="cds"><span class="big"><span class="icon" style="--k:var(--warlock)"><svg><use href="#eye"/></svg></span><span class="icon wait" id="cd" style="--k:var(--druid);--cd:.4"><svg><use href="#burst"/></svg><span class="t" id="cd-t">5</span></span><span class="icon" style="--k:var(--mint)"><svg><use href="#cross"/></svg></span></span><span class="small"><span class="icon" style="--k:var(--mana)"><svg><use href="#bolt"/></svg></span><span class="icon" style="--k:var(--paladin)"><svg><use href="#wing"/></svg></span><span class="icon" style="--k:var(--warrior)"><svg><use href="#shield"/></svg></span></span></div>
+    <div class="at under" id="under"><span class="bar"><i id="cast" style="--v:.6"></i><span class="t l" id="cast-name">Mind Blast</span></span></div>
+    <div class="at swing"><span class="bar"><i id="swing" style="--v:.35"></i><span class="t l" id="swing-name">Wand</span><span class="t r" id="swing-t">1.1</span></span></div>
+  </div>
+  <p class="eyes js-only"><b id="far">0.4</b><span>screen widths for your eyes to travel</span></p>
+  <div class="foot">
+    <label class="sw"><input type="checkbox" role="switch" id="hud" checked aria-label="BonhommeHUD"><i></i><span class="state"><span class="yes">With BonhommeHUD</span><span class="no" id="without">The game alone</span><small><b id="far-too">0.4</b> screen widths of eye travel</small></span></label>
+    <div class="row" id="you" role="radiogroup" aria-labelledby="you-label"><span class="lead js-only" id="you-label">You: <b id="you-name">Priest</b></span></div>
+    <div class="row" id="foe" role="radiogroup" aria-labelledby="foe-label"><span class="lead js-only" id="foe-label">Them: <b id="them-name">Druid</b></span></div>
+  </div>
+</div>
+</div>
+
+<section class="slides" id="slides" aria-labelledby="slides-h">
+  <div class="slides-top"><div><h2 id="slides-h">Show a friend.</h2><p>Eight drawings. Open one to save it.</p></div><button type="button" class="arrow js-only" id="prev" aria-label="Earlier slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arrow js-only" id="next" aria-label="More slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <ul class="strip" id="strip" tabindex="0" aria-label="Eight slides, scroll sideways">
+      <li><a href="/bhud/art/slide-look-less-live-longer-1080.webp"><img src="/bhud/art/slide-look-less-live-longer-540.webp" srcset="/bhud/art/slide-look-less-live-longer-540.webp 540w, /bhud/art/slide-look-less-live-longer-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Look less. Live longer. The same fight on two screens. From you to your health, mana, cast bar, cooldowns and buffs, your eyes travel 1.4 screen widths in the game, 1.0 in ElvUI and 0.4 with BonhommeHUD."></a><p>No ElvUI needed.</p></li>
+      <li><a href="/bhud/art/slide-know-whats-killing-you-1080.webp"><img src="/bhud/art/slide-know-whats-killing-you-540.webp" srcset="/bhud/art/slide-know-whats-killing-you-540.webp 540w, /bhud/art/slide-know-whats-killing-you-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Know what&#8217;s killing you. A blue 96 is frost and a violet 214 is shadow. The game&#8217;s own numbers are the same purple."></a><p><code>/bhud text</code> No ElvUI needed.</p></li>
+      <li><a href="/bhud/art/slide-know-who-to-run-from-1080.webp"><img src="/bhud/art/slide-know-who-to-run-from-540.webp" srcset="/bhud/art/slide-know-who-to-run-from-540.webp 540w, /bhud/art/slide-know-who-to-run-from-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Know who to run from. A nameplate with a skull and a red ??, and ElvUI&#8217;s small grey ?? in a corner."></a><p><code>/bhud levels</code> Needs ElvUI.</p></li>
+      <li><a href="/bhud/art/slide-know-what-to-drink-1080.webp"><img src="/bhud/art/slide-know-what-to-drink-540.webp" srcset="/bhud/art/slide-know-what-to-drink-540.webp 540w, /bhud/art/slide-know-what-to-drink-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Know what to drink. One shortcut drinks the strongest healing potion you carry."></a><p><code>/bhud keys</code> English game.</p></li>
+      <li><a href="/bhud/art/slide-know-who-to-bless-1080.webp"><img src="/bhud/art/slide-know-who-to-bless-540.webp" srcset="/bhud/art/slide-know-who-to-bless-540.webp 540w, /bhud/art/slide-know-who-to-bless-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Know who to bless. A panel says who lacks which blessing, and one key gives it."></a><p><code>/bhud bless</code> Paladins, English game. Not yet seen in the game.</p></li>
+      <li><a href="/bhud/art/slide-know-what-its-worth-1080.webp"><img src="/bhud/art/slide-know-what-its-worth-540.webp" srcset="/bhud/art/slide-know-what-its-worth-540.webp 540w, /bhud/art/slide-know-what-its-worth-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Know what it&#8217;s worth. A herb&#8217;s tooltip shows today&#8217;s price beside what it asked on other days, with example figures."></a><p><code>/bhud prices</code> Not yet seen in the game.</p></li>
+      <li><a href="/bhud/art/slide-shield-your-friend-keep-your-target-1080.webp"><img src="/bhud/art/slide-shield-your-friend-keep-your-target-540.webp" srcset="/bhud/art/slide-shield-your-friend-keep-your-target-540.webp 540w, /bhud/art/slide-shield-your-friend-keep-your-target-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Shield your friend. Keep your target. Point at a friend, press, and the shield lands on them while your enemy stays your target."></a><p>A priest&#8217;s macro. English game.</p></li>
+      <li><a href="/bhud/art/slide-not-for-you-take-it-back-1080.webp"><img src="/bhud/art/slide-not-for-you-take-it-back-540.webp" srcset="/bhud/art/slide-not-for-you-take-it-back-540.webp 540w, /bhud/art/slide-not-for-you-take-it-back-1080.webp 1080w" sizes="(max-width: 600px) 78vw, 340px" width="540" height="675" loading="lazy" decoding="async" alt="Not for you? Take it back. The command, typed twice within 15 seconds, puts the game&#8217;s settings back."></a><p><code>/bhud revert</code> Type it twice.</p></li>
+  </ul>
+</section>
+
+<div class="rest">
+  <section class="ask" aria-labelledby="ask-h">
+    <div><h2 id="ask-h">Ask it.</h2>
+      <p>Type these in the game&#8217;s chat. The answers are the add&#8209;on&#8217;s own words, from its tests.</p>
+      <div class="cmds js-only" id="cmds"></div></div>
+    <div class="chat" id="chat" aria-live="polite"><p class="typed">/bhud bless</p><p><b>BonhommeHUD</b>: blessings you have: Might, Wisdom, Kings (kept up, one from you on each player); on demand: Freedom, Protection</p><p class="in">Bless key, next press: Wisdom on Jaina (under your cursor).</p><p class="in">Order: the ally under your cursor (body, party or raid frame), else your friendly target, else the next one in your group without a blessing from you, you first, else you.</p><p class="in">Who gets what: you Might; warriors, rogues, hunters and anyone on rage or energy Might; everyone else Wisdom.</p></div>
+  </section>
+
+  <section class="fine" aria-labelledby="fine-h">
+    <h2 id="fine-h">Before you paste it.</h2>
+    <details>
+      <summary>What it touches</summary>
+      <div><p>The line changes one folder, BonhommeHUD in the game&#8217;s AddOns, and keeps the copy it replaces. Your saved settings and your other add&#8209;ons stay as they are.</p>
+      <p>In the game, BonhommeHUD sets some of the game&#8217;s own settings at its first login: nameplates, targeting, combat text. <code>/bhud revert</code>, typed twice, puts them back. <code>/bhud help</code> lists what it does.</p>
+      <p>For a new player, your bars and icons also stand around your character from the first login. <code>/bhud around off</code> puts everything back where it was.</p></div>
+    </details>
+    <details>
+      <summary>How you know it worked</summary>
+      <div><p>The last lines say <strong>DONE</strong> when it worked. If they say <strong>STOP</strong>, they say why, and the add&#8209;on you had is untouched. The same line updates it.</p>
+      <p>BonhommeHUD is made and played on a Mac. It has not been tried in the game on Windows.</p></div>
+    </details>
+    <details>
+      <summary>Go back to the copy you had</summary>
+      <div><p>Close the game, then on a Mac:</p>
+      <div class="line"><code>curl -fsSL https://thebonhomme.com/bhud/mac | bash -s -- --undo</code><button class="copy" type="button" hidden>Copy</button></div>
+      <p>On Windows:</p>
+      <div class="line"><code>$env:BHUD_UNDO = 1; irm https://thebonhomme.com/bhud/win | iex</code><button class="copy" type="button" hidden>Copy</button></div></div>
+    </details>
+    <details>
+      <summary>Put it in by hand</summary>
+      <div><p>Close the game, download <a href="BonhommeHUD.zip">BonhommeHUD.zip</a> and unzip it. Put its BonhommeHUD folder into <code>World of Warcraft/_forever_/Interface/AddOns</code>. To update, delete the BonhommeHUD folder that is there first.</p></div>
+    </details>
+    <details>
+      <summary>Remove it</summary>
+      <div><p>First type <code>/bhud revert</code> twice in the game, or your own health and mana bar stays on the screen. Then close the game and delete the BonhommeHUD folder from <code>World of Warcraft/_forever_/Interface/AddOns</code>.</p></div>
+    </details>
+  </section>
+</div>
 <footer>
   <p>Free, MIT licence. <a href="https://github.com/LeBonhommePharma/BonhommeHUD">Read the code</a>.</p>
-  <p>Not made or endorsed by Blizzard Entertainment.</p>
+  <p>The game screen here is a drawing, and where the bars stand is worked out, not yet seen in the game. Eye travel is worked out for a 1080p screen, from you to your health, mana, cast bar, cooldowns and buffs. Not made or endorsed by Blizzard Entertainment.</p>
 </footer>
-<p id="said" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<p id="said" class="vh" role="status" aria-live="polite"></p>
 <script>
-// Shows the line for this computer. Without this script, or on a computer it does not know, both lines show. Nothing is sent or kept.
+// The page works without this script: both lines, all the words, one still screen. With it: the line for this computer, Copy, and the screen you can play with.
+// Nothing is sent. Only your choice of day or night is kept, in this browser.
 (function () {
-  var d = document, by = function (id) { return d.getElementById(id); };
+  'use strict';
+  var d = document, root = d.documentElement, $ = function (id) { return d.getElementById(id); };
+  root.classList.add('js');
+  function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(name) { var s = d.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = d.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + name); s.appendChild(u); return s; }
+  function say(text) { $('said').textContent = ''; setTimeout(function () { $('said').textContent = text; }, 30); }
+
+  /* ---- the line for this computer ---- */
   var named = navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || '', agent = navigator.userAgent || '';
   var phone = /iPhone|iPad|iPod|Android/.test(agent) || /Mac/.test(named) && navigator.maxTouchPoints > 1;      // an iPad calls itself a Mac
-  var mine = phone ? null : /^mac/i.test(named) ? 'mac' : /^win/i.test(named) ? 'win' : null;
-  by('phone').hidden = !phone;
-  if (mine) {
-    var rest = mine === 'mac' ? 'win' : 'mac', button = by('other');
-    by(rest).hidden = true;
-    button.textContent = rest === 'win' ? 'Show the line for Windows' : 'Show the line for a Mac';
-    button.hidden = false;
-    button.onclick = function () { by(rest).hidden = false; button.hidden = true; by(rest).scrollIntoView(); };
+  var mine = phone ? null : /^mac/i.test(named) ? 'mac' : /^win/i.test(named) ? 'win' : null, other = $('other');
+  if (phone) {
+    $('phone').hidden = false; $('mac').hidden = $('win').hidden = true;
+    other.textContent = 'Show the lines'; other.hidden = false;
+    other.onclick = function () { $('mac').hidden = $('win').hidden = false; other.hidden = true; };
+  } else if (mine) {
+    var rest = mine === 'mac' ? 'win' : 'mac', show = function () {
+      $(mine).hidden = false; $(rest).hidden = true; other.hidden = false;
+      other.textContent = rest === 'win' ? 'Show the line for Windows' : 'Show the line for a Mac';
+    };
+    show(); other.onclick = function () { var was = mine; mine = rest; rest = was; show(); };
   }
   Array.prototype.forEach.call(d.querySelectorAll('.copy'), function (b) {
-    var code = b.previousElementSibling, keys = mine === 'mac' ? 'Press Command C' : 'Press Ctrl C';
+    var code = b.previousElementSibling;
     b.hidden = false;
-    function say(text) { b.textContent = text; by('said').textContent = text; setTimeout(function () { b.textContent = 'Copy'; }, 2500); }
-    function byHand() { getSelection().selectAllChildren(code); say(keys); }
+    function tell(text) { b.textContent = text; say(text); setTimeout(function () { b.textContent = 'Copy'; }, 2500); }
+    function byHand() { getSelection().selectAllChildren(code); tell(/^mac/i.test(named) ? 'Press \u2318C' : 'Press Ctrl C'); }
     b.onclick = function () {
       if (!navigator.clipboard) return byHand();
-      navigator.clipboard.writeText(code.textContent).then(function () { say('Copied'); }, byHand);
+      navigator.clipboard.writeText(code.textContent).then(function () { tell('Copied'); }, byHand);
     };
   });
+
+  /* ---- day and night: the site's own choice, kept under its own name ---- */
+  var sun = $('sun'), system = matchMedia('(prefers-color-scheme: light)');
+  function kept() { try { var t = localStorage.getItem('lbp-theme'); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } }
+  function light(t) { root.setAttribute('data-theme', t); sun.setAttribute('aria-checked', String(t === 'light')); }
+  light(root.getAttribute('data-theme') || 'dark');
+  sun.onclick = function () { var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; root.classList.add('both'); light(t); try { localStorage.setItem('lbp-theme', t); } catch (e) {} };
+  system.addEventListener('change', function () { if (!kept()) light(system.matches ? 'light' : 'dark'); });
+  addEventListener('storage', function (e) { if (e.key === 'lbp-theme' && kept()) light(kept()); });
+  ['pointerenter', 'focus'].forEach(function (n) { sun.addEventListener(n, function () { root.classList.add('both'); }, { once: true }); });      // the other sky loads when you reach for it
+
+  /* ---- who is who ---- */
+  // [name, spell on the cast bar, what swings, school of what they throw at you, what fills the second bar]
+  var CLASS = [['Druid', 'Healing Touch', 'Main Hand', 'nature'], ['Warrior', '', 'Main Hand', 'physical', 'rage'], ['Rogue', '', 'Main Hand', 'physical', 'energy'], ['Shaman', 'Lightning Bolt', 'Main Hand', 'nature'], ['Paladin', 'Holy Light', 'Main Hand', 'holy'],
+    ['Hunter', 'Aimed Shot', 'Ranged', 'physical'], ['Mage', 'Frostbolt', 'Wand', 'frost'], ['Warlock', 'Shadow Bolt', 'Wand', 'shadow'], ['Priest', 'Mind Blast', 'Wand', 'shadow']];
+  // colour of the number, and of its edge (half as bright): Text.lua. gameSpell and gameBlow are the game's own two
+  var SCHOOL = /* palette-check-ignore-start: the add-on's school colours (Text.lua) and the game's own two */ {"physical": ["#FF9300", "#7F4900"], "holy": ["#FFE680", "#7F7340"], "fire": ["#F5232B", "#7A1115"], "nature": ["#8FD400", "#476A00"], "frost": ["#00A2FF", "#00517F"], "shadow": ["#8B5CF6", "#452E7B"], "arcane": ["#FF2F92", "#7F1749"], "heal": ["#45E0A8", "#7F7340"], "gameSpell": ["#C94DD9", "#000000"], "gameBlow": ["#FF1A1A", "#000000"], "gameHeal": ["#1AFF1A", "#000000"]} /* palette-check-ignore-end */;
+  var film = $('film'), stage = $('stage'), hud = $('hud'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  var ch = 0, you = 8, foe = 0, life = 621, LIFE = 874;
+  var off = function () { return !hud.checked; };
+
+  function row(id, chosen, pick) {
+    CLASS.forEach(function (c, i) {
+      var l = el('label'), r = el('input'), m = el('span', 'mini');
+      r.type = 'radio'; r.name = id; r.checked = i === chosen; r.setAttribute('aria-label', c[0]);
+      r.onchange = function () { pick(i); }; l.title = c[0]; l.style.setProperty('--c', 'var(--' + c[0].toLowerCase() + ')');
+      m.appendChild(icon('pill')); l.appendChild(r); l.appendChild(m); $(id).appendChild(l);
+    });
+  }
+  function dress(i, keep) {
+    if (!keep) you = i;
+    var c = CLASS[i];
+    stage.style.setProperty('--you', 'var(--' + c[0].toLowerCase() + ')');
+    $('own').lastElementChild.style.setProperty('--f', 'var(--' + (c[4] || 'mana') + ')');
+    $('you-name').textContent = c[0]; $('swing-name').textContent = c[2]; $('cast-name').textContent = c[1]; $('under').style.opacity = c[1] ? '' : 0;
+  }
+  function walk(i) { foe = i; stage.style.setProperty('--foe', 'var(--' + CLASS[i][0].toLowerCase() + ')'); $('them-name').textContent = CLASS[i][0]; $('foe-name').textContent = 'Some ' + CLASS[i][0]; look(); }
+
+  /* ---- the level rule: the game's own (GetDifficultyColor), and what ElvUI makes of a level it is not told ---- */
+  var OWN = 18;
+  function trivial(l) { return l <= 5 ? 0 : l <= 39 ? l - 5 - Math.floor(l / 10) : l <= 59 ? l - 1 - Math.floor(l / 5) : l - 9; }      // the highest level that is grey to you
+  function colour(l) { var by = l - OWN; return by >= 5 ? 'run' : by >= 3 ? 'hard' : by >= -2 ? 'fair' : l > trivial(OWN) ? 'easy' : 'grey'; }
+  function told(l) { return l - OWN < 10; }
+  function bhud(l) { return told(l) ? colour(l) : 'run'; }
+  function elvui(l) { var c = told(l) ? colour(l) : 'grey'; return c === 'fair' ? 'elvfair' : c; }
+  var WORD = { grey: 'Leave them', easy: 'Easy', fair: 'Fair fight', elvfair: 'Fair fight', hard: 'Bring a friend', run: 'Run' };
+  function look() {
+    var l = +$('level').value, rule = off() ? elvui : bhud, k = rule(l), n = 0, big = $('lv-big'), elv = $('lv-elv');
+    big.style.setProperty('--k', 'var(--' + bhud(l) + ')'); big.lastElementChild.textContent = told(l) ? l : '??'; big.firstElementChild.style.display = told(l) ? 'none' : '';
+    elv.style.setProperty('--k', 'var(--' + elvui(l) + ')'); elv.firstElementChild.textContent = told(l) ? l : '??';
+    Array.prototype.forEach.call($('ticks').children, function (t, i) { var c = rule(i + 1); if (c === 'grey') n++; t.style.setProperty('--k', 'var(--' + c + ')'); t.className = i + 1 === l ? 'here' : ''; });
+    $('verdict').textContent = off() && !told(l) ? 'Reads as: leave them' : WORD[k]; $('who').textContent = 'Level ' + l;
+    $('level').setAttribute('aria-valuetext', 'Level ' + l + ', ' + (told(l) ? 'shown as ' + l : 'shown as two question marks') + ': ' + $('verdict').textContent);
+    $('greys').textContent = n + ' of 60 levels look like an easy kill.';
+  }
+
+  /* ---- numbers that land on you: sizes, places and times from Text.lua ---- */
+  var box = $('hits-box'), slot = 0;
+  function land(n, school, gain, crit) {
+    if (off() && ch !== 2) return;
+    var c = SCHOOL[off() ? gain ? 'gameHeal' : school === 'physical' ? 'gameBlow' : 'gameSpell' : gain ? 'heal' : school], e = el('span', 'hit', n), side = gain ? 1 : -1, x = side * (48 + (slot++ % 3) * 14), u = 'calc(var(--u)*';
+    e.setAttribute('data-n', n); e.style.setProperty('--n', c[0]); e.style.setProperty('--o', off() ? 'transparent' : c[1]); e.style.setProperty('--s', crit ? 26 : 18);
+    box.appendChild(e); while (box.children.length > 9) box.removeChild(box.firstChild);
+    var at = function (dx, y, s) { return 'translate(-50%,-50%) translate(' + u + 'var(--hx)*' + (x + dx) + '),' + u + 'var(--rise)*' + y + ')) scale(' + s + ')'; };
+    if (!e.animate || still.matches) { e.style.transform = at(0, -20 - (slot % 3) * 26, 1); setTimeout(function () { e.remove(); }, 1900); return; }
+    e.animate([{ transform: at(0, 20, crit ? 1.4 : 1), opacity: 1 }, { transform: at(0, 6, 1), opacity: 1, offset: .095 }, { transform: at(side * 8, -88, 1), opacity: 1, offset: .684 }, { transform: at(side * 12, -136, 1), opacity: 0 }], { duration: 1900 }).onfinish = function () { e.remove(); };
+  }
+  function health(v) { life = Math.max(1, Math.min(LIFE, Math.round(v))); $('hp').style.setProperty('--v', life / LIFE); $('hp-now').textContent = life; $('hp-share').textContent = Math.round(life / LIFE * 100) + '%'; }
+  function hurt(n, school, crit) { land('-' + n, school, false, crit); health(life - n); }
+  function heal(n) { land('+' + n, 'holy', true); health(life + n); }
+
+  /* ---- the bars run on the browser's own animations, so nothing is drawn by hand; ten times a second the numbers follow. All of it stops when you can't see it ---- */
+  var CAST = 2500, SWING = 1700, EVERY = 1600, now = 1500, last = 1500, seen = true, turn = 0, lastCast = 0, beat = 0, order = ['physical', 'holy', 'fire', 'nature', 'frost', 'shadow', 'arcane'];
+  function run(id, ms) { var e = $(id); return e.animate ? e.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: ms, iterations: Infinity }) : null; }
+  var bars = still.matches ? [] : [run('cast', CAST), run('swing', SWING)].filter(Boolean);
+  bars.forEach(function (a) { a.currentTime = now; a.pause(); });
+  function tick() {
+    now += 100;
+    if (bars[0] && bars[0].currentTime != null) now = +bars[0].currentTime;
+    var c = now % CAST, wait = 8000 - now % 8000;
+    $('swing-t').textContent = ((SWING - now % SWING) / 1000).toFixed(1); $('cd').style.setProperty('--cd', 1 - wait / 8000); $('cd-t').textContent = Math.ceil(wait / 1000); $('buff-t').textContent = Math.ceil(30 - now / 1000 % 30); $('bad-t').textContent = Math.ceil(12 - now / 1000 % 12);
+    if (c < lastCast && ch < 3) heal(96 + turn % 4 * 7);
+    lastCast = c;
+    if (now - last > EVERY && (ch === 0 || ch === 2)) { last = now; turn++; hurt(turn % 5 ? 41 + turn * 17 % 38 : 124, ch === 2 ? order[turn % 7] : CLASS[foe][3], turn % 5 === 0); }
+  }
+  function wind() {
+    var on = seen && !d.hidden && !still.matches;
+    bars.forEach(function (a) { if (on) a.play(); else a.pause(); });
+    if (on && !beat) beat = setInterval(tick, 100); else if (!on && beat) { clearInterval(beat); beat = 0; }
+  }
+
+  /* ---- know what to drink ---- */
+  var DRINK = [['Healing Potion', 1, 320], ['Lesser Healing Potion', 2, 160], ['Minor Healing Potion', 1, 80]], bag;
+  function fill() { bag = DRINK.map(function (p) { return p[1]; }); health(LIFE * .15); shelf(); }
+  function next() { for (var i = 0; i < 3; i++) if (bag[i]) return i; return -1; }
+  function shelf() {
+    var n = next(), list = $('bag'), dead = off();
+    list.textContent = '';
+    DRINK.forEach(function (p, i) { var left = dead && i === 2 ? 0 : bag[i], li = el('li', left ? !dead && i === n ? 'next' : '' : 'gone'); li.appendChild(el('span', '', p[0])); li.appendChild(el('b', '', left)); list.appendChild(li); });
+    $('potion').classList.toggle('dead', dead || n < 0);
+    $('potion-now').textContent = dead ? DRINK[2][0] : n < 0 ? 'All gone' : DRINK[n][0];
+    $('potion-next').textContent = dead ? '0 left on this button' : n < 0 ? 'Press to fill the bag again' : 'Press to drink';
+  }
+  $('potion').onclick = function () {
+    if (off()) { say('Nothing happens. This button is empty.'); return; }
+    var n = next();
+    if (n < 0) { fill(); say('The bag is full again.'); return; }
+    bag[n]--; heal(DRINK[n][2]); shelf(); say(DRINK[n][0] + ', ' + DRINK[n][2] + ' health. ' + (next() < 0 ? 'The bag is empty.' : 'Next: ' + DRINK[next()][0] + '.'));
+  };
+
+  /* ---- know who to bless: Might or Wisdom by class, you first, then the next one without (Bless.lua) ---- */
+  var GROUP = [['you', 'Paladin', 'Might'], ['the warrior', 'Warrior', 'Might', -122, 14], ['the rogue', 'Rogue', 'Might', 122, 10], ['the mage', 'Mage', 'Wisdom', -196, -40], ['the priest', 'Priest', 'Wisdom', 196, -44]], has = [];
+  GROUP.forEach(function (g, i) {
+    if (!i) { g.e = $('me'); return; }
+    var f = el('div', 'friend'), b = el('div', 'body'), m = el('div', 'miss'), k = el('span', 'icon');
+    f.style.setProperty('--x', g[3]); f.style.setProperty('--y', g[4]); f.style.setProperty('--c', 'var(--' + g[1].toLowerCase() + ')');
+    b.appendChild(icon('pill')); k.style.setProperty('--k', g[2] === 'Might' ? 'var(--paladin)' : 'var(--mana)'); k.appendChild(icon(g[2].toLowerCase())); m.appendChild(k);
+    f.appendChild(b); f.appendChild(el('span', 'name t', g[1])); f.appendChild(m); $('friends').appendChild(f); g.e = f;
+  });
+  function lacks() { for (var i = 0; i < GROUP.length; i++) if (!has[i]) return i; return -1; }
+  function group() {
+    var n = lacks(), g = GROUP[n];
+    GROUP.forEach(function (x, i) { x.e.classList.toggle('has', !!has[i]); });
+    $('bless-now').textContent = off() ? 'Which one is missing it?' : g ? 'Blessing of ' + g[2] : 'Everyone has one';
+    $('bless-next').textContent = off() ? 'Click each friend and look' : g ? 'Next press: ' + g[0] : 'Press to start over';
+    $('blessing').classList.toggle('dead', off()); $('bless-icon').setAttribute('href', g && g[2] === 'Wisdom' ? '#wisdom' : '#might');
+  }
+  $('blessing').onclick = function () {
+    if (off()) { say('The game does not say who is missing it.'); return; }
+    var n = lacks();
+    if (n < 0) { has = []; group(); say('Nobody is blessed.'); return; }
+    has[n] = true; GROUP[n].e.classList.add('flash'); setTimeout(function () { GROUP[n].e.classList.remove('flash'); }, 450); group(); say('Blessing of ' + GROUP[n][2] + ' on ' + GROUP[n][0] + '.');
+  };
+
+  /* ---- where your eyes go in the game alone: from you to each thing you check ---- */
+  function gaze() {
+    var s = stage.getBoundingClientRect(), from = [s.width / 2, $('me').getBoundingClientRect().top - s.top - 40], pts = [];
+    ['own', 'under', 'buffs', 'cds'].forEach(function (id) { var r = $(id).getBoundingClientRect(); pts.push([r.left - s.left + r.width / 2, r.top - s.top + r.height / 2]); });
+    $('gaze').firstElementChild.setAttribute('d', pts.map(function (p) { return 'M' + from.map(Math.round).join(' ') + 'L' + p.map(Math.round).join(' '); }).join(''));
+  }
+
+  function settled(f) { var run = []; ['own', 'under', 'buffs', 'cds'].forEach(function (id) { if ($(id).getAnimations) run = run.concat($(id).getAnimations()); }); Promise.all(run.map(function (a) { return a.finished.catch(function () {}); })).then(function () { if (off() && !ch) f(); }); }
+
+  /* ---- the switch, the chapters, the rows ---- */
+  function turned() {
+    stage.toggleAttribute('data-off', off()); $('far').textContent = $('far-too').textContent = off() ? '1.4' : '0.4';
+    $('without').textContent = ch === 1 ? 'ElvUI alone' : 'The game alone';
+    look(); shelf(); group(); box.textContent = '';
+    if (off() && !ch) settled(gaze);
+  }
+  function enter(n) {
+    if (n === ch) return;
+    if (ch === 4) dress(you);
+    ch = n; film.setAttribute('data-ch', n);
+    if (n === 3) fill(); else if (life < LIFE * .5) health(621);
+    if (n === 4) { has = [true]; dress(4, true); }
+    turned(); wind();
+  }
+  row('you', you, dress); row('foe', foe, walk);
+  for (var i = 0; i < 60; i++) $('ticks').appendChild(el('i'));
+  $('level').oninput = look; hud.onchange = turned;
+  order.concat('heal').forEach(function (s) {
+    var b = el('button', '', s === 'heal' ? 'Heal' : s.charAt(0).toUpperCase() + s.slice(1)); b.type = 'button'; b.style.setProperty('--n', SCHOOL[s][0]);
+    b.onclick = function () { turn++; if (s === 'heal') heal(96); else hurt(60 + turn * 13 % 40, s); }; $('schools').appendChild(b);
+  });
+  stage.addEventListener('keydown', function (e) {      // the action bar's own keys, while you are on the screen
+    var k = +e.key; if (k >= 1 && k <= 9 && !e.ctrlKey && !e.metaKey && !e.altKey) { var r = d.querySelectorAll(ch === 1 ? '#foe input' : '#you input')[k - 1]; if (r.offsetParent) { r.checked = true; r.onchange(); r.focus(); } }
+  });
+  fill(); health(621); has = [true]; dress(you); walk(foe); turned();
+  if ('IntersectionObserver' in window) {
+    var mid = new IntersectionObserver(function (all) { all.forEach(function (x) { if (x.isIntersecting) enter(+x.target.getAttribute('data-n') || 0); }); }, { rootMargin: '-50% 0px -50% 0px' });
+    Array.prototype.forEach.call(d.querySelectorAll('.open, .ch'), function (s) { mid.observe(s); });
+    new IntersectionObserver(function (all) { seen = all[all.length - 1].isIntersecting; wind(); }).observe(film);
+  }
+  d.addEventListener('visibilitychange', wind); still.addEventListener('change', wind); addEventListener('resize', function () { if (off() && !ch) gaze(); });
+  wind();
+
+  /* ---- ask it: the add-on's own answers, as its tests heard them ---- */
+  var SAID = {
+ "/bhud bless": [
+  "blessings you have: Might, Wisdom, Kings (kept up, one from you on each player); on demand: Freedom, Protection",
+  "Bless key, next press: Wisdom on Jaina (under your cursor).",
+  "Order: the ally under your cursor (body, party or raid frame), else your friendly target, else the next one in your group without a blessing from you, you first, else you.",
+  "Who gets what: you Might; warriors, rogues, hunters and anyone on rage or energy Might; everyone else Wisdom."
+ ],
+ "/bhud prices mageroyal": [
+  "Mageroyal:",
+  "Auction house, just now: 2s 30c (100 for sale)",
+  "Usually, over 30 other days: 2s 15c (2s to 2s 29c)",
+  "Dearer on: 0 of those 30 days",
+  "Last time, Jan 11: 2s 29c"
+ ],
+ "/bhud keys": [
+  "console keys: 63 of 64 on. Hearthstone Ctrl+Shift+H.",
+  "In a fight. healing potion: Healing Potion; healthstone: none; mana potion: none; bandage: none; swiftness potion: none; free action potion: none; bomb: none; poison cure: none; other potion: none.",
+  "Already yours, left alone: Ctrl+Shift+A (TOGGLEWORLDMAP)."
+ ]
+};
+  function answer(cmd) {
+    var c = $('chat'); c.textContent = ''; c.appendChild(el('p', 'typed', cmd));
+    SAID[cmd].forEach(function (l, i) { var p = el('p', i && !/^\w+HUD/.test(l) ? 'in' : ''); if (!i) { p.appendChild(el('b', '', 'BonhommeHUD')); p.appendChild(d.createTextNode(': ')); } p.appendChild(d.createTextNode(l)); c.appendChild(p); });
+    Array.prototype.forEach.call($('cmds').children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === cmd)); });
+  }
+  Object.keys(SAID).forEach(function (cmd, i) { var b = el('button', '', cmd); b.type = 'button'; b.setAttribute('aria-pressed', String(!i)); b.onclick = function () { answer(cmd); }; $('cmds').appendChild(b); });
+
+  /* ---- the slides: two arrows for a mouse without a sideways wheel ---- */
+  var strip = $('strip'), step = function (way) { strip.scrollBy({ left: way * Math.max(300, strip.clientWidth * .6), behavior: still.matches ? 'auto' : 'smooth' }); };
+  function ends() { $('prev').disabled = strip.scrollLeft < 8; $('next').disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8; }
+  $('prev').onclick = function () { step(-1); }; $('next').onclick = function () { step(1); }; strip.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 })();
 </script>
 </body>
