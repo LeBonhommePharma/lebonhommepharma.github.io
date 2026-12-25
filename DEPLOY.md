@@ -41,7 +41,7 @@ route.
 ```
 push to Transit main
    └─ (optional) repository_dispatch transit-publish
-apex .github/workflows/publish-transit.yml   also: cron, workflow_dispatch
+apex .github/workflows/publish-transit.yml   also: */15 cron, workflow_dispatch
         Gate A  npm test on the Transit checkout
         Gate B  compose + stamp + verify artifact
         rsync --delete into rive/ only, commit
@@ -68,6 +68,11 @@ push, so `pages.yml` starts on its own; the script waits for that exact run.
 
 ## Bot landing token
 
+**In place since 2026-12-25:** the App is `bonhomme-site-bot`, owned by
+`LeBonhommePharma` and installed on this repository only. To replace a lost or
+leaked key, make a new one (step 2), store it (step 3), then delete the old one
+on the App's page. The full list is for registering the App again.
+
 One-time setup in the GitHub UI, signed in as `LeBonhommePharma` (it handles a
 private key, so no workflow or agent does it). `LeBonhommePharma` is a personal
 account, not an organization, so the App is registered under that account's
@@ -83,10 +88,12 @@ organizations.
    read-only (Metadata read-only is automatic); **Webhook → Active** unchecked;
    installable **Only on this account**. If the name is taken, any name works:
    the workflows use the App ID, never the name.
-2. On the App's page: note the numeric **App ID** (not the Client ID), click
-   **Generate a private key** at the bottom (downloads a `.pem`), then
-   **Install App** → `LeBonhommePharma` → **Only select repositories** →
-   `lebonhommepharma.github.io`. Without the install, the bots get no token.
+2. On the App's page: note the numeric **App ID** (not the Client ID). Make a
+   private key under **Credentials** → **Key pairs** → **New key** (on the older
+   layout, **Generate a private key** at the bottom of the page); it downloads a
+   `.pem`. Then **Install App** → `LeBonhommePharma` → **Only select
+   repositories** → `lebonhommepharma.github.io`. Without the install, the bots
+   get no token.
 
    GitHub keeps only the public half of the key. The `.pem` exists only as the
    file your browser saves when you click the button; it can't be downloaded
@@ -96,15 +103,15 @@ organizations.
    **Variables** tab, `BOT_APP_ID` = the App ID; on the **Secrets** tab,
    `BOT_APP_PRIVATE_KEY` = the whole `.pem`, `BEGIN` and `END` lines included.
    The same from a terminal: the first command asks for the App ID, the second
-   sends the newest key in `~/Downloads` from the file, with no clipboard:
+   sends the newest `.pem` in `~/Downloads` from the file, with no clipboard:
 
    ```sh
    gh variable set BOT_APP_ID -R LeBonhommePharma/lebonhommepharma.github.io
-   gh secret set BOT_APP_PRIVATE_KEY -R LeBonhommePharma/lebonhommepharma.github.io < "$(ls -t ~/Downloads/*.private-key*.pem | head -1)"
+   gh secret set BOT_APP_PRIVATE_KEY -R LeBonhommePharma/lebonhommepharma.github.io < "$(ls -t ~/Downloads/*.pem | head -1)"
    ```
 
-   If the browser saved the key somewhere else, `mdfind -name private-key`
-   finds it on a Mac; put that path after the `<` instead.
+   If the browser saved the key somewhere else, `mdfind -name .pem` finds it on
+   a Mac; put that path after the `<` instead.
 
    Check both. The variable must show your App's own ID, and the secret must
    be listed:
@@ -115,11 +122,6 @@ organizations.
    ```
 
    Then delete the `.pem`.
-4. In `.github/workflows/publish-transit.yml`, put the schedule back to
-   `*/15 * * * *`. It runs once a day while the key is missing, because every
-   run with something to publish fails until then and each failure sends a
-   mail. Merging that change also starts a publish, so nothing has to wait for
-   the next scheduled run.
 
 Until both exist, a run with something to publish fails at
 **Bot landing token — preflight** naming the missing one; runs with nothing to
