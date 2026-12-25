@@ -1,2 +1,2 @@
-version=1.39.0
-sha256=c993e2bfccde7431414de2410c6e23a71e357ebb190a136f727b9b0a6bef8bdc
+version=1.41.0
+sha256=c7acc95a7d51de6ef79cb1b2fa50d3ee3ad22db1e043986af80fc3aafc4c9e44

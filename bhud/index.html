@@ -187,9 +187,8 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 
 /* what lands on you */
 .hits { position: absolute; left: 0; top: calc(-72 * var(--u)); }
-.hit { position: absolute; font-weight: 800; line-height: 1; white-space: nowrap; font-size: calc(var(--s, 18) * var(--u) * var(--hitx, 1)); color: var(--n); transform: translate(-50%, -50%); will-change: transform, opacity; isolation: isolate; }
-.hit::before, .hit::after { content: attr(data-n); position: absolute; left: 0; top: 0; z-index: -1; }
-.hit::before { -webkit-text-stroke: .42em var(--o); } .hit::after { -webkit-text-stroke: .18em #000; }
+.hit { position: absolute; font-size: calc(var(--s, 18) * var(--u) * var(--hitx, 1)); transform: translate(-50%, -50%); will-change: transform, opacity; }
+.hit canvas { display: block; }
 
 /* friends around you, in the last chapter */
 .friends { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
@@ -241,6 +240,7 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .schools { display: flex; flex-wrap: wrap; gap: 8px; }
 .schools button { min-height: 44px; padding: 0 14px 0 12px; border-radius: 22px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; font-weight: 600; font-size: .8125rem; display: inline-flex; align-items: center; gap: 8px; }
 .schools button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--n); box-shadow: 0 0 0 1px #000; } .schools button:active { transform: translateY(1px); }
+/* palette-check-ignore-start: a weapon's button, white and yellow in orange, as its two hits */ .schools [data-s="physical"]::before { background: linear-gradient(90deg, #fff 50%, #ff0 50%); box-shadow: 0 0 0 2px #FF9300; } /* palette-check-ignore-end */
 
 /* chapters 3 and 4: one key */
 .key { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 76px; padding: 12px 20px 12px 12px; border-radius: 16px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset, 0 5px 0 #000; font-weight: 700; text-align: left; transition: transform .08s, box-shadow .08s; }
@@ -371,7 +371,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
 
   <section class="ch" id="hits" data-n="2"><div class="say">
     <h2>Know what&#8217;s killing you.</h2>
-    <p class="yes">Every hit wears the colour of its school. A heal is always mint.</p>
+    <p class="yes">White is a plain swing, yellow an ability, any other colour its school. A heal is always mint.</p>
     <p class="elv">ElvUI leaves this text to the game: off, and when it&#8217;s on, one purple for every spell.</p>
     <p class="no">The game keeps this text off. Turned on, it paints every spell the same purple.</p>
     <div class="do js-only schools" id="schools" role="group" aria-label="Take a hit"></div>
@@ -454,7 +454,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     <thead><tr><th scope="col">BonhommeHUD</th><th scope="col">ElvUI</th></tr></thead>
     <tbody>
       <tr><th scope="row"><span class="g" aria-hidden="true"><span class="tiny"><i style="--f:var(--priest);--v:.71"></i><i style="--f:var(--mana);--v:.82"></i><i style="--f:var(--gold);--v:.6"></i></span></span><span class="w"><b>Bars that follow your feet</b> <span>Health, mana, cast and swing stay under your character as you zoom.</span></span></th><td>They stay where you drag them.</td></tr>
-      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="num"><b style="--n:#00A2FF">-96</b><b style="--n:#45E0A8">+88</b></span></span><span class="w"><b>Hits in their own colour</b> <span>Frost is blue, shadow is violet, and a heal is always mint.</span></span></th><td>The game&#8217;s text, in the game&#8217;s colours.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="num"><b style="--n:#00A2FF">-96</b><b style="--n:#45E0A8">+88</b></span></span><span class="w"><b>Hits in their own colour</b> <span>A swing is white, an ability yellow, frost blue, and a heal is always mint.</span></span></th><td>The game&#8217;s text, in the game&#8217;s colours.</td></tr>
       <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--run)"><svg><use href="#flask"/></svg></span></span><span class="w"><b>One key for the best you carry</b> <span>Potion, bandage, food. After each fight it picks the strongest you have left.</span></span></th><td>One button holds one item.</td></tr>
       <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--mint)"><svg><use href="#shield"/></svg></span></span><span class="w"><b>Shield whoever you point at</b> <span>For priests. It lands on your friend, and your enemy stays your target.</span></span></th><td>You write the macro yourself.</td></tr>
       <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--mana)"><svg><use href="#wisdom"/></svg></span></span><span class="w"><b>One key for every blessing</b> <span>For paladins. Each press blesses the next friend who has none from you.</span></span></th><td>Nothing like it.</td></tr>
@@ -463,7 +463,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
       <tr><th scope="row"><span class="g" aria-hidden="true"><span class="lv" style="--k:var(--run)"><svg><use href="#skull"/></svg><span class="t">??</span></span></span><span class="w"><b>A level you can&#8217;t misread</b> <span>Large, in the colour of the fight, and red when the game won&#8217;t tell it. Needs ElvUI.</span></span></th><td>Grey when the game won&#8217;t tell it, like an easy kill.</td></tr>
     </tbody>
   </table>
-  <p class="small">Checked in the code of ElvUI 16.04, as it installs. The bars, the prices, the missing buff and the blessing key pass their tests, and still wait to be seen in the running game.</p>
+  <p class="small">Checked in the code of ElvUI 16.04, as it installs. The bars, the white and yellow hits, the prices, the missing buff and the blessing key pass their tests, and still wait to be seen in the running game.</p>
 </section>
 
 <section class="slides" id="slides" aria-labelledby="slides-h">
@@ -574,8 +574,8 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   // [name, spell on the cast bar, what swings, school of what they throw at you, what fills the second bar]
   var CLASS = [['Druid', 'Healing Touch', 'Main Hand', 'nature'], ['Warrior', '', 'Main Hand', 'physical', 'rage'], ['Rogue', '', 'Main Hand', 'physical', 'energy'], ['Shaman', 'Lightning Bolt', 'Main Hand', 'nature'], ['Paladin', 'Holy Light', 'Main Hand', 'holy'],
     ['Hunter', 'Aimed Shot', 'Ranged', 'physical'], ['Mage', 'Frostbolt', 'Wand', 'frost'], ['Warlock', 'Shadow Bolt', 'Wand', 'shadow'], ['Priest', 'Mind Blast', 'Wand', 'shadow']];
-  // colour of the number, and of its edge (half as bright): Text.lua. gameSpell and gameBlow are the game's own two
-  var SCHOOL = /* palette-check-ignore-start: the add-on's school colours (Text.lua) and the game's own two */ {"physical": ["#FF9300", "#7F4900"], "holy": ["#FFE680", "#7F7340"], "fire": ["#F5232B", "#7A1115"], "nature": ["#8FD400", "#476A00"], "frost": ["#00A2FF", "#00517F"], "shadow": ["#8B5CF6", "#452E7B"], "arcane": ["#FF2F92", "#7F1749"], "heal": ["#45E0A8", "#7F7340"], "gameSpell": ["#C94DD9", "#000000"], "gameBlow": ["#FF1A1A", "#000000"], "gameHeal": ["#1AFF1A", "#000000"]} /* palette-check-ignore-end */;
+  // colour of the number, and of its edge: Text.lua. physical is a weapon's plain swing, ability its other hits; heal has the edge of holy, mend of nature. gameSpell and gameBlow are the game's own two
+  var SCHOOL = /* palette-check-ignore-start: the add-on's school colours (Text.lua) and the game's own two */ {"physical": ["#FFFFFF", "#FF9300"], "holy": ["#FFE680", "#7F7340"], "fire": ["#F5232B", "#7A1115"], "nature": ["#8FD400", "#476A00"], "frost": ["#00A2FF", "#00517F"], "shadow": ["#8B5CF6", "#452E7B"], "arcane": ["#FF2F92", "#7F1749"], "ability": ["#FFFF00", "#FF9300"], "heal": ["#45E0A8", "#FFE680"], "mend": ["#45E0A8", "#8FD400"], "gameSpell": ["#C94DD9", "#000000"], "gameBlow": ["#FF1A1A", "#000000"], "gameHeal": ["#1AFF1A", "#000000"]} /* palette-check-ignore-end */;
   var film = $('film'), stage = $('stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
   var ch = 0, you = 8, foe = 0, life = 621, LIFE = 874;
   var FAR = { game: '1.4', elvui: '1.0', bhud: '0.4' }, by = 'bhud', off = function () { return by !== 'bhud'; };      // whose screen: the game's, ElvUI's out of the box, or this one
@@ -629,7 +629,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     clue('power', $('hp-share').textContent + ', 82%', by === 'game' ? 'var(--stock)' : by === 'elvui' ? 'var(--elv)' : 'var(--you)');
     clue('on', 'Shield, curse', 'var(--gold)');
     clue('ready', '5 of 6', 'var(--mint)');
-    clue('hits', off() ? 'Not said' : blow ? 'Weapons' : school.charAt(0).toUpperCase() + school.slice(1), off() ? 'transparent' : SCHOOL[school][0]);
+    clue('hits', off() ? 'Not said' : blow ? 'Weapons' : school.charAt(0).toUpperCase() + school.slice(1), off() ? 'transparent' : SCHOOL[school][blow ? 1 : 0]);
   }
 
   /* ---- numbers that land on you: sizes, places and times from Text.lua ---- */
@@ -640,12 +640,29 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     if (w.right < h.left - 90 * unit || w.left > h.left + 90 * unit) return 1;
     return Math.max(0, Math.min(1, (h.top - w.bottom - size) / (136 * unit * parseFloat(c.getPropertyValue('--rise')))));
   }
+  /* a number in the add-on's own letters: [width, outer line, holes] in thousandths of its height. Three times over each other: its edge, a black line, the number.
+     Painted once, as a picture, because Safari paints anything else that moves anew at every step. A little finer than it is shown, for the moment a critical one is larger */
+  var DIGIT = {"-":[592,"M211 -263L481 -263L481 -368L211 -368L211 -263z",""],"+":[727,"M366 -135L461 -135L461 -308L616 -308L616 -413L461 -413L461 -585L366 -585L366 -413L211 -413L211 -308L366 -308L366 -135z",""],"0":[702,"M352 15Q424 15 478 -18Q532 -52 562 -112Q592 -172 592 -252L592 -468Q592 -548 562 -608Q532 -668 478 -702Q424 -735 352 -735Q280 -735 226 -702Q172 -668 141 -608Q111 -548 111 -468L111 -252Q111 -172 141 -112Q172 -52 226 -18Q280 15 352 15z","M352 -114Q319 -114 293 -131Q266 -148 251 -177Q236 -206 236 -242L236 -479Q236 -515 251 -544Q266 -573 293 -590Q319 -607 351 -607Q384 -607 410 -590Q436 -573 451 -544Q466 -515 466 -479L466 -242Q466 -206 451 -177Q436 -148 410 -131Q384 -114 352 -114z"],"1":[468,"M232 0L358 0L358 -720L232 -720L111 -639L111 -489L232 -572L232 0z",""],"2":[676,"M111 -1L564 -1L564 -129L301 -129L446 -270Q484 -308 511 -337Q538 -367 551 -402Q564 -438 564 -491Q564 -564 536 -618Q507 -674 457 -704Q406 -735 343 -735Q274 -735 222 -706Q170 -676 140 -622Q111 -568 111 -494L237 -494Q236 -524 249 -550Q262 -576 286 -591Q310 -607 340 -607Q370 -607 392 -592Q414 -578 426 -552Q438 -526 438 -493Q438 -470 426 -444Q414 -417 383 -387L111 -119L111 -1z",""],"3":[664,"M327 13Q388 13 440 -19Q491 -50 522 -105Q553 -159 553 -227Q553 -282 533 -332Q513 -381 474 -415Q446 -439 410 -451L541 -592L541 -720L136 -720L136 -592L396 -592L222 -431L276 -324Q288 -332 301 -336Q314 -340 327 -340Q372 -340 400 -307Q428 -274 428 -227Q428 -196 415 -170Q402 -145 378 -130Q355 -115 327 -115Q294 -115 267 -137Q240 -158 230 -198L111 -163Q125 -110 158 -70Q190 -30 234 -9Q278 13 327 13z",""],"4":[686,"M392 0L517 0L517 -112L574 -112L574 -239L517 -239L517 -419L392 -419L392 -239L252 -239L456 -720L316 -720L111 -239L111 -112L392 -112L392 0z",""],"5":[662,"M322 15Q383 15 435 -17Q487 -50 519 -104Q551 -159 551 -227Q551 -295 525 -348Q498 -400 452 -431Q406 -461 344 -461Q317 -461 286 -451Q269 -446 254 -436L262 -593L508 -593L508 -720L154 -720L134 -337L238 -302Q248 -314 270 -326Q292 -339 326 -339Q354 -339 377 -324Q400 -309 414 -284Q428 -258 428 -227Q428 -196 414 -170Q400 -145 377 -130Q354 -115 326 -115Q305 -115 285 -125Q265 -136 250 -154Q235 -172 229 -198L111 -163Q124 -110 156 -70Q186 -30 230 -8Q272 15 322 15z",""],"6":[674,"M337 15Q398 15 449 -17Q500 -50 532 -104Q563 -159 563 -227Q563 -295 536 -348Q510 -401 464 -432Q417 -462 356 -462Q316 -462 280 -446Q256 -434 236 -418L236 -479Q236 -512 250 -541Q264 -570 290 -589Q316 -607 352 -607Q374 -607 395 -597Q416 -587 432 -569L520 -666Q484 -703 441 -718Q398 -734 352 -734Q278 -734 224 -701Q170 -668 141 -606Q111 -544 111 -459L111 -250Q111 -172 141 -112Q170 -52 222 -18Q272 15 337 15z","M337 -115Q309 -115 286 -130Q263 -146 250 -172Q236 -197 236 -227Q236 -258 250 -284Q264 -310 287 -325Q310 -340 338 -340Q366 -340 388 -325Q412 -310 425 -284Q438 -258 438 -227Q438 -196 425 -170Q411 -145 388 -130Q365 -115 337 -115z"],"7":[630,"M170 0L302 0L520 -592L520 -720L111 -720L111 -592L388 -592L170 0z",""],"8":[674,"M337 15Q402 15 454 -15Q505 -44 534 -97Q564 -149 564 -216Q564 -273 540 -324Q524 -362 496 -388Q516 -413 528 -440Q546 -478 546 -528Q546 -590 519 -637Q492 -684 445 -709Q398 -735 337 -735Q276 -735 228 -709Q182 -684 155 -637Q128 -590 128 -528Q128 -478 147 -439Q160 -412 178 -387Q151 -360 134 -324Q111 -273 111 -216Q111 -149 140 -97Q169 -44 220 -15Q271 15 337 15z","M337 -113Q294 -113 267 -139Q240 -165 240 -216Q240 -266 267 -293Q294 -320 337 -320Q380 -320 407 -293Q434 -266 434 -216Q434 -165 407 -139Q380 -113 337 -113zM280 -468Q258 -488 258 -528Q258 -568 280 -588Q302 -608 337 -608Q372 -608 394 -588Q416 -568 416 -528Q416 -488 394 -468Q372 -449 337 -449Q302 -449 280 -468z"],"9":[674,"M337 -734Q276 -734 224 -702Q173 -670 142 -615Q111 -560 111 -492Q111 -424 137 -371Q164 -318 210 -288Q257 -257 318 -257Q357 -257 394 -274Q418 -284 438 -302L438 -240Q438 -207 424 -178Q410 -148 384 -130Q358 -112 322 -112Q300 -112 279 -122Q258 -132 242 -150L154 -53Q190 -16 233 -1Q276 15 322 15Q396 15 450 -18Q504 -52 533 -113Q563 -175 563 -260L563 -469Q563 -548 533 -607Q504 -667 452 -700Q402 -734 337 -734z","M337 -604Q365 -604 388 -588Q410 -573 424 -548Q438 -522 438 -492Q438 -461 424 -435Q410 -410 387 -394Q364 -379 336 -379Q308 -379 285 -394Q262 -410 248 -435Q235 -461 235 -492Q235 -523 249 -548Q262 -574 286 -589Q309 -604 337 -604z"]}, drawn = {};
+  function shape(p) { return drawn[p] || (drawn[p] = new Path2D(p)); }
+  function number(n, c, size) {
+    var e = el('canvas'), k = size * 1.4 * Math.max(1, devicePixelRatio || 1) / 1000, wide = 420, tall = 1180, g = e.getContext('2d'), i;
+    for (i = 0; i < n.length; i++) wide += DIGIT[n[i]][0];
+    e.width = Math.ceil(wide * k); e.height = Math.ceil(tall * k); e.style.width = wide / 1000 + 'em'; e.style.height = tall / 1000 + 'em';
+    g.lineJoin = 'round';
+    [[c[1], 420], ['#000', 190], [c[0], 0]].forEach(function (l) {
+      if (l[0] === 'transparent') return;
+      g.fillStyle = g.strokeStyle = l[0]; g.lineWidth = l[1] || 1;
+      for (var x = 210, i = 0; i < n.length; x += DIGIT[n[i++]][0]) { var o = DIGIT[n[i]]; g.setTransform(k, 0, 0, k, x * k, (tall / 2 + 360) * k); if (l[1]) { g.fill(shape(o[1])); g.stroke(shape(o[1])); } else g.fill(shape(o[1] + o[2])); }
+    });
+    return e;
+  }
   function land(n, school, gain, crit) {
     if (off() && ch !== 2) return;
-    var c = SCHOOL[off() ? gain ? 'gameHeal' : school === 'physical' ? 'gameBlow' : 'gameSpell' : gain ? 'heal' : school], e = el('span', 'hit', n), side = gain ? 1 : -1, x = side * (48 + (slot++ % 3) * 14), u = 'calc(var(--u)*';
-    e.setAttribute('data-n', n); e.style.setProperty('--n', c[0]); e.style.setProperty('--o', off() ? 'transparent' : c[1]); e.style.setProperty('--s', crit ? 26 : 18);
+    var c = SCHOOL[off() ? gain ? 'gameHeal' : school === 'physical' ? 'gameBlow' : 'gameSpell' : school], e = el('span', 'hit'), side = gain ? 1 : -1, x = side * (48 + (slot++ % 3) * 14), u = 'calc(var(--u)*';
+    e.setAttribute('data-n', n); e.setAttribute('data-c', c); e.style.setProperty('--s', crit ? 26 : 18);
     box.appendChild(e); while (box.children.length > 9) box.removeChild(box.firstChild);
     var k = room(e, crit ? 26 : 18); if (!k) { e.remove(); return; }
+    e.appendChild(number(n, off() ? [c[0], 'transparent'] : c, parseFloat(getComputedStyle(e).fontSize)));
     var at = function (dx, y, s) { return 'translate(-50%,-50%) translate(' + u + 'var(--hx)*' + (x + dx) + '),' + u + 'var(--rise)*' + y * k + ')) scale(' + s + ')'; };
     if (!e.animate || still.matches) { e.style.transform = at(0, -20 - (slot % 3) * 26, 1); setTimeout(function () { e.remove(); }, 1900); return; }
     e.animate([{ transform: at(0, 20, crit ? 1.4 : 1), opacity: 1 }, { transform: at(0, 6, 1), opacity: 1, offset: .095 }, { transform: at(side * 8, -88, 1), opacity: 1, offset: .684 }, { transform: at(side * 12, -136, 1), opacity: 0 }], { duration: 1900 }).onfinish = function () { e.remove(); };
@@ -653,10 +670,11 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   function health(v) { life = Math.max(1, Math.min(LIFE, Math.round(v))); $('hp').style.setProperty('--v', life / LIFE); $('hp-now').textContent = life; $('hp-share').textContent = Math.round(life / LIFE * 100) + '%';
     var s = life / LIFE, k = Math.max(0, 2 * s - 1), c = function (x) { return Math.round(255 * x); }; film.style.setProperty('--elv', 'rgb(' + [c(1 - .69 * k), c(s < .5 ? 2 * s : 1 - .69 * k), c(.31 * k)] + ')'); clues(); }      // ElvUI's own bar: grey when full, yellow at half, red at the end
   function hurt(n, school, crit) { land('-' + n, school, false, crit); health(life - n); }
-  function heal(n) { land('+' + n, 'holy', true); health(life + n); }
+  function weapon(i) { return CLASS[i][3] !== 'physical' ? CLASS[i][3] : CLASS[i][0] === 'Hunter' || turn % 2 ? 'ability' : 'physical'; }      // a hunter lands abilities alone: whether the game counts Auto Shot as a swing is not known yet
+  function heal(n) { land('+' + n, CLASS[you][3] === 'nature' ? 'mend' : 'heal', true); health(life + n); }
 
   /* ---- the bars run on the browser's own animations, so nothing is drawn by hand; ten times a second the numbers follow. All of it stops when you can't see it ---- */
-  var CAST = 2500, SWING = 1700, EVERY = 1600, now = 1500, last = 1500, seen = true, turn = 0, lastCast = 0, beat = 0, order = ['physical', 'holy', 'fire', 'nature', 'frost', 'shadow', 'arcane'];
+  var CAST = 2500, SWING = 1700, EVERY = 1600, now = 1500, last = 1500, seen = true, turn = 0, lastCast = 0, beat = 0, order = ['physical', 'holy', 'fire', 'nature', 'frost', 'shadow', 'arcane'], rain = ['ability'].concat(order);
   function run(id, ms) { var e = $(id); return e.animate ? e.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: ms, iterations: Infinity }) : null; }
   var bars = still.matches ? [] : [run('cast', CAST), run('swing', SWING)].filter(Boolean);
   bars.forEach(function (a) { a.currentTime = now; a.pause(); });
@@ -667,7 +685,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     $('swing-t').textContent = ((SWING - now % SWING) / 1000).toFixed(1); $('cd').style.setProperty('--cd', 1 - wait / 8000); $('cd-t').textContent = Math.ceil(wait / 1000); $('buff-t').textContent = Math.ceil(30 - now / 1000 % 30); $('bad-t').textContent = Math.ceil(12 - now / 1000 % 12);
     if (c < lastCast && ch < 3) heal(96 + turn % 4 * 7);
     lastCast = c;
-    if (now - last > EVERY && ch < 3) { last = now; turn++; hurt(turn % 5 ? 41 + turn * 17 % 38 : 124, ch === 2 ? order[turn % 7] : CLASS[foe][3], turn % 5 === 0); }
+    if (now - last > EVERY && ch < 3) { last = now; turn++; hurt(turn % 5 ? 41 + turn * 17 % 38 : 124, ch === 2 ? rain[turn % 8] : weapon(foe), turn % 5 === 0); }
   }
   function wind() {
     var on = seen && !d.hidden && !still.matches;
@@ -744,9 +762,10 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   row('you', you, dress); row('foe', foe, walk);
   for (var i = 0; i < 60; i++) $('ticks').appendChild(el('i'));
   $('level').oninput = look; $('ui').addEventListener('change', function (e) { by = e.target.value; turned(); });
+  // Physical lands a swing, then an ability
   order.concat('heal').forEach(function (s) {
-    var b = el('button', '', s === 'heal' ? 'Heal' : s.charAt(0).toUpperCase() + s.slice(1)); b.type = 'button'; b.style.setProperty('--n', SCHOOL[s][0]);
-    b.onclick = function () { turn++; if (s === 'heal') heal(96); else hurt(60 + turn * 13 % 40, s); }; $('schools').appendChild(b);
+    var b = el('button', '', s === 'heal' ? 'Heal' : s.charAt(0).toUpperCase() + s.slice(1)); b.type = 'button'; b.setAttribute('data-s', s); b.style.setProperty('--n', SCHOOL[s][0]);
+    b.onclick = function () { turn++; if (s === 'heal') heal(96); else hurt(60 + turn * 13 % 40, s); if (s === 'physical') setTimeout(function () { hurt(140 + turn * 13 % 40, 'ability'); }, 600); }; $('schools').appendChild(b);
   });
   stage.addEventListener('keydown', function (e) {      // the action bar's own keys, while you are on the screen
     var k = +e.key; if (k >= 1 && k <= 9 && !e.ctrlKey && !e.metaKey && !e.altKey) { var r = d.querySelectorAll(ch === 1 ? '#foe input' : '#you input')[k - 1]; if (r.offsetParent) { r.checked = true; r.onchange(); r.focus(); } }
