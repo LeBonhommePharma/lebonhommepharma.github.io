@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-23T23:43:34.200Z",
+  "builtAt": "2026-12-25T06:28:29.295Z",
   "cities": [
     {
       "city": "quebec",
@@ -10,7 +10,7 @@
       "timezone": "America/Montreal",
       "lang": "fr-FR",
       "phone": "+1-418-627-2511",
-      "updated": "20261223",
+      "updated": "20261224",
       "start": "20260824",
       "end": "20270319",
       "version": "",
@@ -25,8 +25,8 @@
       "counts": {
         "routes": 226,
         "stops": 5866,
-        "trips": 50168,
-        "services": 68,
+        "trips": 45431,
+        "services": 67,
         "timetableStops": 5742
       },
       "agencies": [
@@ -37,9 +37,9 @@
           "attribution": "Informations publiques du Réseau de transport de la Capitale.",
           "licenseUrl": "https://www.rtcquebec.ca/donnees-ouvertes",
           "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
-          "start": "20261223",
+          "start": "20261224",
           "end": "20270319",
-          "modified": "Tue, 22 Dec 2026 23:30:32 GMT"
+          "modified": "Thu, 24 Dec 2026 23:30:36 GMT"
         },
         {
           "id": "STLévis",
@@ -52,7 +52,7 @@
           "end": "20270307"
         }
       ],
-      "build": "0b018906ad9b0e3b"
+      "build": "dd4744013b5d2775"
     },
     {
       "city": "montreal",
@@ -78,7 +78,7 @@
       "counts": {
         "routes": 566,
         "stops": 17699,
-        "trips": 288429,
+        "trips": 288454,
         "services": 175,
         "timetableStops": 17626
       },
@@ -114,7 +114,7 @@
           "end": "20270404"
         }
       ],
-      "build": "3e8808bfe23890e2"
+      "build": "c37e1ed44d9be222"
     },
     {
       "city": "sherbrooke",
