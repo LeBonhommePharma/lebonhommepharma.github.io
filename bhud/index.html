@@ -163,7 +163,7 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 
 /* ElvUI as it installs: your frame with your buffs over it, the action bars and the cast bar, all at the foot of the screen (eyes.json), drawn in the same order over the page's own controls */
 .stage[data-off="elvui"] { --ex: calc(.5 * var(--sw) - 216 * var(--u)); --ey: min(84cqh, 100cqh - 88px - 26 * var(--u)); --ec: calc(.5 * var(--sw) - 72 * var(--u)); }
-.stage[data-off="elvui"] .own { --w: 136; transform: translate(var(--ex), calc(var(--ey) - 50%)); } .stage[data-off="elvui"] .own .hp { --f: var(--elv, #808080); } .stage[data-off="elvui"] .own .t { opacity: 1; } .stage[data-off="elvui"] :is(.bar, .icon) { border-radius: 0; }
+.stage[data-off="elvui"] .own { --w: 136; transform: translate(var(--ex), calc(var(--ey) - 50%)); } .stage[data-off="elvui"] .own .hp { --f: var(--elv, var(--grey)); } .stage[data-off="elvui"] .own .t { opacity: 1; } .stage[data-off="elvui"] :is(.bar, .icon) { border-radius: 0; }
 .stage[data-off="elvui"] .buffs { transform: translate(var(--ex), calc(var(--ey) - 100% - 22 * var(--u))); } .stage[data-off="elvui"] .cds { transform: translate(var(--ec), calc(var(--ey) - 100% - 4 * var(--u))); } .stage[data-off="elvui"] .cds :is(.big, .small) { --s: 22; } .stage[data-off="elvui"] .under { width: calc(142 * var(--u)); transform: translate(var(--ec), calc(var(--ey) + 9 * var(--u))); }
 
 /* how far your eyes go: the sum that slide 1 has, worked out from the layouts */
