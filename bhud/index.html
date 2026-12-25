@@ -52,6 +52,8 @@ a { color: inherit; }
 .quiet-btn { color: inherit; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; min-height: 44px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html:not(.js) .js-only { display: none !important; }
+/* buttons, tabs and small labels: the site's mono capitals */
+.get, .copy, .seg span, .schools button, .clues small, .more thead th, .row .lead { font-family: var(--font-mono); font-variant-ligatures: none; text-transform: uppercase; letter-spacing: .04em; }
 
 /* one world, pinned; the words scroll over it */
 .film { display: grid; }
@@ -61,7 +63,7 @@ html:not(.js) .js-only { display: none !important; }
 .brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin-right: auto; min-height: 44px; font-family: var(--font-display); font-weight: var(--fw-700); text-decoration: none; }
 .brand img { width: 43px; height: 32px; }
 [data-theme="light"] .on-dark, html:not([data-theme="light"]) .on-light { display: none; }
-.get { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.get { font-size: .875rem; display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--mint); color: var(--ink); font-weight: 700; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 .film:not([data-ch="0"]) .get { opacity: 1; visibility: visible; }
 .lbp-theme-toggle { min-height: 44px; }
 
@@ -80,7 +82,7 @@ h1, h2 { font-family: var(--font-display); font-weight: var(--fw-700); letter-sp
 @media (max-width: 1079px) { .way + .way { margin-top: 10px; } }
 .line { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 14px; background: var(--glass); color: var(--paper); border: 1px solid #000; box-shadow: 0 0 0 1px var(--hair) inset, 0 14px 40px -18px rgba(8, 9, 26, .7); text-align: left; }
 .line code { flex: 1 1 auto; font: 500 clamp(.8125rem, 1.15vw, .9375rem)/1.45 var(--font-mono); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-.copy { flex: 0 0 auto; min-width: 92px; min-height: 44px; padding: 0 14px; border-radius: 9px; background: var(--mint); color: var(--ink); font-weight: 700; }
+.copy { flex: 0 0 auto; min-width: 92px; min-height: 44px; font-size: .875rem; padding: 0 14px; border-radius: 9px; background: var(--mint); color: var(--ink); font-weight: 700; }
 .copy:hover { filter: brightness(1.08); } .line:has(.copy.wide) code { font-size: .8125rem; }
 .how { margin-top: 6px; font-size: .9375rem; text-wrap: balance; } .then { display: block; margin-top: 2px; } .then code { font-family: var(--font-mono); font-weight: 600; font-size: .9375em; }
 @media (min-width: 640px) { .install { position: relative; } .install:has(.way[hidden]) .how { text-align: left; padding-left: 4px; } #other { position: absolute; right: 4px; bottom: -11px; } }
@@ -94,11 +96,11 @@ h2 { font-size: clamp(2rem, min(3.6vw, 6.4svh), 3.25rem); }
 .say .needs { margin-top: 10px; font-size: .9375rem; color: var(--fg-muted); }
 html[data-theme="light"] .say .needs { color: var(--fg); }
 .say .do { margin-top: 20px; }
-.film:has(#hud:not(:checked)) .yes, .film:not(:has(#hud:not(:checked))) .no { display: none; }
+.film:is([data-ui="game"], [data-ui="elvui"]) .yes, .film:not([data-ui="game"]) .no, .film:not([data-ui="elvui"]) .elv { display: none; }
 
 /* the stage. --u is one unit of the game's screen, drawn larger than there; --cx and --fy are where your feet stand */
 .stage { position: sticky; top: 0; align-self: start; height: 100svh; min-height: 560px; overflow: hidden; container-type: size; isolation: isolate;
-  --u: clamp(1.15px, .183svh, 2.1px); --cx: 50cqw; --fy: 71cqh; --fx: -196; --fu: -40; --big: 1; --hx: 1; --rise: .5; --sx: 1; --sy: 1; }
+  --u: clamp(1.15px, .183svh, 2.1px); --cx: 50cqw; --fy: 71cqh; --fx: -196; --fu: -40; --big: 1; --hx: 1; --rise: .5; --sx: 1; --sy: 1; --sw: 100cqw; }
 .world { position: absolute; inset: 0 -3%; z-index: -3; background: 50% 62% / cover no-repeat; transition: opacity .9s ease, transform 1.4s var(--ease); }
 .world.n { background-image: url(/bhud/art/night-1280.webp); background-image: image-set(url(/bhud/art/night-1280.avif) type("image/avif"), url(/bhud/art/night-1280.webp) type("image/webp")); }
 .world.d { background-image: url(/bhud/art/day-1280.webp); background-image: image-set(url(/bhud/art/day-1280.avif) type("image/avif"), url(/bhud/art/day-1280.webp) type("image/webp")); }
@@ -153,17 +155,22 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .icon .t { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); font-size: calc(10 * var(--u)); }
 .icon.wait::after { content: ""; position: absolute; inset: 0; background: conic-gradient(transparent calc(var(--cd, .3) * 1turn), rgba(8, 9, 26, .68) 0); } .icon.wait .t { z-index: 1; bottom: auto; top: 50%; transform: translate(-50%, -50%); font-size: calc(13 * var(--u)); }
 
-.stage[data-off] .own { transform: translate(calc(max(22cqw, 104 * var(--u) + 12px) - 50%), calc(61cqh - 50%)); }
+.stage[data-off] .own { transform: translate(calc(max(.22 * var(--sw), 104 * var(--u) + 12px) - 50%), calc(61cqh - 50%)); }
 .stage[data-off] .own .bar { border-radius: 2px; } .stage[data-off] .own .hp { --f: var(--stock); } .stage[data-off] .own .t { opacity: 0; }
-.stage[data-off] .under { transform: translate(calc(50cqw - 50%), calc(var(--fy) + var(--off-cast) * var(--u))); } .stage[data-off] .under .bar { border-radius: 2px; }
-.stage[data-off] .buffs { transform: translate(calc(74.7cqw - 50%), calc(5.4cqh - 50%)); } .stage[data-off] .buffs .icon { border-radius: 2px; }
-.film[data-ch="0"] .stage[data-off] { --fu: -84; } .stage[data-off] .swing { opacity: 0; } .stage[data-off] .cds { display: flex; gap: calc(2 * var(--u)); transform: translate(calc(var(--off-bar) * 1cqw - 50%), calc(83cqh - 50%)); } .stage[data-off] .cds :is(.big, .small) { --s: 26; } .stage[data-off] .cds .icon { border-radius: 2px; }
+.stage[data-off] .under { transform: translate(calc(.5 * var(--sw) - 50%), calc(var(--fy) + var(--off-cast) * var(--u))); } .stage[data-off] .under .bar { border-radius: 2px; }
+.stage[data-off] .buffs { transform: translate(calc(.747 * var(--sw) - 50%), calc(var(--off-top, 5.4cqh) - 50%)); } .stage[data-off] .buffs .icon { border-radius: 2px; }
+.film[data-ch="0"] .stage[data-off] { --fu: -84; } .stage[data-off] .swing { opacity: 0; } .stage[data-off] .cds { display: flex; gap: calc(2 * var(--u)); transform: translate(calc(var(--off-bar) * .01 * var(--sw) - 50%), calc(83cqh - 50%)); } .stage[data-off] .cds :is(.big, .small) { --s: 26; } .stage[data-off] .cds .icon { border-radius: 2px; }
+
+/* ElvUI as it installs: your frame with your buffs over it, the action bars and the cast bar, all at the foot of the screen (eyes.json), drawn in the same order over the page's own controls */
+.stage[data-off="elvui"] { --ex: calc(.5 * var(--sw) - 216 * var(--u)); --ey: min(84cqh, 100cqh - 88px - 26 * var(--u)); --ec: calc(.5 * var(--sw) - 72 * var(--u)); }
+.stage[data-off="elvui"] .own { --w: 136; transform: translate(var(--ex), calc(var(--ey) - 50%)); } .stage[data-off="elvui"] .own .hp { --f: var(--elv, var(--grey)); } .stage[data-off="elvui"] .own .t { opacity: 1; } .stage[data-off="elvui"] :is(.bar, .icon) { border-radius: 0; }
+.stage[data-off="elvui"] .buffs { transform: translate(var(--ex), calc(var(--ey) - 100% - 22 * var(--u))); } .stage[data-off="elvui"] .cds { transform: translate(var(--ec), calc(var(--ey) - 100% - 4 * var(--u))); } .stage[data-off="elvui"] .cds :is(.big, .small) { --s: 22; } .stage[data-off="elvui"] .under { width: calc(142 * var(--u)); transform: translate(var(--ec), calc(var(--ey) + 9 * var(--u))); }
 
 /* how far your eyes go: the sum that slide 1 has, worked out from the layouts */
 .eyes { position: absolute; left: calc(var(--cx) + (var(--x-cd) + 3 * var(--s-big) + 20) * var(--u)); top: calc(var(--fy) + 8 * var(--u)); display: grid; justify-items: start; gap: 6px; transition: opacity .4s; }
 .eyes b { font: 700 clamp(3rem, 9.4svh, 6.5rem)/.8 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--mint); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; } .stage[data-off] .eyes b { color: var(--strawberry); } .eyes span { font-weight: 600; max-width: 12em; }
 .film:not([data-ch="0"]) .eyes { opacity: 0; } @media (max-width: 1000px), (max-aspect-ratio: 1/1) { .eyes { display: none; } }
-.sw { max-width: 100%; } .state { min-width: 0; } .state small { display: none; font-size: .8125rem; font-weight: 600; line-height: 1.2; } @media (max-width: 1000px), (max-aspect-ratio: 1/1) { .film[data-ch="0"] .state small { display: block; } }
+.sw { position: relative; max-width: 100%; text-align: center; } .sw small { display: none; margin-top: 6px; font-size: .8125rem; font-weight: 600; line-height: 1.2; } .film[data-ch="1"] .sw small { display: block; } @media (max-width: 1000px), (max-aspect-ratio: 1/1) { .film[data-ch="0"] .sw small { display: block; } }
 
 /* who walks up */
 .plate { position: absolute; left: 0; bottom: calc(25 * 2.2 * var(--u) + 12px); width: calc(150 * var(--u) * var(--big)); transform: translateX(-50%); transition: width .5s var(--ease); --p: calc(var(--u) * var(--big)); }
@@ -173,9 +180,9 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .lv .t { color: inherit; } .lv svg { width: 1.1em; height: 1.1em; fill: #fff; stroke: var(--ink); stroke-width: 2; paint-order: stroke; }
 .lv.game { right: auto; left: calc(100% + 5 * var(--p)); }
 .lv.elv { right: 0; bottom: calc(14 * var(--p)); transform: none; font-size: calc(11 * var(--p)); }
-.lv.elv, .film[data-ch="1"] .lv.game, .film:not([data-ch="1"]) .lv.big { display: none; }
-.film[data-ch="1"] .stage[data-off] .lv.elv { display: flex; } .film[data-ch="1"] .stage[data-off] .lv.big { display: none; }
-.film[data-ch="1"] .stage[data-off] .plate .bar { border-radius: 0; }
+.lv.elv, .film[data-ch="1"] .lv.game, .film:not([data-ch="1"]) .lv.big, .film[data-ch="1"] .stage[data-off] .lv.big { display: none; }
+.film[data-ch="1"] .stage[data-off="elvui"] .lv.elv, .film[data-ch="1"] .stage[data-off="game"] .lv.game { display: flex; }
+.film[data-ch="1"] .stage[data-off="elvui"] .plate .bar { border-radius: 0; }
 .film:not([data-ch="1"]) .stage[data-off] .plate { opacity: 0; }
 
 /* what lands on you */
@@ -195,23 +202,20 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .friend .body, .me .body { transition: filter .4s; } .flash .body { filter: brightness(1.35) drop-shadow(0 0 calc(10 * var(--u)) var(--mint)); }
 
 /* each chapter keeps on the screen what it talks about, and nothing else */
-.film:is([data-ch="1"], [data-ch="4"]) .own, .film:not([data-ch="0"]) :is(.under, .swing, .cds, .buffs), .film:is([data-ch="2"], [data-ch="3"], [data-ch="4"]) .them { opacity: 0 !important; }
+.film[data-ch="4"] .own, .film:not([data-ch="0"], [data-ch="1"]) :is(.under, .swing, .cds, .buffs), .film:is([data-ch="2"], [data-ch="3"], [data-ch="4"]) .them { opacity: 0 !important; }
 
 /* where your eyes go */
 .gaze { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
-.film[data-ch="0"] .stage[data-off] .gaze { opacity: .85; }
+.film:is([data-ch="0"], [data-ch="1"]) .stage[data-off]:not([data-look]) .gaze { opacity: .85; }
 
-/* the foot of the screen: one switch, nine classes */
+/* the foot of the screen: three screens, nine classes */
 .foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(clamp(12px, 2.4svh, 24px) + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 4px 44px; }
-.sw { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
-.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.sw i { flex: 0 0 auto; width: 48px; height: 28px; border-radius: 14px; background: var(--glass); box-shadow: 0 0 0 1px var(--hair) inset; position: relative; transition: background .2s; }
-.sw i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); transition: transform .25s var(--ease), background .2s; }
-.sw input:checked + i { background: var(--mint); } .sw input:checked + i::after { transform: translateX(20px); background: var(--ink); }
-.sw input:focus-visible + i { outline: 2px solid var(--mint-fg); outline-offset: 3px; }
-.sw .state { display: inline-block; min-width: min(10.6em, 60vw); }
+.seg { display: inline-flex; padding: 3px; border-radius: 22px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; }
+.seg label { position: relative; cursor: pointer; } .seg input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.seg span { display: flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 19px; font-weight: 700; font-size: .8125rem; white-space: nowrap; transition: background .2s, color .2s; }
+.seg input:checked + span { background: var(--mint); color: var(--ink); } .seg input:focus-visible + span { outline: 2px solid var(--mint-fg); outline-offset: 3px; }
 .row { display: flex; align-items: center; min-width: 0; }
-.row .lead { margin-right: 10px; white-space: nowrap; } .row .lead b { font-weight: 700; display: inline-block; min-width: 4.3em; }
+.row .lead { margin-right: 10px; white-space: nowrap; font-size: .8125rem; } .row .lead b { font-weight: 700; display: inline-block; min-width: 4.3em; }
 .row label { position: relative; width: 40px; height: 44px; cursor: pointer; }
 .row input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .mini { position: absolute; left: 50%; top: 50%; width: 13px; aspect-ratio: 300 / 660; transform: translate(-50%, -50%) rotate(38deg); transition: transform .3s var(--ease); }
@@ -221,16 +225,21 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .row input:focus-visible + .mini { outline: 2px solid var(--mint-fg); outline-offset: 5px; border-radius: 8px; }
 .film[data-ch="1"] #you, .film:not([data-ch="1"]) #foe, .film[data-ch="4"] #you { display: none; }
 
-/* chapter 1: 60 levels, and what each one means to you */
+/* chapter 1: six clues, and 60 levels with what each one means to you */
+.clues { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.clues button { position: relative; min-height: 52px; padding: 7px 10px 7px 20px; border-radius: 12px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; text-align: left; line-height: 1.25; }
+.clues button::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--k); transition: background .2s; } .clues small { display: block; font-size: .6875rem; line-height: 1.5; color: var(--dim); } .clues b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.clues button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--mint) inset; }
+.stage[data-look] :where(.own, .under, .swing, .cds, .buffs, .hits, .plate .bar, .plate .name, .lv) { opacity: .14; } .plate .bar, .plate .name, .lv, .hits { transition: opacity .3s; }
+.stage[data-look="class"] .plate :is(.bar, .name), .stage[data-look="level"] .lv, .stage[data-look="power"] .own, .stage[data-look="on"] .buffs, .stage[data-look="ready"] .cds, .stage[data-look="hits"] .hits { opacity: 1; }
 .levels { position: relative; height: 56px; }
 .ticks { position: absolute; left: 0; right: 0; top: 12px; height: 32px; display: grid; grid-template-columns: repeat(60, 1fr); gap: 1px; pointer-events: none; }
 .ticks i { background: var(--k); border-radius: 1px; transition: background .25s, transform .15s; } .ticks i.here { transform: scale(1.7, 1.35); box-shadow: 0 0 0 1px #000, 0 0 0 2px #fff; z-index: 1; border-radius: 2px; }
 .levels input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .levels:has(input:focus-visible) { outline: 2px solid var(--mint-fg); outline-offset: 4px; border-radius: 6px; }
-.verdict { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; } .verdict span:last-child { font-variant-numeric: tabular-nums; }
 
 /* chapter 2: seven schools and one antidote */
 .schools { display: flex; flex-wrap: wrap; gap: 8px; }
-.schools button { min-height: 44px; padding: 0 14px 0 12px; border-radius: 22px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.schools button { min-height: 44px; padding: 0 14px 0 12px; border-radius: 22px; background: var(--glass); color: var(--paper); box-shadow: 0 0 0 1px var(--hair) inset; font-weight: 600; font-size: .8125rem; display: inline-flex; align-items: center; gap: 8px; }
 .schools button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--n); box-shadow: 0 0 0 1px #000; } .schools button:active { transform: translateY(1px); }
 
 /* chapters 3 and 4: one key */
@@ -238,6 +247,16 @@ html:not(.both):not([data-theme="light"]) .world.d, html:not(.both)[data-theme="
 .key:active { transform: translateY(4px); box-shadow: 0 0 0 1px var(--hair) inset, 0 1px 0 #000; }
 .key .icon { --u: 1.6px; flex: 0 0 auto; } .key.dead .icon { filter: grayscale(1) brightness(.5); } .key small { display: block; font-size: .875rem; font-weight: 500; color: var(--dim); }
 .bag { list-style: none; margin-top: 14px; font-size: 1rem; } .bag li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; } .bag li.next { font-weight: 700; } .bag li.gone { opacity: .5; text-decoration: line-through; } .bag b { font-variant-numeric: tabular-nums; }
+
+/* eight things ElvUI doesn't do */
+.what a { text-underline-offset: .2em; text-decoration-thickness: 1px; pointer-events: auto; }
+.more { max-width: 1120px; margin: 0 auto; padding: clamp(72px, 14svh, 152px) clamp(16px, 4vw, 40px) 0; } .more > p { margin-top: 10px; font-size: 1.0625rem; }
+.more table { width: 100%; margin-top: 28px; border-collapse: collapse; } .more :is(th, td) { text-align: left; vertical-align: middle; font-weight: inherit; } .more thead th { padding: 0 0 12px; font-weight: 700; font-size: .8125rem; } .more thead th:last-child, .more td { width: 32%; }
+.more tbody tr { border-top: 1px solid var(--rule); } .more tbody tr:last-child { border-bottom: 1px solid var(--rule); } .more tbody th { display: flex; align-items: center; gap: 22px; padding: 11px 32px 11px 0; } .more td { padding: 11px 0; color: var(--fg-muted); }
+.more .w b { display: block; font: 700 1.1875rem/1.25 var(--font-display); letter-spacing: -.015em; } .more .w span { display: block; margin-top: 3px; text-wrap: pretty; } .more .small { margin-top: 16px; font-size: .9375rem; color: var(--fg-muted); max-width: 52em; }
+.g { --u: 1.5px; --s: 32; flex: 0 0 76px; height: 56px; display: grid; place-items: center; } .g .faded { opacity: .6; filter: saturate(.35); } .g .lv { position: static; transform: none; font-size: 24px; } .g .coin { font-size: 21px; color: var(--gold); }
+.tiny { display: grid; gap: 3px; width: 72px; } .tiny i { position: relative; height: 12px; border-radius: 6px; border: 1px solid #000; background: rgba(8, 9, 26, .82); overflow: hidden; } .tiny i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--f); transform: translateX(calc((var(--v) - 1) * 100%)); }
+.num { display: grid; justify-items: center; gap: 4px; } .num b { font-weight: 800; font-size: 23px; line-height: 1; color: var(--n); -webkit-text-stroke: .22em #000; paint-order: stroke fill; } html:not([data-theme="light"]) .g :is(.num b, .coin, .t) { -webkit-text-stroke: 0; }
 
 /* the slides, one row you push sideways */
 .slides { padding-top: clamp(72px, 14svh, 152px); } .slides-top { display: flex; align-items: flex-end; gap: 10px; max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); } .slides-top div { flex: 1; } .slides-top p { margin-top: 10px; }
@@ -265,17 +284,19 @@ details > div { padding: 0 0 22px; max-width: 46em; } details p + p, details p +
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; max-width: 1120px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 40px; font-size: .9375rem; color: var(--fg-muted); } footer a { display: inline-block; padding: 10px 0; }
 
 /* words on the right, screen on the left; under 900 px or on a tall screen, words on top and screen below */
-@media (min-width: 901px) and (min-aspect-ratio: 1/1) { .film:not([data-ch="0"]) .stage { --cx: 36cqw; --fy: 66cqh; } }
-.film[data-ch="1"] .stage { --fx: 0; --fu: -112; --big: 1.75; } .film[data-ch="2"] .stage { --hitx: 1.7; } .film[data-ch="1"] .hits { visibility: hidden; } .film[data-ch="4"] .stage { --u: clamp(1.15px, .23svh, 2.6px); }
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) { .film:not([data-ch="0"]) .stage { --cx: 36cqw; --fy: 66cqh; } .film[data-ch="1"] .stage { --cx: 34cqw; --sw: 68cqw; --off-top: 14cqh; } .film[data-ch="1"] .stage[data-off="game"] .under { transform: translate(calc(.5 * var(--sw) - 50%), calc(76cqh - 50%)); } }
+.film[data-ch="1"] .stage { --fx: 0; --fu: -112; --big: 1.5; --rise: .5; } .film[data-ch="2"] .stage { --hitx: 1.7; } .film[data-ch="4"] .stage { --u: clamp(1.15px, .23svh, 2.6px); }
+@media (min-width: 901px) and (max-width: 1240px) and (min-aspect-ratio: 1/1) { .film:is([data-ch="1"], [data-ch="4"]) .stage { --cx: 29cqw; --sw: 62cqw; } .film[data-ch="4"] .stage { --sx: .62; --sy: 1.5; } }
 @media (max-width: 1080px) { .foot { gap: 4px 28px; } .ask { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .foot { flex-direction: column; } }
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .stage { --u: clamp(.95px, min(.32vw, .165svh), 2.1px); --fx: -120; }
   .world.n { background-image: url(/bhud/art/night-tall.webp); background-image: image-set(url(/bhud/art/night-tall.avif) type("image/avif"), url(/bhud/art/night-tall.webp) type("image/webp")); background-position: 50% 30%; }
   .world.d { background-image: url(/bhud/art/day-tall.webp); background-image: image-set(url(/bhud/art/day-tall.avif) type("image/avif"), url(/bhud/art/day-tall.webp) type("image/webp")); background-position: 50% 30%; }
-  .film:not([data-ch="0"]) .stage { --fy: 77cqh; } .film[data-ch="1"] .stage { --fu: -84; --big: 1.25; --fx: 32; } .film[data-ch="2"] .stage { --hitx: 1.5; } .film[data-ch="4"] .stage { --fy: 78cqh; --sx: .66; --sy: 1.6; --u: clamp(1px, min(.3vw, .17svh), 2.4px); }
+  .film:not([data-ch="0"]) .stage { --fy: 77cqh; } .film[data-ch="1"] .stage { --fu: -70; --big: 1.25; --fx: 32; --fy: 70cqh; --rise: .3; } .film[data-ch="1"] .say { top: 76px; } .film[data-ch="1"] .stage[data-off="game"] .buffs { transform: translate(calc(100cqw - 100% - 12px), calc(62cqh - 50%)); } .film[data-ch="1"] .stage[data-off="game"] .under { transform: translate(calc(50cqw - 50%), calc(100cqh - 162px)); }
+  .stage[data-off="elvui"] { --ex: calc(50cqw - 143 * var(--u)); --ey: min(80cqh, 100cqh - 140px - 26 * var(--u)); --ec: calc(50cqw + var(--u)); } .film[data-ch="2"] .stage { --hitx: 1.5; } .film[data-ch="4"] .stage { --fy: 78cqh; --sx: .66; --sy: 1.6; --u: clamp(1px, min(.3vw, .17svh), 2.4px); }
   .veil.side { background: linear-gradient(rgba(var(--veil), .97), rgba(var(--veil), .9) 44%, rgba(var(--veil), .5) 54%, rgba(var(--veil), 0) 66%); }
-  .stage[data-off] .own { transform: translate(12px, calc(60cqh - 50%)) scale(.72); transform-origin: 0 50%; }
+  .stage[data-off="game"] .own { transform: translate(12px, calc(60cqh - 50%)) scale(.72); transform-origin: 0 50%; }
   .ch { justify-content: center; } .say { top: clamp(76px, 11svh, 140px); width: min(560px, 100%); }
 }
 @media (max-width: 600px) {
@@ -285,14 +306,22 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   h2 { font-size: 2rem; } .say > p { margin-top: 8px; font-size: 1rem; } .say .needs { margin-top: 6px; } .say .do { margin-top: 12px; }
   .schools button { padding: 0 11px 0 9px; } .key { min-height: 64px; } .bag { margin-top: 8px; } .line { padding-left: 14px; }
   .row .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .row label { width: calc((100vw - 32px) / 9); }
-  .film[data-ch="0"] .stage[data-off] { --fu: -104; } .stage[data-off] .cds { transform: translate(12px, calc(var(--fy) + 40 * var(--u))); } .stage[data-off] .buffs { transform: translate(calc(100cqw - 100% - 12px), calc(44cqh - 50%)); } .stage[data-off] .own { transform: translate(12px, calc(58cqh - 50%)) scale(.72); transform-origin: 0 50%; }
+  .film[data-ch="0"] .stage[data-off] { --fu: -104; } .stage[data-off="game"] .cds { transform: translate(12px, calc(var(--fy) + 40 * var(--u))); } .stage[data-off="game"] .buffs { transform: translate(calc(100cqw - 100% - 12px), calc(44cqh - 50%)); } .stage[data-off="game"] .own { transform: translate(12px, calc(58cqh - 50%)) scale(.72); transform-origin: 0 50%; }
 }
+@media (max-width: 700px) { .more thead { display: none; } .more tbody tr { display: block; padding: 16px 0; } .more tbody th { gap: 14px; padding: 0; align-items: flex-start; } .g { flex-basis: 64px; } .tiny { width: 62px; } .more td { display: block; width: auto; padding: 8px 0 0 78px; } .more td::before { content: "ElvUI: "; font-weight: 700; } }
 @media (max-width: 360px) { .brand span { font-size: .9375rem; } .top { gap: 8px; } }
-@media (max-width: 600px) and (max-height: 760px) { .film[data-ch="0"] .them { opacity: 0; } .stage { --rise: .3; } .what br { display: none; }
-  .film:not([data-ch="0"]) .row { display: none; } .film:is([data-ch="1"], [data-ch="4"]) .stage { --fy: 85cqh; } .film[data-ch="1"] .stage { --fu: -76; } .film:is([data-ch="2"], [data-ch="3"]) .stage { --fy: 78cqh; }
-  h2 { font-size: 1.625rem; } .say { top: 68px; } .say > p { font-size: .9375rem; margin-top: 4px; } .schools { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; } .schools button { padding: 0 4px; justify-content: center; font-size: .875rem; gap: 5px; } .bag { font-size: .9375rem; } .bag li { padding: 1px 0; } }
+@media (max-width: 600px) {
+  .clues { grid-template-columns: repeat(3, 1fr); } .clues button { min-height: 48px; padding: 5px 4px 5px 14px; } .clues button::before { left: 5px; } .clues b { font-size: .875rem; white-space: nowrap; } .clues small { letter-spacing: -.02em; white-space: nowrap; } .levels { height: 44px; } .ticks { top: 8px; height: 28px; } .film[data-ch="1"] .stage { --fu: -62; } .film[data-ch="1"] .say .needs { margin-top: 0; font-size: .8125rem; } .seg span { padding: 0 13px; }
+  .film[data-ch="1"] .stage[data-off] { --fx: 8; } .film[data-ch="0"] .stage[data-off="game"] .under { transform: translate(calc(50cqw - 50%), calc(100cqh - 162px)); }
+  .film[data-ch="1"] .stage[data-off="game"] .own { transform: translate(12px, calc(58cqh - 50%)) scale(.56); }
+}
+@media (max-width: 600px) and (max-height: 760px) { .film[data-ch="0"] .them { opacity: 0; } .film[data-ch="0"] .swing { display: none; } .film[data-ch="0"] .stage[data-off="game"] .cds { transform: translate(12px, calc(var(--fy) + 6 * var(--u))); } .stage { --rise: .3; } .what br { display: none; }
+  .film:not([data-ch="0"]) .row { display: none; } .film[data-ch="4"] .stage { --fy: 85cqh; } .film[data-ch="1"] .stage { --fy: 73cqh; } .film[data-ch="1"] .say { top: 64px; } .film[data-ch="1"] .say .needs { display: none; } .film:not([data-ch="0"]) .stage[data-off="elvui"] { --ey: calc(100cqh - 84px - 26 * var(--u)); } .film[data-ch="1"] .stage[data-off="game"] .under { transform: translate(calc(50cqw - 50%), calc(100cqh - 106px)); } .film:is([data-ch="2"], [data-ch="3"]) .stage { --fy: 78cqh; }
+  h2 { font-size: 1.625rem; } .say { top: 68px; } .say > p { font-size: .9375rem; margin-top: 4px; } .schools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .schools button { padding: 0 2px; justify-content: center; font-size: .625rem; letter-spacing: 0; gap: 4px; } .bag { font-size: .9375rem; } .bag li { padding: 1px 0; } }
 @media (max-height: 740px) and (min-aspect-ratio: 1/1) { .film[data-ch="0"] .stage[data-off] .them { opacity: 0; } }
-@media (max-width: 600px) and (max-height: 620px), (max-width: 360px) and (max-height: 700px) { .film[data-ch="0"] .stage[data-off] { --off-cast: 47; } .film .stage[data-off] .own { transform: translate(12px, calc(64.5cqh - 50%)) scale(.72); } .film .stage[data-off] .cds { transform: translate(12px, calc(var(--fy) + 22 * var(--u))); } .swing { display: none; } .film[data-ch="0"] .stage { --fy: 70cqh; } .open { padding-top: 58px; } .take { font-size: 2.5rem; } .what { margin-top: 6px; } #phone { font-size: .9375rem; } }
+@media (max-width: 345px) { .clues { grid-template-columns: repeat(3, minmax(0, 1fr)); } .clues button { padding-inline: 11px 2px; } .clues button::before { left: 4px; } .clues small { letter-spacing: -.05em; } .clues b { font-size: .75rem; letter-spacing: -.02em; } }
+@media (max-width: 600px) and (max-height: 620px) { .film[data-ch="1"] .stage { --fu: -40; --fx: 70; --rise: .1; } .film[data-ch="1"] .stage[data-off] { --fx: 40; } .film[data-ch="1"] .say { top: 58px; } .clues button { min-height: 40px; padding-block: 2px; } .levels { height: 36px; } .ticks { top: 4px; } }
+@media (max-width: 600px) and (max-height: 620px), (max-width: 360px) and (max-height: 700px) { .film[data-ch="0"] .stage[data-off] { --off-cast: 47; } .film .stage[data-off="game"] .own { transform: translate(12px, calc(64.5cqh - 50%)) scale(.72); } .film[data-ch="0"] .sw small { display: none; } .film[data-ch="0"] .stage[data-off="game"] .under { transform: translate(calc(50cqw - 50%), calc(100cqh - 138px)); } .swing { display: none; } .film[data-ch="0"] .stage { --fy: 70cqh; } .open { padding-top: 58px; } .take { font-size: 2.5rem; } .what { margin-top: 6px; } #phone { font-size: .9375rem; } }
 /* without scripts: one still screen, then the words one under the other */
 html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; max-width: 1120px; padding: 40px clamp(16px, 4vw, 40px); justify-content: flex-start; } html:not(.js) .say { position: static; } html:not(.js) .sw { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
@@ -325,7 +354,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
 <main class="reel">
   <section class="open">
     <h1><span class="name-of">BonhommeHUD</span> <span class="take"><span>Look less.</span> <span>Live longer.</span></span></h1>
-    <p class="what">A free heads&#8209;up display for World of&nbsp;Warcraft:&nbsp;Forever.</p>
+    <p class="what">A free HUD for World of&nbsp;Warcraft:&nbsp;Forever. It does <a href="#more">eight things ElvUI doesn&#8217;t</a>.</p>
     <div class="install" id="install">
       <p id="phone" hidden>Open this page on the computer that has the game.</p>
       <section class="way" id="mac" aria-label="On a Mac">
@@ -340,21 +369,10 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     </div>
   </section>
 
-  <section class="ch" id="run" data-n="1"><div class="say">
-    <h2>Know who to run from.</h2>
-    <p class="yes">The level wears the colour of the fight. A red skull means run.</p>
-    <p class="no">ElvUI, out of the box, paints a level it can&#8217;t read the same grey as an easy kill.</p>
-    <div class="do js-only">
-      <p class="verdict"><span id="verdict"></span><span id="who"></span></p>
-      <div class="levels"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="level" min="1" max="60" value="60" aria-label="Level of the player who walks up"></div>
-      <p id="greys"></p>
-    </div>
-    <p class="needs">You are level 18. Needs ElvUI.</p>
-  </div></section>
-
   <section class="ch" id="hits" data-n="2"><div class="say">
     <h2>Know what&#8217;s killing you.</h2>
     <p class="yes">Every hit wears the colour of its school. A heal is always mint.</p>
+    <p class="elv">ElvUI leaves this text to the game: off, and when it&#8217;s on, one purple for every spell.</p>
     <p class="no">The game keeps this text off. Turned on, it paints every spell the same purple.</p>
     <div class="do js-only schools" id="schools" role="group" aria-label="Take a hit"></div>
     <p class="needs">Works without ElvUI.</p>
@@ -363,6 +381,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   <section class="ch" id="drink" data-n="3"><div class="say">
     <h2>Know what to drink.</h2>
     <p class="yes">One key holds the strongest potion you carry.</p>
+    <p class="elv">On ElvUI&#8217;s bars too, a button holds one potion. When it runs out, the better ones stay in your bag.</p>
     <p class="no">A button holds one potion. When it runs out, the better ones stay in your bag.</p>
     <div class="do js-only">
       <button class="key" type="button" id="potion"><span class="icon" style="--k:var(--run)"><svg aria-hidden="true"><use href="#flask"/></svg></span><span><span id="potion-now"></span><small id="potion-next"></small></span></button>
@@ -374,11 +393,24 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   <section class="ch" id="bless" data-n="4"><div class="say">
     <h2>Know who to bless.</h2>
     <p class="yes">A faded icon marks the friend without your blessing. One key goes round the group.</p>
+    <p class="elv">ElvUI shows the blessings a friend has. Its setting for a missing one is not there in Forever.</p>
     <p class="no">The game shows the blessings a friend has, never the one that&#8217;s missing.</p>
     <div class="do js-only">
       <button class="key" type="button" id="blessing"><span class="icon" style="--k:var(--paladin)"><svg aria-hidden="true"><use id="bless-icon" href="#might"/></svg></span><span><span id="bless-now"></span><small id="bless-next"></small></span></button>
     </div>
     <p class="needs">For paladins, between fights, in the English game. The icon needs ElvUI. Tested, not yet seen in the game.</p>
+  </div></section>
+
+  <section class="ch" id="run" data-n="1"><div class="say">
+    <h2>Know when to run.</h2>
+    <p class="yes">Their level is one clue of six. Two stand on them, four right around you.</p>
+    <p class="elv">ElvUI starts yours at the bottom of the screen. A level it isn&#8217;t told is grey, like an easy kill.</p>
+    <p class="no">The game spreads yours from edge to edge. A skull alone says they are far above you.</p>
+    <div class="do js-only">
+      <div class="clues" id="clues" role="group" aria-label="Six clues. Press one to see where it stands"></div>
+      <div class="levels"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="level" min="1" max="60" value="60" aria-label="Level of the player who walks up"></div>
+    </div>
+    <p class="needs">You are level 18. Their large level needs ElvUI.</p>
   </div></section>
 </main>
 
@@ -390,7 +422,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     <div class="at them" id="them">
       <div class="body"><svg><use href="#pill"/></svg><svg class="grass"><use href="#blades"/></svg></div>
       <div class="plate"><span class="name t" id="foe-name">Some Druid</span><span class="bar"><i></i></span>
-        <span class="lv game" style="--k:var(--run)"><svg><use href="#skull"/></svg></span>
+        <span class="lv game" id="lv-game" style="--k:var(--run)"><svg><use href="#skull"/></svg><span class="t"></span></span>
         <span class="lv big" id="lv-big"><svg><use href="#skull"/></svg><span class="t">??</span></span>
         <span class="lv elv" id="lv-elv"><span class="t">??</span></span></div>
     </div>
@@ -408,12 +440,31 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   </div>
   <p class="eyes js-only"><b id="far">0.4</b><span>screen widths for your eyes to travel</span></p>
   <div class="foot">
-    <label class="sw"><input type="checkbox" role="switch" id="hud" checked aria-label="BonhommeHUD"><i></i><span class="state"><span class="yes">With BonhommeHUD</span><span class="no" id="without">The game alone</span><small><b id="far-too">0.4</b> screen widths of eye travel</small></span></label>
+    <div class="sw js-only"><div class="seg" id="ui" role="radiogroup" aria-label="Whose screen"><label><input type="radio" name="ui" value="game"><span>The game</span></label><label><input type="radio" name="ui" value="elvui"><span>ElvUI</span></label><label><input type="radio" name="ui" value="bhud" checked><span>BonhommeHUD</span></label></div><small><b id="far-too">0.4</b> screen widths of eye travel</small></div>
     <div class="row" id="you" role="radiogroup" aria-labelledby="you-label"><span class="lead js-only" id="you-label">You: <b id="you-name">Priest</b></span></div>
     <div class="row" id="foe" role="radiogroup" aria-labelledby="foe-label"><span class="lead js-only" id="foe-label">Them: <b id="them-name">Druid</b></span></div>
   </div>
 </div>
 </div>
+
+<section class="more" id="more" aria-labelledby="more-h">
+  <h2 id="more-h">Eight things ElvUI doesn&#8217;t do.</h2>
+  <p>Six of them work without it.</p>
+  <table>
+    <thead><tr><th scope="col">BonhommeHUD</th><th scope="col">ElvUI</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="tiny"><i style="--f:var(--priest);--v:.71"></i><i style="--f:var(--mana);--v:.82"></i><i style="--f:var(--gold);--v:.6"></i></span></span><span class="w"><b>Bars that follow your feet</b> <span>Health, mana, cast and swing stay under your character as you zoom.</span></span></th><td>They stay where you drag them.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="num"><b style="--n:#00A2FF">-96</b><b style="--n:#45E0A8">+88</b></span></span><span class="w"><b>Hits in their own colour</b> <span>Frost is blue, shadow is violet, and a heal is always mint.</span></span></th><td>The game&#8217;s text, in the game&#8217;s colours.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--run)"><svg><use href="#flask"/></svg></span></span><span class="w"><b>One key for the best you carry</b> <span>Potion, bandage, food. After each fight it picks the strongest you have left.</span></span></th><td>One button holds one item.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--mint)"><svg><use href="#shield"/></svg></span></span><span class="w"><b>Shield whoever you point at</b> <span>For priests. It lands on your friend, and your enemy stays your target.</span></span></th><td>You write the macro yourself.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon" style="--k:var(--mana)"><svg><use href="#wisdom"/></svg></span></span><span class="w"><b>One key for every blessing</b> <span>For paladins. Each press blesses the next friend who has none from you.</span></span></th><td>Nothing like it.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="t coin">2s&#8201;30</span></span><span class="w"><b>What it usually costs</b> <span>On an item&#8217;s tooltip: today&#8217;s auction price beside the other days you looked.</span></span></th><td>No auction prices.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="icon faded" style="--k:var(--paladin)"><svg><use href="#might"/></svg></span></span><span class="w"><b>The buff a friend is missing</b> <span>For priests and paladins. A faded icon beside the friend, in a fight too. Needs ElvUI.</span></span></th><td>Only the buffs they have.</td></tr>
+      <tr><th scope="row"><span class="g" aria-hidden="true"><span class="lv" style="--k:var(--run)"><svg><use href="#skull"/></svg><span class="t">??</span></span></span><span class="w"><b>A level you can&#8217;t misread</b> <span>Large, in the colour of the fight, and red when the game won&#8217;t tell it. Needs ElvUI.</span></span></th><td>Grey when the game won&#8217;t tell it, like an easy kill.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Checked in the code of ElvUI 16.04, as it installs. The bars, the prices, the missing buff and the blessing key pass their tests, and still wait to be seen in the running game.</p>
+</section>
 
 <section class="slides" id="slides" aria-labelledby="slides-h">
   <div class="slides-top"><div><h2 id="slides-h">Show a friend.</h2><p>Eight drawings. Open one to save it.</p></div><button type="button" class="arrow js-only" id="prev" aria-label="Earlier slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arrow js-only" id="next" aria-label="More slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -525,9 +576,9 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     ['Hunter', 'Aimed Shot', 'Ranged', 'physical'], ['Mage', 'Frostbolt', 'Wand', 'frost'], ['Warlock', 'Shadow Bolt', 'Wand', 'shadow'], ['Priest', 'Mind Blast', 'Wand', 'shadow']];
   // colour of the number, and of its edge (half as bright): Text.lua. gameSpell and gameBlow are the game's own two
   var SCHOOL = /* palette-check-ignore-start: the add-on's school colours (Text.lua) and the game's own two */ {"physical": ["#FF9300", "#7F4900"], "holy": ["#FFE680", "#7F7340"], "fire": ["#F5232B", "#7A1115"], "nature": ["#8FD400", "#476A00"], "frost": ["#00A2FF", "#00517F"], "shadow": ["#8B5CF6", "#452E7B"], "arcane": ["#FF2F92", "#7F1749"], "heal": ["#45E0A8", "#7F7340"], "gameSpell": ["#C94DD9", "#000000"], "gameBlow": ["#FF1A1A", "#000000"], "gameHeal": ["#1AFF1A", "#000000"]} /* palette-check-ignore-end */;
-  var film = $('film'), stage = $('stage'), hud = $('hud'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  var film = $('film'), stage = $('stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
   var ch = 0, you = 8, foe = 0, life = 621, LIFE = 874;
-  var off = function () { return !hud.checked; };
+  var FAR = { game: '1.4', elvui: '1.0', bhud: '0.4' }, by = 'bhud', off = function () { return by !== 'bhud'; };      // whose screen: the game's, ElvUI's out of the box, or this one
 
   function row(id, chosen, pick) {
     CLASS.forEach(function (c, i) {
@@ -544,7 +595,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     $('own').lastElementChild.style.setProperty('--f', 'var(--' + (c[4] || 'mana') + ')');
     $('you-name').textContent = c[0]; $('swing-name').textContent = c[2]; $('cast-name').textContent = c[1]; $('under').style.opacity = c[1] ? '' : 0;
   }
-  function walk(i) { foe = i; stage.style.setProperty('--foe', 'var(--' + CLASS[i][0].toLowerCase() + ')'); $('them-name').textContent = CLASS[i][0]; $('foe-name').textContent = 'Some ' + CLASS[i][0]; look(); }
+  function walk(i) { foe = i; stage.style.setProperty('--foe', 'var(--' + CLASS[i][0].toLowerCase() + ')'); $('them-name').textContent = CLASS[i][0]; $('foe-name').textContent = 'Some ' + CLASS[i][0]; clues(); }
 
   /* ---- the level rule: the game's own (GetDifficultyColor), and what ElvUI makes of a level it is not told ---- */
   var OWN = 18;
@@ -553,15 +604,32 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   function told(l) { return l - OWN < 10; }
   function bhud(l) { return told(l) ? colour(l) : 'run'; }
   function elvui(l) { var c = told(l) ? colour(l) : 'grey'; return c === 'fair' ? 'elvfair' : c; }
-  var WORD = { grey: 'Leave them', easy: 'Easy', fair: 'Fair fight', elvfair: 'Fair fight', hard: 'Bring a friend', run: 'Run' };
-  function look() {
-    var l = +$('level').value, rule = off() ? elvui : bhud, k = rule(l), n = 0, big = $('lv-big'), elv = $('lv-elv');
-    big.style.setProperty('--k', 'var(--' + bhud(l) + ')'); big.lastElementChild.textContent = told(l) ? l : '??'; big.firstElementChild.style.display = told(l) ? 'none' : '';
-    elv.style.setProperty('--k', 'var(--' + elvui(l) + ')'); elv.firstElementChild.textContent = told(l) ? l : '??';
-    Array.prototype.forEach.call($('ticks').children, function (t, i) { var c = rule(i + 1); if (c === 'grey') n++; t.style.setProperty('--k', 'var(--' + c + ')'); t.className = i + 1 === l ? 'here' : ''; });
-    $('verdict').textContent = off() && !told(l) ? 'Reads as: leave them' : WORD[k]; $('who').textContent = 'Level ' + l;
-    $('level').setAttribute('aria-valuetext', 'Level ' + l + ', ' + (told(l) ? 'shown as ' + l : 'shown as two question marks') + ': ' + $('verdict').textContent);
-    $('greys').textContent = n + ' of 60 levels look like an easy kill.';
+    function look() {
+    var l = +$('level').value, rule = by === 'elvui' ? elvui : bhud, big = $('lv-big'), elv = $('lv-elv'), own = $('lv-game'), text = told(l) ? String(l) : '??';
+    [[big, bhud(l)], [elv, elvui(l)], [own, bhud(l)]].forEach(function (p) { p[0].style.setProperty('--k', 'var(--' + p[1] + ')'); p[0].lastElementChild.textContent = p[0] === own && !told(l) ? '' : text; });
+    [big, own].forEach(function (e) { e.firstElementChild.style.display = told(l) ? 'none' : ''; });
+    Array.prototype.forEach.call($('ticks').children, function (t, i) { t.style.setProperty('--k', 'var(--' + rule(i + 1) + ')'); t.className = i + 1 === l ? 'here' : ''; });
+    $('level').setAttribute('aria-valuetext', 'Level ' + l + ', ' + (told(l) ? 'shown as ' + l : by === 'game' ? 'shown as a skull' : by === 'elvui' ? 'shown as two grey question marks' : 'shown as a skull and two red question marks'));
+    clue('level', told(l) ? 'Level ' + l : by === 'game' ? 'Skull' : by === 'elvui' ? 'Grey ??' : 'Skull, ??', 'var(--' + rule(l) + ')');
+  }
+
+  /* ---- six clues, each said as this screen says it. Press one and the screen keeps that one alone ---- */
+  var CLUES = [['class', 'Their class'], ['level', 'Their level'], ['power', 'Health, mana'], ['on', 'On you'], ['ready', 'Ready'], ['hits', 'Hitting you']], cells = {}, held = '';
+  function clue(id, text, colour) { var c = cells[id]; if (c.lastElementChild.textContent !== text) c.lastElementChild.textContent = text; c.style.setProperty('--k', colour); }
+  function spot(id) { if (id) stage.setAttribute('data-look', id); else stage.removeAttribute('data-look'); }
+  function hold(id) { held = held === id ? '' : id; Object.keys(cells).forEach(function (k) { cells[k].setAttribute('aria-pressed', String(k === held)); }); spot(held); }
+  CLUES.forEach(function (c) {
+    var b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.appendChild(el('small', '', c[1])); b.appendChild(el('b')); cells[c[0]] = b;
+    b.onclick = function () { hold(c[0]); }; b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') spot(c[0]); }); b.addEventListener('pointerleave', function () { spot(held); });
+    $('clues').appendChild(b);
+  });
+  function clues() {
+    var school = CLASS[foe][3], blow = school === 'physical';
+    clue('class', CLASS[foe][0], 'var(--foe)');
+    clue('power', $('hp-share').textContent + ', 82%', by === 'game' ? 'var(--stock)' : by === 'elvui' ? 'var(--elv)' : 'var(--you)');
+    clue('on', 'Shield, curse', 'var(--gold)');
+    clue('ready', '5 of 6', 'var(--mint)');
+    clue('hits', off() ? 'Not said' : blow ? 'Weapons' : school.charAt(0).toUpperCase() + school.slice(1), off() ? 'transparent' : SCHOOL[school][0]);
   }
 
   /* ---- numbers that land on you: sizes, places and times from Text.lua ---- */
@@ -582,7 +650,8 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     if (!e.animate || still.matches) { e.style.transform = at(0, -20 - (slot % 3) * 26, 1); setTimeout(function () { e.remove(); }, 1900); return; }
     e.animate([{ transform: at(0, 20, crit ? 1.4 : 1), opacity: 1 }, { transform: at(0, 6, 1), opacity: 1, offset: .095 }, { transform: at(side * 8, -88, 1), opacity: 1, offset: .684 }, { transform: at(side * 12, -136, 1), opacity: 0 }], { duration: 1900 }).onfinish = function () { e.remove(); };
   }
-  function health(v) { life = Math.max(1, Math.min(LIFE, Math.round(v))); $('hp').style.setProperty('--v', life / LIFE); $('hp-now').textContent = life; $('hp-share').textContent = Math.round(life / LIFE * 100) + '%'; }
+  function health(v) { life = Math.max(1, Math.min(LIFE, Math.round(v))); $('hp').style.setProperty('--v', life / LIFE); $('hp-now').textContent = life; $('hp-share').textContent = Math.round(life / LIFE * 100) + '%';
+    var s = life / LIFE, k = Math.max(0, 2 * s - 1), c = function (x) { return Math.round(255 * x); }; film.style.setProperty('--elv', 'rgb(' + [c(1 - .69 * k), c(s < .5 ? 2 * s : 1 - .69 * k), c(.31 * k)] + ')'); clues(); }      // ElvUI's own bar: grey when full, yellow at half, red at the end
   function hurt(n, school, crit) { land('-' + n, school, false, crit); health(life - n); }
   function heal(n) { land('+' + n, 'holy', true); health(life + n); }
 
@@ -598,7 +667,7 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     $('swing-t').textContent = ((SWING - now % SWING) / 1000).toFixed(1); $('cd').style.setProperty('--cd', 1 - wait / 8000); $('cd-t').textContent = Math.ceil(wait / 1000); $('buff-t').textContent = Math.ceil(30 - now / 1000 % 30); $('bad-t').textContent = Math.ceil(12 - now / 1000 % 12);
     if (c < lastCast && ch < 3) heal(96 + turn % 4 * 7);
     lastCast = c;
-    if (now - last > EVERY && (ch === 0 || ch === 2)) { last = now; turn++; hurt(turn % 5 ? 41 + turn * 17 % 38 : 124, ch === 2 ? order[turn % 7] : CLASS[foe][3], turn % 5 === 0); }
+    if (now - last > EVERY && ch < 3) { last = now; turn++; hurt(turn % 5 ? 41 + turn * 17 % 38 : 124, ch === 2 ? order[turn % 7] : CLASS[foe][3], turn % 5 === 0); }
   }
   function wind() {
     var on = seen && !d.hidden && !still.matches;
@@ -649,33 +718,32 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
     has[n] = true; GROUP[n].e.classList.add('flash'); setTimeout(function () { GROUP[n].e.classList.remove('flash'); }, 450); group(); say('Blessing of ' + GROUP[n][2] + ' on ' + GROUP[n][0] + '.');
   };
 
-  /* ---- where your eyes go in the game alone: from you to each thing you check ---- */
+  /* ---- where your eyes go with the bars where the game or ElvUI has them: from you to each thing you check ---- */
   function gaze() {
-    var s = stage.getBoundingClientRect(), from = [s.width / 2, $('me').getBoundingClientRect().top - s.top - 40], pts = [];
+    var s = stage.getBoundingClientRect(), m = $('me').getBoundingClientRect(), from = [m.left - s.left, m.top - s.top - 40], pts = [];
     ['own', 'under', 'buffs', 'cds'].forEach(function (id) { var r = $(id).getBoundingClientRect(); pts.push([r.left - s.left + r.width / 2, r.top - s.top + r.height / 2]); });
     $('gaze').firstElementChild.setAttribute('d', pts.map(function (p) { return 'M' + from.map(Math.round).join(' ') + 'L' + p.map(Math.round).join(' '); }).join(''));
   }
 
-  function settled(f) { var run = []; ['own', 'under', 'buffs', 'cds'].forEach(function (id) { if ($(id).getAnimations) run = run.concat($(id).getAnimations()); }); Promise.all(run.map(function (a) { return a.finished.catch(function () {}); })).then(function () { if (off() && !ch) f(); }); }
+  function settled(f) { var run = []; ['own', 'under', 'buffs', 'cds'].forEach(function (id) { if ($(id).getAnimations) run = run.concat($(id).getAnimations()); }); Promise.all(run.map(function (a) { return a.finished.catch(function () {}); })).then(function () { if (off() && ch < 2) f(); }); }
 
   /* ---- the switch, the chapters, the rows ---- */
   function turned() {
-    stage.toggleAttribute('data-off', off()); $('far').textContent = $('far-too').textContent = off() ? '1.4' : '0.4';
-    $('without').textContent = ch === 1 ? 'ElvUI alone' : 'The game alone';
-    look(); shelf(); group(); box.textContent = '';
-    if (off() && !ch) settled(gaze);
+    film.setAttribute('data-ui', by); if (off()) stage.setAttribute('data-off', by); else stage.removeAttribute('data-off'); $('far').textContent = $('far-too').textContent = FAR[by];
+    look(); clues(); shelf(); group(); box.textContent = '';
+    if (off() && ch < 2) settled(gaze);
   }
   function enter(n) {
     if (n === ch) return;
     if (ch === 4) dress(you);
-    ch = n; film.setAttribute('data-ch', n);
+    ch = n; film.setAttribute('data-ch', n); if (held) hold(held);
     if (n === 3) fill(); else if (life < LIFE * .5) health(621);
     if (n === 4) { has = [true]; dress(4, true); }
     turned(); wind();
   }
   row('you', you, dress); row('foe', foe, walk);
   for (var i = 0; i < 60; i++) $('ticks').appendChild(el('i'));
-  $('level').oninput = look; hud.onchange = turned;
+  $('level').oninput = look; $('ui').addEventListener('change', function (e) { by = e.target.value; turned(); });
   order.concat('heal').forEach(function (s) {
     var b = el('button', '', s === 'heal' ? 'Heal' : s.charAt(0).toUpperCase() + s.slice(1)); b.type = 'button'; b.style.setProperty('--n', SCHOOL[s][0]);
     b.onclick = function () { turn++; if (s === 'heal') heal(96); else hurt(60 + turn * 13 % 40, s); }; $('schools').appendChild(b);
@@ -683,13 +751,13 @@ html:not(.js) .stage { position: relative; } html:not(.js) .ch { height: auto; m
   stage.addEventListener('keydown', function (e) {      // the action bar's own keys, while you are on the screen
     var k = +e.key; if (k >= 1 && k <= 9 && !e.ctrlKey && !e.metaKey && !e.altKey) { var r = d.querySelectorAll(ch === 1 ? '#foe input' : '#you input')[k - 1]; if (r.offsetParent) { r.checked = true; r.onchange(); r.focus(); } }
   });
-  fill(); health(621); has = [true]; dress(you); walk(foe); turned();
+  by = (d.querySelector('#ui input:checked') || { value: 'bhud' }).value; fill(); health(621); has = [true]; dress(you); walk(foe); turned();
   if ('IntersectionObserver' in window) {
     var mid = new IntersectionObserver(function (all) { all.forEach(function (x) { if (x.isIntersecting) enter(+x.target.getAttribute('data-n') || 0); }); }, { rootMargin: '-50% 0px -50% 0px' });
     Array.prototype.forEach.call(d.querySelectorAll('.open, .ch'), function (s) { mid.observe(s); });
     new IntersectionObserver(function (all) { seen = all[all.length - 1].isIntersecting; wind(); }).observe(film);
   }
-  d.addEventListener('visibilitychange', wind); still.addEventListener('change', wind); addEventListener('resize', function () { if (off() && !ch) gaze(); });
+  d.addEventListener('visibilitychange', wind); still.addEventListener('change', wind); addEventListener('resize', function () { if (off() && ch < 2) gaze(); });
   wind();
 
   /* ---- ask it: the add-on's own answers, as its tests heard them ---- */
