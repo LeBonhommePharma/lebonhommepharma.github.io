@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-25T12:23:52.022Z",
+  "builtAt": "2026-12-25T18:21:48.474Z",
   "cities": [
     {
       "city": "quebec",
@@ -39,7 +39,7 @@
           "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
           "start": "20261224",
           "end": "20270319",
-          "modified": "Wed, 23 Dec 2026 23:30:22 GMT"
+          "modified": "Thu, 24 Dec 2026 23:30:36 GMT"
         },
         {
           "id": "STLévis",
@@ -52,7 +52,7 @@
           "end": "20270307"
         }
       ],
-      "build": "162f65bfc59ccbe2"
+      "build": "dd4744013b5d2775"
     },
     {
       "city": "montreal",
