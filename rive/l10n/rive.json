@@ -1,7 +1,7 @@
 {
   "en": {
-    "whereTo": "Where to",
-    "destLead": "From here. Fastest first, with the minute gap.",
+    "whereTo": "Where to?",
+    "destLead": "A place, a stop or a route number.",
     "elsewhere": "Schedule somewhere else",
     "elsewhereLead": "Type a stop you are not at. Official times. Free.",
     "from": "From",
@@ -21,7 +21,7 @@
     "searchTrip": "Find a trip",
     "licenseLine": "Rive, Apache License 2.0.",
     "chooseLine": "Choose a route",
-    "lineLead": "After choosing a destination, pick a nearby route number or colour.",
+    "lineLead": "Routes that pass near your starting point, and their next departures.",
     "nearbyGps": "Stops near you",
     "nearbyDeparture": "Stops near your starting point",
     "bikeNearby": "A bike nearby",
@@ -39,10 +39,13 @@
     "helpShort": "Help",
     "dayShort": "Day",
     "nightShort": "Night",
-    "pitchLabel": "3D view: heights and underground routes"
+    "pitchLabel": "3D view: heights and underground routes",
+    "clearDestination": "Clear the destination",
+    "clearStop": "Clear the stop",
+    "grabLabel": "Make the panel larger or smaller"
   },
   "en-GB": {
-    "whereTo": "Where to",
+    "whereTo": "Where to?",
     "elsewhere": "Timetable elsewhere",
     "elsewhereLead": "Type a stop you are not at. Official times. Free.",
     "from": "From",
@@ -63,7 +66,7 @@
     "licenseLine": "Rive, Apache License 2.0."
   },
   "fr": {
-    "whereTo": "Où vas-tu",
+    "whereTo": "Où vas-tu ?",
     "elsewhere": "Horaire ailleurs",
     "elsewhereLead": "Tape un arrêt où tu n'es pas. Horaires officiels. Gratuit.",
     "from": "De",
@@ -82,9 +85,9 @@
     "close": "Fermer",
     "searchTrip": "Chercher un trajet",
     "licenseLine": "Rive, licence Apache 2.0.",
-    "destLead": "Ta destination, les trajets possibles, et les prochains départs.",
+    "destLead": "Un lieu, un arrêt ou un numéro de ligne.",
     "chooseLine": "Choisir une ligne",
-    "lineLead": "Après la destination, choisis le numéro ou la couleur près d’ici.",
+    "lineLead": "Les lignes qui passent près du départ, et leurs prochains passages.",
     "nearbyGps": "Les arrêts autour de toi",
     "nearbyDeparture": "Les arrêts autour du départ",
     "bikeNearby": "Un vélo à proximité",
@@ -102,10 +105,13 @@
     "helpShort": "Aide",
     "dayShort": "Jour",
     "nightShort": "Nuit",
-    "pitchLabel": "Vue 3D : hauteurs et souterrain"
+    "pitchLabel": "Vue 3D : hauteurs et souterrain",
+    "clearDestination": "Effacer la destination",
+    "clearStop": "Effacer l’arrêt",
+    "grabLabel": "Agrandir ou réduire la fiche"
   },
   "fr-CA": {
-    "whereTo": "Où vas-tu",
+    "whereTo": "Où vas-tu ?",
     "elsewhere": "Horaire ailleurs",
     "elsewhereLead": "Entre un arrêt où tu n'es pas. Horaires officiels. Gratuit.",
     "from": "De",

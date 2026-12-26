@@ -1,6 +1,6 @@
 /* Le Bonhomme Pharma palette, verified 2026-09-06 against the supplied
    Color and type pairings.zip and the site's canonical tokens.css.
-   Only colors are adapted here; Rive's type and layout stay intact.
+   Only colors are adapted here; type and layout are in index.html and polish.css.
    Agency route colors remain data-driven and are not brand colors. */
 :root {
   --brand-ink: #08091A;
