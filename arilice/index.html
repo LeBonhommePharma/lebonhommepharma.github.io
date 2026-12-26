@@ -615,6 +615,7 @@ function merge(a, b) {
   for (const k in y.lit) { const p = x.lit[k] || '', q = y.lit[k]; let s = ''; for (let i = 0; i < max(p.length, q.length); i++) s += p[i] === '1' || q[i] === '1' ? '1' : '0'; out.lit[k] = s; }
   for (const k in y.done) out.done[k] = max(x.done[k] || 0, y.done[k]);
   for (const k in y.plays) out.plays[k] = max(x.plays[k] || 0, y.plays[k]);
+  out.orn = out.orn.map(o => { const q = y.orn.find(q2 => same(q2, o)); return q && q.g > o.g ? { ...o, g: q.g } : o; });      // the newer place, the richer grade
   for (const o of y.orn) if (!out.orn.some(q => same(q, o))) { out.orn.push(o); out.gifts = out.gifts.filter(q => !same(q, o)); }
   for (const o of y.gifts) if (!out.orn.some(q => same(q, o)) && !out.gifts.some(q => same(q, o))) out.gifts.push(o);
   return out;
@@ -631,12 +632,12 @@ function mirror(write, gap) {
   return { put(text, now) { next = text; if (now) { clearTimeout(timer); timer = 0; go2(); } else if (!busy) later(last + wait - Date.now()); } };
 }
 const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
-const kept = { here: false, base: false, claude: '', stamp: -9 };   // which places have confirmed that they hold the tree
+const kept = { here: false, base: false, at: 0, claude: '', stamp: -9 };   // which places have confirmed that they hold the tree
 let toBase = null, toClaude = null, toTab = null;
 
-let written = '';
+let written = ''; const body = () => JSON.stringify({ ...save, at: 0 });
 function store(now = false) {                                 // call it after every change
-  const body = JSON.stringify({ ...save, at: 0 }); if (body !== written) { written = body; save.at = max(Date.now(), save.at + 1); }   // the time of the change, not of the writing
+  const b = body(); if (b !== written) { written = b; save.at = max(Date.now(), save.at + 1); }   // the time of the change, not of the writing
   const text = JSON.stringify(save);
   try { localStorage.setItem(KEY, text); kept.here = localStorage.getItem(KEY) === text; } catch (e) { kept.here = false; }
   if (toBase) toBase.put(text, now); if (toTab) toTab.put(text, false); if (toClaude) toClaude.put(text, now);
@@ -651,7 +652,7 @@ function openBase() {                                         // the browser's d
     q.onsuccess = () => {
       const d = q.result, get = d.transaction('tree').objectStore('tree').get('save'); get.onerror = () => no(get.error);
       get.onsuccess = () => {
-        toBase = mirror(text => new Promise((y, n) => { const t = d.transaction('tree', 'readwrite'); t.objectStore('tree').put(text, 'save'); t.oncomplete = () => { kept.base = true; y(); }; t.onerror = t.onabort = () => n(t.error); }), 60); ok(read(get.result));
+        toBase = mirror(text => new Promise((y, n) => { const t = d.transaction('tree', 'readwrite'); t.objectStore('tree').put(text, 'save'); t.oncomplete = () => { kept.base = true; kept.at = JSON.parse(text).at; y(); }; t.onerror = t.onabort = () => { kept.base = false; n(t.error); }; }), 60); ok(read(get.result));
       };
     };
   });
@@ -696,7 +697,7 @@ function trouble() {                                          // which notice ap
   if (framed) return kept.claude === 'yes' ? '' : kept.claude === 'none' || !(window.claude && window.claude.use) ? 'framed' : kept.claude === 'no' || waited ? 'line' : '';
   return !kept.here && !kept.base ? (waited ? 'blocked' : '') : secret ? 'secret' : '';
 }
-const safe = () => framed ? kept.claude === 'yes' : (kept.here || kept.base) && !secret;
+const safe = () => framed ? kept.claude === 'yes' : (kept.here || kept.base && kept.at >= save.at) && !secret;                  // the word "saved" is only for the tree as it is now
 function notice(show) {
   const el = document.getElementById('note'), t = show ? trouble() : '', on = t && t !== hushed; if (el.hidden === !on && (!on || el.dataset.t === t)) return;
   el.hidden = !on; if (on) { el.dataset.t = t; el.textContent = NOTICE[t]; el.onclick = () => { hushed = t; el.hidden = true; }; }
@@ -1086,12 +1087,12 @@ const Play = (who, songIndex, saved) => {
     v.forEach((n, i) => { const q = v[i + 1]; if (!q || n.d < 1 || n.t < next) return; next = n.t + gap; bumps.push(n.d >= 1.5 ? { t: n.t + n.d * .5, p: (n.p + q.p) / 2 } : { t: q.t, p: q.p + (q.p > .5 ? -.32 : .32) }); });   // in the way on a long note, beside the path on a short one
   }
   const drift = b => b.p + sin(run.t * .8 + b.t * 2) * .05 * run.heat;
-  if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
+  if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; if (saved.power) l.power = saved.power[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
   const margin = () => 58 * u, X = p => lerp(margin(), W - margin(), p), P = x => clamp((x - margin()) / (W - margin() * 2), -.06, 1.06);
   const home = l => duo ? (l.dir > 0 ? top + 92 * u : bottom - 92 * u) : l.dir > 0 ? top + (bottom - top) * .3 : bottom - (bottom - top) * .27;
   const speed = l => duo ? (H / 2 - 92 * u) / 2.1 : (l.dir > 0 ? H - home(l) : home(l)) / 2.7;       // px per second
   const range = l => (run.t < l.power ? 150 : 41 / (1 + .6 * run.heat)) * u;
-  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), heat: run.heat, streak: run.streak, miss: run.miss }; store(); };
+  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), power: lanes.map(l => l.power), heat: run.heat, streak: run.streak, miss: run.miss }; store(); };
   const pause = () => { if (run.paused || run.ended) return; run.paused = true; keep(); };
   const resume = () => { run.paused = false; run.hold = 1.5; run.t = max(0, run.t - 1.5); run.beat = floor(run.t); };
   function sing(l, n) { (l.girl === 'alice' ? sound.alice : sound.ariel)(n.m, duo && l.girl === 'ariel' ? .8 : 1); }
@@ -1191,16 +1192,17 @@ const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {})
       save.orn.push(o); hung(); const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
     },
     draw(dt) {
-      const age = T - t0; homeScene(); girls({ joy: who });
+      let age = T - t0; homeScene(); girls({ joy: who });
       if (state === 'lights') {
         const want = floor(clamp((age - .5) / span) * list.length);
         while (shown < want) { const key = list[shown++], m = /^(\w+?)(\d)\.(\d+)$/.exec(key), n = SONGS[+m[2]].melody[+m[3]], p = bulbAt(m[1], +m[2], +m[3], NOEL[+m[2]]); newly.delete(key); shine(FG, p[0], p[1], 16 * u); if (shown % 3 === 1) sound.alice(n.m + 12, .32); if (shown % 4 === 0) burst(p[0], p[1], NOTE_COLOURS[n.deg], 2, .5); }
         title(GREETING, top + 33 * u, 32 * u, clamp(age * 2));
         g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, clamp(age * 2 - 1)); g.fillText(LEVEL + (save.plays[who] + 1), W / 2, top + 62 * u);
         if (age > span + 1.1) { newly = null; if (all && !cat) { cat = T; sound.cat(); } if (!cat || T - cat > 2.6) { cat = 0; if (rising) { state = 'rise'; t0 = T; sound.grow(); } else next(); } }
+        if (state !== 'lights') age = T - t0;
       }
       if (state === 'rise') {                                 // the decoration from this song comes back richer
-        if (!rising || !save.orn[rising.i]) { rising = null; next(); return; } rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(save.orn[rising.i]); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); }
+        if (!rising || !save.orn[rising.i]) { rising = null; next(); return; } rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(save.orn[rising.i]); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); age = 0; }
       }
       if (cat) {                                              // a perfect song: the cat appears, whiskers first
         const a = T - cat, s = 190 * u, x = W / 2, y = H * .42, whisk = clamp(a * 2.2) * clamp((2.5 - a) * 4), face2 = clamp((a - .55) * 2) * clamp((2.1 - a) * 4); g.fillStyle = css(INK, .55 * whisk); g.fillRect(-OX, 0, FULL, H); shine(FG, x, y, s * 1.1, .3 * face2);
@@ -1252,14 +1254,14 @@ const sleep = () => { if (scene.pause) scene.pause(); flush(); };
 /* a copy that turns up late: take it in. If nobody has touched the game yet, or they are only looking at the tree, go to where that copy was left */
 let touched = false;
 function arrive(s, heal = true) {
-  const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.run, save.plays, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
-  if (scene.name === 'play' && touched) m.run = save.run; save = m; if (scene.name === 'waking') return; if (heal) settle(); if (sum() === was) return;
+  const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.done, save.run, save.plays, save.style, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
+  if (scene.name === 'play' && touched) m.run = save.run; save = m; written = body(); if (scene.name === 'waking') return; if (heal) settle(); if (sum() === was) return;
   litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
 const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && s.sid === save.sid && s.at > save.at) arrive(s, false); } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; settle(); };
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); settle(); };
   recall(extra, arrive).then(open); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
   document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else again(); }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
