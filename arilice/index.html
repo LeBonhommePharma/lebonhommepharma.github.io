@@ -632,7 +632,7 @@ function mirror(write, gap) {
   return { put(text, now) { next = text; if (now) { clearTimeout(timer); timer = 0; go2(); } else if (!busy) later(last + wait - Date.now()); } };
 }
 const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
-const kept = { here: false, base: false, at: 0, claude: '', stamp: -9 };   // which places have confirmed that they hold the tree
+const kept = { here: false, base: false, at: 0, claude: '', row: 0, stamp: -9 };   // which places have confirmed that they hold the tree
 let toBase = null, toClaude = null, toTab = null;
 
 let written = ''; const body = () => JSON.stringify({ ...save, at: 0 });
@@ -665,7 +665,7 @@ async function openClaude(found) {                            // the player's ow
     const sure = !snap.metadata.fromCache, d = snap.exists && snap.data(), s = d && read(d.save);
     if (s && !snap.metadata.hasPendingWrites) found(s);
     if (sure && !toClaude) {                                  // only now is it known what was there, so only now may it be written
-      toClaude = mirror(text => doc.set({ v: VERSION, save: text }).then(() => { kept.claude = 'yes'; kept.stamp = T; }, e => { const final = /revoked|not_granted|invalid_argument|capability/.test(e && e.code); kept.claude = final ? 'none' : 'no'; throw Object.assign(Error('save'), { final }); }), 1200);
+      toClaude = mirror(text => doc.set({ v: VERSION, save: text }).then(() => { kept.claude = 'yes'; kept.row = JSON.parse(text).at; kept.stamp = T; }, e => { const final = /revoked|not_granted|invalid_argument|capability/.test(e && e.code); kept.claude = final ? 'none' : 'no'; throw Object.assign(Error('save'), { final }); }), 1200);
       kept.claude = 'yes'; if (save.at && (!s || s.at < save.at)) toClaude.put(JSON.stringify(save), true); found(null);
     }
   }, () => { kept.claude = 'no'; toClaude = null; found(null); setTimeout(() => openClaude(found).catch(() => {}), 20000); });
@@ -697,7 +697,7 @@ function trouble() {                                          // which notice ap
   if (framed) return kept.claude === 'yes' ? '' : kept.claude === 'none' || !(window.claude && window.claude.use) ? 'framed' : kept.claude === 'no' || waited ? 'line' : '';
   return !kept.here && !kept.base ? (waited ? 'blocked' : '') : secret ? 'secret' : '';
 }
-const safe = () => framed ? kept.claude === 'yes' : (kept.here || kept.base && kept.at >= save.at) && !secret;                  // the word "saved" is only for the tree as it is now
+const safe = () => framed ? kept.claude === 'yes' && kept.row >= save.at : (kept.here || kept.base && kept.at >= save.at) && !secret;                  // the word "saved" is only for the tree as it is now
 function notice(show) {
   const el = document.getElementById('note'), t = show ? trouble() : '', on = t && t !== hushed; if (el.hidden === !on && (!on || el.dataset.t === t)) return;
   el.hidden = !on; if (on) { el.dataset.t = t; el.textContent = NOTICE[t]; el.onclick = () => { hushed = t; el.hidden = true; }; }
@@ -1255,13 +1255,15 @@ const sleep = () => { if (scene.pause) scene.pause(); flush(); };
 let touched = false;
 function arrive(s, heal = true) {
   const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.done, save.run, save.plays, save.style, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
-  if (scene.name === 'play' && touched) m.run = save.run; save = m; written = body(); if (scene.name === 'waking') return; if (heal) settle(); if (sum() === was) return;
+  if (scene.name === 'play' && touched) m.run = save.run; const mine = body(), theirs = JSON.stringify({ ...s, at: 0 });
+  save = m; written = body(); const both = written !== mine && written !== theirs; if (both) save.at++;                     // the two together are a tree neither had: news for the other tab
+  if (scene.name === 'waking') return; if (heal || both) settle(); if (sum() === was) return;
   litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
 const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && s.sid === save.sid && s.at > save.at) arrive(s, false); } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); settle(); };
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) save.at = max(Date.now(), save.at + 1); settle(); };
   recall(extra, arrive).then(open); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
   document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else again(); }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
