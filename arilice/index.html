@@ -2128,8 +2128,10 @@ const Who = () => {
     name: 'who', pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
     draw() {
       homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
-      const y = top + (bottom - top) * by(.44, .5); g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, by(W / 2, W * .76), by(y - 118 * u, top + 30 * u));
+      const y = top + (bottom - top) * by(.44, .5);
       GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); self.pick(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => self.pick(w)); });
+      /* the question last, on a plate of its own, so that nothing hangs over it or shows through it: above the tallest hat, or between the two when the phone lies on its side */
+      const x = W / 2, at2 = y - by(156, 34) * u; g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; const wide = g.measureText(SAY.who).width + 28 * u; shape(css(INK, .86), box(x - wide / 2, at2 - 16 * u, wide, 32 * u, 16 * u)); g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, x, at2);
       pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.pick('guest'), 0); soundButton();
     },
   };
