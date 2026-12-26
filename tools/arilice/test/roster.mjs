@@ -1,0 +1,18 @@
+/* Which decorations there are, by name. The kinds a tree may already hold must never disappear or change places: a saved tree remembers a decoration by its number.   node test/roster.mjs names|alone */
+import { boot, cloud } from './env.mjs'; import assert from 'node:assert/strict'; const part = process.argv[2], ok = (...a) => console.log('ok', ...a);
+const BEFORE = [['teapot', /\/\/ teapot/], ['pocket watch', /\/\/ pocket watch/], ['playing card', /\/\/ playing card/], ['white rabbit', /\/\/ white rabbit/], ['pearl in its shell', /pearl\)?$/], ['starfish', /blob\(/], ['seahorse', /\/\/ seahorse/], ['little whale', /\/\/ little whale/], ['bell', /\/\/ bell/], ['heart', /heart\(0, 2, 17\)/], ['candy cane', /\/\/ candy cane/], ['snowflake', /i \* PI \/ 3/], ['gold star', /\/\/ gold star/],
+  ['top hat', /\/\/ tall top hat/], ['mushroom', /\/\/ spotted mushroom/], ['golden key', /\/\/ ornate golden key/], ['flamingo', /\/\/ flamingo/], ['snap-dragon-fly', /\/\/ snap-dragon-fly/], ['jellyfish', /\/\/ jellyfish/], ['sea turtle', /\/\/ sea turtle/], ['narwhal', /\/\/ narwhal/], ['treasure chest', /\/\/ open treasure chest/], ['ship in a bottle', /\/\/ a ship in a bottle/], ['snowman', /\/\/ snowman/], ['drum', /\/\/ toy drum/], ['gingerbread house', /\/\/ gingerbread house/], ['reindeer', /\/\/ reindeer/], ['comet', /\/\/ comet/]];
+const TOGETHER = [['clock and pearl', /\/\/ the hour and the pearl/], ['sea in a teacup', /\/\/ the sea in a teacup/], ['two-winged butterfly', /\/\/ a butterfly with one painted wing/], ['sand and pearl hourglass', /\/\/ an hourglass/], ['roses and coral wreath', /\/\/ a wreath/]];
+const e = await boot({ nodraw: true, sky: cloud(), settle: 15 }), A = e.api; e.frames(2); if (A.scene.name === 'who') { e.press('look'); e.frames(2); }
+if (part === 'names') {
+  const all = [...BEFORE, ...TOGETHER]; assert.equal(BEFORE.length, 28); assert.equal(A.ORNAMENTS.length, all.length); all.forEach(([name, sign], id) => assert.match(String(A.ORNAMENTS[id]).trim(), sign, `number ${id} is still the ${name}`)); ok('all 28 from before, each under its own number: ' + BEFORE.map(b => b[0]).join(', ')); ok('and the five won together after them: ' + TOGETHER.map(b => b[0]).join(', '));
+  const old = (await boot({ nodraw: true, page: process.env.LIVE || '/tmp/live.html' })).api.ORNAMENTS; old.forEach((f, id) => assert.match(String(f).trim(), all[id][1], `the live game's number ${id} is the ${all[id][0]} too`)); ok(`the ${old.length} the live game knows have the same numbers here`);
+}
+if (part === 'alone') {
+  const real = Math.random; let won = 0; for (const who of ['alice', 'ariel']) for (const luck of [() => 0, () => .999, null]) for (const k of [A.SONGS.length - 1, 9]) {
+    A.save.plays[who] = 60; for (const s of A.SONGS) A.save.done[who + ':' + s.id] = 9; A.go(A.Play(who, k, null, true)); const s = A.scene, l = s.lanes[0], p = () => { const n = l.notes.find((n, i) => !l.res[i]); if (n) l.x = l.to = s.spot(n); l.power = 1e9; };   // a hand that is always where it should be, and that nothing pushes away
+    while (A.scene === s) { if (luck) Math.random = luck; e.frames(1, 17, p); Math.random = real; }
+    const res = s.lanes[0].res, got = A.save.gifts.splice(0); assert(res.filter(r => r === 1).length >= res.length * .97, 'as good as perfect: ' + res.filter(r => r === 1).length + '/' + res.length); won += got.length; assert(got.every(q => q.id < 28), 'the hardest world, a perfect run, alone: ' + got.map(q => q.id)); }
+  assert(won > 10); ok(`alone in the other world, hardest level, next to perfect, at the best and the worst of luck: ${won} presents, none of the five`);
+}
+process.exit(0);

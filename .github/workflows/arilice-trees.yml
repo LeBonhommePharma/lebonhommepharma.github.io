@@ -1,0 +1,31 @@
+name: Arilice trees backup
+
+# Once a day, a copy of the shared trees and of the board of https://thebonhomme.com/arilice/, kept as a workflow artifact for
+# 90 days. It asks what any visitor may ask, holds made-up names, points and decorations, and gates nothing. The daily question
+# also keeps the free database from being paused for want of visitors.
+
+on:
+  schedule:
+    - cron: '23 8 * * *'   # 03:23 Toronto in winter, 04:23 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trees:
+    name: Backup · shared trees
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/arilice/store/backup.mjs out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arilice-trees
+          path: out/
+          retention-days: 90
+          if-no-files-found: error
