@@ -60,7 +60,7 @@ function Link(o) {
     get place() { return self.here && at && at.on ? at.t + at.v * (clock() + off - at.s) : null; },
     hear(m) {
       if (quit) return; if (m.k === 'knock') { if (self.host) { if (m.i === self.peer) self.say('yes'); else self.line.send({ k: 'no', i: m.i }); } return; } if (m.i !== self.peer || !m.s) return;
-      const now = clock(); echo = { s: m.s, at: now };
+      const now = clock(); echo = { s: m.s, at: now }; meet2(m.j, m.f);
       if (m.r) { const trip = now - m.r - m.d; if (trip >= 0) { trips.push({ trip, off: m.s + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
       if (m.k === 'bye') { self.here = false; at = null; seen = -1e9; return; } if (m.k === 'knock') return; seen = now; self.here = true;
       if (!at || m.s >= at.s) { at = { t: m.t, v: m.v, s: m.s, on: !!m.on }; self.score = m.p | 0; self.hum = clamp((m.h || 0) / 99); self.twin = +m.w || 0; self.heat = +m.q || 0; self.streak = m.n | 0; self.miss = +m.m || 0; }
@@ -70,7 +70,7 @@ function Link(o) {
     /* the whole of what she did so far goes in every message, so whatever the line loses is made good by the next one */
     say(k = 'x') {
       if (quit || !self.line) return; const now = clock(), q = self.mine ? self.mine() : { t: 0, v: 0, on: 0, l: null }, c = q.l ? q.l.res.map((r, i) => r === 1 ? CODE[round(clamp((q.l.when[i] || 0) - q.l.notes[i].t) * 35)] + CODE[round(clamp(q.l.sure[i] || 0) * 35)] : r === 2 ? '--' : '..').join('').replace(/\.+$/, '') : '';
-      if (self.line.send({ k, i: o.me, s: now, ...(echo && { r: echo.s, d: now - echo.at }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
+      if (self.line.send({ k, i: o.me, s: now, j: save.nom, f: mine(), ...(echo && { r: echo.s, d: now - echo.at }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
     },
     tell() { news = true; },
     tick() { const now = clock(); if (now - seen > 2200 + 2 * self.trip) { if (self.here) { self.here = false; self.hum = 0; } } if (now - said > (news ? 60 : 500)) self.say(); },

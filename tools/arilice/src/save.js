@@ -10,7 +10,7 @@ const looks = () => ({ alice: { hat: 0, hair: 0, skin: 0 }, ariel: { hat: 0, hai
 const fresh36 = n => Array.from({ length: n }, () => floor(Math.random() * 36).toString(36)).join('');
 /* A decoration: n its own name, id its kind, x y its place, w whose tree it hangs on, g its grade, s = 1 when it shines, t when it was last moved, of the song that gave it.
    me: who plays on this phone (alice, ariel, guest, all); key: this phone's own random key, never shown and never sent anywhere but to the shared trees. */
-const fresh = () => ({ v: VERSION, sid: fresh36(8), at: 0, lit: {}, done: {}, best: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null, me: '', key: '', pts: 0, charge: { alice: 0, ariel: 0, duo: 0 }, ring: { alice: 0, ariel: 0, duo: 0 }, over: false, tilt: false, sing: false, vpts: 0, as: '' });
+const fresh = () => ({ v: VERSION, sid: fresh36(8), at: 0, lit: {}, done: {}, best: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null, me: '', key: '', pts: 0, charge: { alice: 0, ariel: 0, duo: 0 }, ring: { alice: 0, ariel: 0, duo: 0 }, over: false, tilt: false, sing: false, vpts: 0, as: '', nom: -1, mate: -1 });
 let save = fresh();
 
 /* each step turns one version into the next; a save from a later version is kept whole and read for what is known */
@@ -51,6 +51,7 @@ function merge(a, b) {
   out.orn = out.orn.map(o => { const q = y.orn.find(q2 => same(q2, o)); return q ? { ...((q.t || 0) > (o.t || 0) ? q : o), g: max(o.g, q.g) } : o; });      // the newer place, the richer grade
   for (const o of y.orn) if (!out.orn.some(q => same(q, o))) { out.orn.push(o); out.gifts = out.gifts.filter(q => !same(q, o)); }
   for (const o of y.gifts) if (!out.orn.some(q => same(q, o)) && !out.gifts.some(q => same(q, o))) out.gifts.push(o);
+  const rich = o => { let k = o.g || 0; for (const l of [x.orn, y.orn, x.gifts, y.gifts]) for (const q of l) if (same(q, o)) k = max(k, q.g || 0); return k === (o.g || 0) ? o : { ...o, g: k }; }; out.orn = out.orn.map(rich); out.gifts = out.gifts.map(rich);   // the richer grade, hung or still wrapped
   return out;
 }
 
@@ -65,17 +66,22 @@ function mirror(write, gap) {
   return { put(text, now) { next = text; if (now) { clearTimeout(timer); timer = 0; go2(); } else if (!busy) later(last + wait - Date.now()); } };
 }
 const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
-const kept = { here: false, base: false, at: 0, claude: '', stamp: -9 };   // which places have confirmed that they hold the tree
+const kept = { here: false, base: false, at: 0, claude: '', row: 0, stamp: -9 };   // which places have confirmed that they hold the tree
 let toBase = null, toClaude = null, toTab = null;
 
-let written = ''; const body = () => JSON.stringify({ ...save, at: 0 });
+let written = '', seen = ''; const body = () => JSON.stringify({ ...save, at: 0 }), won = s => JSON.stringify([s.orn, s.gifts, s.lit, s.done, s.plays]);
+/* What lies in the quick storage may have come from another tab since this one last looked. It is taken in before anything is written over it, so nothing that either tab holds can be lost, whatever their clocks say. */
+function takeIn() {
+  let t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (e) { return false; } if (!t || t === seen) return false; seen = t; const s = read(t); if (!s || s.sid !== save.sid) return false;
+  const was = won(save), m = merge({ ...save, at: max(save.at, s.at) + 1 }, s); m.at = max(save.at, s.at); save = m; if (won(m) !== won(s)) written = ''; if (won(m) !== was) litStamp++; return written === '';
+}
 function store(now = false) {                                 // call it after every change
-  const b = body(); if (b !== written) { written = b; save.at = max(Date.now(), save.at + 1); }   // the time of the change, not of the writing
+  takeIn(); const b = body(); if (b !== written) { written = b; save.at = max(Date.now(), save.at + 1); }   // the time of the change, not of the writing
   const text = JSON.stringify(save);
-  try { localStorage.setItem(KEY, text); kept.here = localStorage.getItem(KEY) === text; } catch (e) { kept.here = false; }
+  try { localStorage.setItem(KEY, text); kept.here = localStorage.getItem(KEY) === text; seen = text; } catch (e) { kept.here = false; }
   if (toBase) toBase.put(text, now); if (toTab) toTab.put(text, false); if (toClaude) toClaude.put(text, now);
 }
-const settle = () => { const text = JSON.stringify(save); try { localStorage.setItem(KEY, text); } catch (e) { /* the notice says so */ } if (toBase) toBase.put(text, true); };   // both copies here agree again
+const settle = () => { if (takeIn()) { store(true); return; } const text = JSON.stringify(save); try { localStorage.setItem(KEY, text); seen = text; } catch (e) { /* the notice says so */ } if (toBase) toBase.put(text, true); };   // both copies here agree again
 const flush = () => { store(true); if (toTab) toTab.put(JSON.stringify(save), true); };
 
 const later = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
@@ -98,7 +104,7 @@ async function openClaude(found) {                            // the player's ow
     const sure = !snap.metadata.fromCache, d = snap.exists && snap.data(), s = d && read(d.save);
     if (s && !snap.metadata.hasPendingWrites) found(s);
     if (sure && !toClaude) {                                  // only now is it known what was there, so only now may it be written
-      toClaude = mirror(text => doc.set({ v: VERSION, save: text }).then(() => { kept.claude = 'yes'; kept.stamp = T; }, e => { const final = /revoked|not_granted|invalid_argument|capability/.test(e && e.code); kept.claude = final ? 'none' : 'no'; throw Object.assign(Error('save'), { final }); }), 1200);
+      toClaude = mirror(text => doc.set({ v: VERSION, save: text }).then(() => { kept.claude = 'yes'; kept.row = JSON.parse(text).at; kept.stamp = T; }, e => { const final = /revoked|not_granted|invalid_argument|capability/.test(e && e.code); kept.claude = final ? 'none' : 'no'; throw Object.assign(Error('save'), { final }); }), 1200);
       kept.claude = 'yes'; if (save.at && (!s || s.at < save.at)) toClaude.put(JSON.stringify(save), true); found(null);
     }
   }, () => { kept.claude = 'no'; toClaude = null; found(null); setTimeout(() => openClaude(found).catch(() => {}), 20000); });
@@ -130,7 +136,7 @@ function trouble() {                                          // which notice ap
   if (framed) return kept.claude === 'yes' ? '' : kept.claude === 'none' || !(window.claude && window.claude.use) ? 'framed' : kept.claude === 'no' || waited ? 'line' : '';
   return !kept.here && !kept.base ? (waited ? 'blocked' : '') : secret ? 'secret' : '';
 }
-const safe = () => framed ? kept.claude === 'yes' : (kept.here || kept.base && kept.at >= save.at) && !secret;                  // the word "saved" is only for the tree as it is now
+const safe = () => framed ? kept.claude === 'yes' && kept.row >= save.at : (kept.here || kept.base && kept.at >= save.at) && !secret;                  // the word "saved" is only for the tree as it is now
 function notice(show) {
   const el = document.getElementById('note'), t = show ? trouble() : '', on = t && t !== hushed; if (el.hidden === !on && (!on || el.dataset.t === t)) return;
   el.hidden = !on; if (on) { el.dataset.t = t; el.textContent = NOTICE[t]; el.onclick = () => { hushed = t; el.hidden = true; }; }

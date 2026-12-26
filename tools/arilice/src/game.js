@@ -1,8 +1,8 @@
 /* ---------- the stage ---------- */
 const canvas = document.getElementById('game'), page = canvas.getContext('2d'); g = page;
 const probe = document.getElementById('safe');
-const SAY = FR ? { who: 'QUI JOUE ?', look: 'JE REGARDE', word: 'Ton mot secret', go: 'C’EST MOI', no: 'Ce n’est pas ce mot.', wait: 'Trop d’essais. Réessaie dans un petit moment.', off: 'Pas de réseau pour le moment.', plays: n => `${n} joue sur son téléphone`, shiny: 'BRILLANT !', pair: 'ENSEMBLE !', power: 'POUVOIR', land: 'PAYS DES MERVEILLES', sea: 'SOUS LA MER', beat: n => `Tu as battu ${n} !`, ring: 'RÉSONANCE' }
-  : { who: 'WHO’S PLAYING?', look: 'JUST LOOKING', word: 'Your secret word', go: 'IT’S ME', no: 'That’s not the word.', wait: 'Too many tries. Try again in a little while.', off: 'No network right now.', plays: n => `${n} plays on her own phone`, shiny: 'SHINY!', pair: 'TOGETHER!', power: 'POWER', land: 'WONDERLAND', sea: 'UNDER THE SEA', beat: n => `You beat ${n}!`, ring: 'RESONANCE' };
+const SAY = FR ? { who: 'QUI JOUE ?', look: 'JE REGARDE', you: 'Toi', all: 'TOUT LE MONDE', tree: 'Touche un nom pour voir son arbre.', none: 'Personne n’a encore de points.', off: 'Pas de réseau pour le moment.', plays: n => `${n} joue sur son téléphone`, shiny: 'BRILLANT !', pair: 'ENSEMBLE !', power: 'POUVOIR', land: 'PAYS DES MERVEILLES', sea: 'SOUS LA MER', beat: n => `Tu as battu ${n} !`, ring: 'RÉSONANCE' }
+  : { who: 'WHO’S PLAYING?', look: 'JUST LOOKING', you: 'You', all: 'EVERYONE', tree: 'Tap a name to see that tree.', none: 'Nobody has points yet.', off: 'No network right now.', plays: n => `${n} plays on her own phone`, shiny: 'SHINY!', pair: 'TOGETHER!', power: 'POWER', land: 'WONDERLAND', sea: 'UNDER THE SEA', beat: n => `You beat ${n}!`, ring: 'RESONANCE' };
 const NAMES = { alice: 'Alice', ariel: 'Ariel' }, TINT = { alice: TANGERINE, ariel: MAUVE, duo: MINT };
 const GREETING = FR ? 'Joyeux Noël' : 'Merry Christmas', DUO = FR ? 'À DEUX' : 'TOGETHER', LEVEL = FR ? 'NIVEAU ' : 'LEVEL ', SAVED = FR ? 'ENREGISTRÉ' : 'SAVED';
 const DISPLAY = '"Space Grotesk", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
@@ -34,7 +34,7 @@ function wide(fn) { const w = W, o = OX; g.save(); g.translate(-OX, 0); W = FULL
 
 /* ---------- touch ---------- */
 let hits = [], pressed = null; const fingers = new Map();
-const hit = (x, y, w, h, fn, id) => { w = max(44, w); h = max(44, h); hits.push({ x: x - w / 2, y: y - h / 2, w, h, fn, id }); };   // never smaller than a fingertip
+const hit = (x, y, w, h, fn, id, soft = false) => { w = max(44, w); h = max(44, h); hits.push({ x: x - w / 2, y: y - h / 2, w, h, fn, id, soft }); };   // never smaller than a fingertip. `soft`: part of a list, which a finger may also push along
 const find = p => { for (let i = hits.length - 1; i >= 0; i--) { const b = hits[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b; } return null; };
 const where = e => ({ x: e.clientX - OX, y: e.clientY });
 function down(e) {
@@ -44,6 +44,7 @@ function down(e) {
 }
 function move(e) {
   const f = fingers.get(e.pointerId); if (!f) return; const p = where(e); f.x = p.x; f.y = p.y;
+  if (f.on && f.on.soft && abs(p.y - f.y0) > 12 * u) { f.on = pressed = null; if (scene.down) scene.down(p, e.pointerId); }
   if (!f.on && scene.move) scene.move(p, f, e.pointerId);
 }
 function up(e) {
@@ -173,8 +174,8 @@ function bulbAt(side, song, i, n) {
 }
 /* the lights and songs of both girls together, whoever's phone this is */
 const either = (a, b) => { if (!b || a === b) return a; let s = ''; for (let i = 0; i < max(a.length, b.length); i++) s += a[i] === '1' || b[i] === '1' ? '1' : '0'; return s; };
-const litOf = key => GIRLS.reduce((a, w) => either(a, shared[w].lit[key] || ''), save.lit[key] || '');
-const doneBy = (who, id) => [who + ':' + id, who + ':' + id + '!', 'duo:' + id].reduce((a, key) => a + max(save.done[key] || 0, ...GIRLS.map(w => shared[w].done[key] || 0)), 0);
+const litOf = key => peek ? peek.lit[key] || '' : GIRLS.filter(w => w !== mine()).reduce((a, w) => either(a, shared[w].lit[key] || ''), save.lit[key] || '');
+const doneBy = (who, id) => peek ? 0 : [who + ':' + id, who + ':' + id + '!', 'duo:' + id].reduce((a, key) => a + max(save.done[key] || 0, ...GIRLS.map(w => shared[w].done[key] || 0)), 0);
 const count = key => litOf(key).split('').filter(c => c === '1').length;
 const NOEL = SONGS.map(s => s.melody.length);
 function sky() {
@@ -226,7 +227,7 @@ function surface() {
   for (let k = 0; k < 2; k++) shape(null, c => { for (let x = W * .62; x <= FULL - OX + 10; x += 9) { const yy = y + 2 + k * 6 * u + sin(x * .055 + T * (1.6 - k * .5) + k) * 2.6 * u; x === W * .62 ? c.moveTo(x, yy) : c.lineTo(x, yy); } }, css(mix(MAUVE, FG, .5), .75 - k * .4), 2.2 - k * .7);
 }
 /* the tree dresses up with every song finished: silver string, then gold, then baubles, then bows */
-const finishes = () => ['alice', 'ariel', 'duo'].reduce((a, w) => a + max(save.plays[w] || 0, ...GIRLS.map(q => shared[q].plays[w] || 0)), 0);
+const finishes = () => ['alice', 'ariel', 'duo'].reduce((a, w) => a + max(peek ? peek.plays[w] || 0 : save.plays[w] || 0, ...GIRLS.filter(q => !peek && q !== mine()).map(q => shared[q].plays[w] || 0)), 0);
 const bow = (x, y, k, c) => at(x, y, k, 0, () => { shape(css(mix(c, INK, .18)), q => { q.moveTo(0, 0); q.lineTo(-6, 13); q.lineTo(-1, 10); q.lineTo(0, 2); q.lineTo(1, 10); q.lineTo(6, 13); q.closePath(); }); shape(css(c), q => { q.moveTo(0, 0); q.bezierCurveTo(-5, -9, -14, -8, -12, 0); q.bezierCurveTo(-11, 6, -4, 5, 0, 0); q.bezierCurveTo(5, -9, 14, -8, 12, 0); q.bezierCurveTo(11, 6, 4, 5, 0, 0); }); shape(css(mix(c, FG, .5)), oval(0, 0, 2.8)); });
 function garlands(who) {
   const { x, water, h, half } = tree, y0 = water - h, sea2 = who === 'ariel'; g.save(); if (sea2) { g.translate(0, water * 2); g.scale(1, -1); }
@@ -345,7 +346,7 @@ function pick(who, over, merit, luck = Math.random) {         // which kind is i
 
 /* ---------- scenes ---------- */
 let scene = {}, veil = 0, savedAt = -9, owed = false;         // owed: a decoration was hung and the word "saved" is still to come
-const go = s => { if (wire && s.wire !== wire) { if (wire.game) wire.game.leave(); else wire.close(); } if (s.name !== 'invite') address(''); scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
+const go = s => { if (scene.leave) scene.leave(); if (wire && s.wire !== wire) { if (wire.game) wire.game.leave(); else wire.close(); } if (s.name !== 'invite') address(''); scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
 const mayPlay = who => who === 'duo' || !mine() || mine() === who;
 const hung = () => { owed = true; kept.stamp = -9; store(true); };
 let called = null;                                             // an invite this page was opened with, until it is answered
@@ -359,43 +360,64 @@ function whereLeft() {
   const m = /^songs:(alice|ariel|duo)$/.exec(save.where || ''); return m && mayPlay(m[1]) ? Songs(m[1]) : Home();
 }
 
-/* who holds this phone: asked once. Each girl gives her own word, so only she plays as herself, on any phone */
+/* who holds this phone: asked once, answered with one tap */
 const Who = () => {
-  let asked = '', told = '', wait = false; const box2 = document.getElementById('word'), field = box2.querySelector && box2.querySelector('input'), knob = box2.querySelector && box2.querySelector('button');
-  const shut = () => { box2.hidden = true; if (field) { field.value = ''; field.blur(); } }, open = who => { asked = who; told = ''; box2.hidden = false; if (field) { field.placeholder = SAY.word; field.setAttribute('aria-label', SAY.word); knob.textContent = SAY.go; field.focus(); } };
-  const enter = () => { shut(); sound.grow(); litStamp++; go(whereLeft()); };
   const self = {
-    name: 'who', get asked() { return asked; }, get told() { return told; }, open,
-    async give(word) { if (wait || !word.trim()) return; wait = true; told = ''; try { const r = await join(word); if (r.role) { if (scene === self) enter(); } else told = r.wait ? SAY.wait : SAY.no; } catch (e) { told = SAY.off; } wait = false; },
-    look() { save.me = 'guest'; store(true); enter(); },
+    name: 'who', pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
     draw() {
-      homeScene(); g.fillStyle = css(INK, asked ? .72 : .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 28) * u, 40 * u);
-      const y = top + (bottom - top) * (asked ? by(.24, .55) : by(.44, .5)), ax = by(W / 2, W * .16);
-      if (!asked) {
-        g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, W / 2, by(y - 118 * u, top + 62 * u));
-        GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); open(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => open(w)); });
-        pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.look(), 0);
-      } else {
-        shine(TINT[asked], ax, y, 110 * u, .5); at(ax, y, .8 * u, 0, () => (asked === 'ariel' ? drawAriel : drawAlice)({ t: T, mood: 'joy', style: save.style[asked] })); roundButton('back', 32 * u, top + 32 * u, 22 * u, 'back', () => { asked = told = ''; shut(); });
-        if (told || wait) { g.font = `600 ${15 * u}px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(wait ? MINT : mix(TANGERINE, FG, .4), wait ? .5 + .5 * abs(sin(T * 4)) : 1); g.fillText(wait ? '· · ·' : told, W / 2, by(H * .38 + 148, H * .18 + 84)); }
-      }
-      soundButton();
+      homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 28) * u, 40 * u);
+      const y = top + (bottom - top) * by(.44, .5); g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, W / 2, by(y - 118 * u, top + 62 * u));
+      GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); self.pick(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => self.pick(w)); });
+      pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.pick('guest'), 0); soundButton();
     },
   };
   return self;
 };
 
 /* the score of each girl, counting up, a crown for whoever leads */
-const shown = { alice: -1, ariel: -1 }, spell = n => String(floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
+const shown = {}, spell = n => String(floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
 function board(y) {
-  const now = { alice: score('alice'), ariel: score('ariel') }, lead = now.alice === now.ariel ? '' : now.alice > now.ariel ? 'alice' : 'ariel';
-  GIRLS.forEach((w, i) => {
-    if (shown[w] < 0 || shown[w] > now[w]) shown[w] = now[w]; const gap = now[w] - shown[w]; if (gap > 0) shown[w] = min(now[w], shown[w] + max(1, gap * .06)); const x = i ? by(W - 14 * u, W - 76 * u) : by(14 * u, W * .64), c = TINT[w], me = mine() === w, bump = gap > 1 ? 1 + .06 * abs(sin(T * 20)) : 1;
-    g.textAlign = i ? 'right' : 'left'; g.textBaseline = 'middle'; g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(c, FG, .3)); g.fillText(NAMES[w].toUpperCase(), x, y);
-    g.font = `700 ${19 * u * bump}px ${MONO}`; g.fillStyle = css(me ? FG : mix(FG, INK, .25)); g.fillText(spell(shown[w]), x, y + 17 * u);
-    if (lead === w) at(i ? x - g.measureText(spell(shown[w])).width - 14 * u : x + g.measureText(spell(shown[w])).width + 14 * u, y + 16 * u, .62 * u, sin(T * 2) * .08, () => { shine(GOLD, 0, 0, 30, .5); shape(css(GOLD), poly([[-12, 8], [-15, -8], [-7, -1], [0, -13], [7, -1], [15, -8], [12, 8]])); });
+  const me = mine(), rows = GIRLS.filter(known).map(w => [w, NAMES[w], score(w), TINT[w], w === 'ariel']); if (!me) rows.unshift(['guest', SAY.you, round(save.vpts), MINT, rows.some(r => r[0] === 'alice')]); const seen = rows.slice(0, 2), lead = seen.length > 1 && seen[0][2] !== seen[1][2] ? seen[seen[0][2] > seen[1][2] ? 0 : 1][0] : '';
+  seen.forEach(([w, name, now, c, right]) => {
+    if (!(shown[w] >= 0) || shown[w] > now) shown[w] = now; const gap = now - shown[w]; if (gap > 0) shown[w] = min(now, shown[w] + max(1, gap * .06)); const x = right ? by(W - 14 * u, W - 76 * u) : by(14 * u, W * .64), own = w === me || w === 'guest', bump = gap > 1 ? 1 + .06 * abs(sin(T * 20)) : 1;
+    hit(x + (right ? -44 : 44) * u, y + 9 * u, 100 * u, 48 * u, () => { sound.tap(); go(Board()); }, 'board');
+    g.textAlign = right ? 'right' : 'left'; g.textBaseline = 'middle'; g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(c, FG, .3)); g.fillText(name.toUpperCase(), x, y);
+    g.font = `700 ${19 * u * bump}px ${MONO}`; g.fillStyle = css(own ? FG : mix(FG, INK, .25)); const text = spell(shown[w]), wide2 = g.measureText(text).width, d = right ? -1 : 1; g.fillText(text, x, y + 17 * u);
+    if (lead === w) at(x + d * (wide2 + 14 * u), y + 16 * u, .62 * u, sin(T * 2) * .08, () => { shine(GOLD, 0, 0, 30, .5); shape(css(GOLD), poly([[-12, 8], [-15, -8], [-7, -1], [0, -13], [7, -1], [15, -8], [12, 8]])); });
+    if (own) [9, 14, 6].forEach((h, i) => shape(css(MINT, .8), box(x + d * (6 * i * u) - (right ? 4.4 * u : 0), y + 41 * u - h * u, 4.4 * u, h * u, 1.4 * u)));   // three steps: there is a board behind it
   });
 }
+
+/* everyone who plays, highest first, under a name the game made up; her own row stands out. A tap on a name shows that tree */
+const Board = () => {
+  let y0 = 0, from = null, v = 0; const step = () => 52 * u, first = () => top + by(84, 66) * u, over = n => max(0, first() + n * step() + 20 * u - bottom);
+  return {
+    name: 'board', down(p) { from = { y: p.y, y0 }; v = 0; }, move(p) { if (from) { const y = from.y0 + from.y - p.y; v = y - y0; y0 = y; } }, up() { from = null; }, enter() { sync(true); },
+    draw(dt) {
+      homeScene(); g.fillStyle = css(INK, .8); g.fillRect(-OX, 0, FULL, H); const l = ranks(), lim = over(l.length); if (!from) { y0 += v; v *= Math.exp(-dt * 5); if (y0 < 0 || y0 > lim) { y0 += (clamp(y0, 0, lim) - y0) * (1 - Math.exp(-dt * 12)); v *= .8; } }
+      const x0 = by(16 * u, W * .22), x1 = W - x0, a = first(); g.save(); g.beginPath(); g.rect(-OX, a - 26 * u, FULL, H); g.clip();
+      l.forEach((r, i) => {
+        const y = a + i * step() - y0; if (y < a - 60 * u || y > H + 40 * u) return; const c = r.who ? TINT[r.who] : r.me ? MINT : MAGNESIUM, id = 'row' + i, k = pressed === id ? .97 : 1; if (r.tree && y > a - 24 * u) hit(W / 2, y, x1 - x0, 46 * u, () => { sound.tap(); go(Look(r)); }, id, true);
+        at(W / 2, y, k, 0, () => {
+          const w = x1 - x0; shape(css(r.me ? mix(INK, c, .3) : mix(INK, FG, .07), .94), box(-w / 2, -22 * u, w, 44 * u, 14 * u), css(c, r.me ? .9 : r.who ? .6 : .16), r.me ? 2 : 1.2); g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `700 ${(i < 3 ? 16 : 13) * u}px ${MONO}`; g.fillStyle = css(i < 3 ? GOLD : MUTED); g.fillText(i + 1, -w / 2 + 24 * u, 1);
+          g.textAlign = 'right'; g.font = `700 ${15 * u}px ${MONO}`; g.fillStyle = css(FG); const pts = spell(r.pts), pw = g.measureText(pts).width; g.fillText(pts, w / 2 - 14 * u, 1); g.textAlign = 'left'; let fs = 15 * u; g.font = `600 ${fs}px ${DISPLAY}`; fs *= min(1, (w - pw - 84 * u) / g.measureText(r.name).width); g.font = `600 ${fs}px ${DISPLAY}`; g.fillStyle = css(r.who || r.me ? mix(c, FG, .35) : FG); g.fillText(r.name, -w / 2 + 48 * u, 1);
+        });
+      });
+      g.restore(); if (!l.length) words(line === 'no' ? SAY.off : SAY.none, W / 2, H * .45, 16 * u, FG, W - 40 * u); title(SAY.all, top + by(32, 28) * u, by(26, 24) * u); if (l.some(r => r.tree)) words(SAY.tree, W / 2, top + by(60, 50) * u, 12.5 * u, mix(MINT, FG, .3), W - 90 * u, 500);
+      roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Home())); soundButton();
+    },
+  };
+};
+/* somebody's tree, to look at */
+const Look = r => {
+  let orn = null, off = false; const self = {
+    name: 'look', title: r.name, get orn() { return orn || []; },
+    enter() { peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; }); if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; } },
+    leave() { peek = null; litStamp++; }, over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; }, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); },
+    draw(dt) { homeScene(); title(r.name, top + by(33, 27) * u, by(26, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(62, 54) * u, 15 * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board())); soundButton(); },
+  };
+  return self;
+};
 let whisper = { text: '', t: -9 }; const tell = text => { whisper = { text, t: T }; };
 const Home = () => {
   let held = '', moved = 0; const own = n => save.orn.find(o => o.n === n);
@@ -415,7 +437,7 @@ const Home = () => {
       const dx = by(62, 58) * u, dy = bottom - by(78, 74) * u; hit(dx, dy, 110 * u, 120 * u, () => { sound.tap(); visit(Songs('duo')); }, 'duo');
       at(dx, dy, pressed === 'duo' ? .93 : 1, 0, () => twoFaces(0, 0, 40 * u));
       pill('duo', dx, dy + 44 * u, DUO, MINT, () => visit(Songs('duo')), 0);
-      if (!mine() && line !== 'off') roundButton('whose', R - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => { save.me = ''; store(true); go(Who()); });
+      if (line !== 'off' && (!mine() || !started())) roundButton('whose', R - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => go(Who()));
       g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2), said = clamp((3.4 - (T - whisper.t)) * 2); g.fillStyle = css(MUTED, 1 - max(told, said)); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
       if (said) { g.font = `600 ${14 * u}px ${DISPLAY}`; g.textAlign = 'center'; const w = g.measureText(whisper.text).width + 28 * u; shape(css(INK, .86 * said), box(W / 2 - w / 2, tree.water - 17 * u, w, 34 * u, 17 * u), css(MINT, said), 1.5); g.textBaseline = 'middle'; g.fillStyle = css(FG, said); g.fillText(whisper.text, W / 2, tree.water + 1); }
       if (told && !said) { g.font = `700 ${10.5 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
@@ -450,7 +472,7 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
     if (duo) { [[by(W * .3, W * .12), 'alice', drawAlice], [by(W * .7, W * .28), 'ariel', drawAriel]].forEach(([x, n, f]) => { shine(n === 'alice' ? TANGERINE : MAUVE, x, cy, 120 * u, .4); at(x, cy + sin(T * 1.6 + x) * 5, k * .92, 0, () => f({ t: T, style: save.style[n], look: n === 'alice' ? .8 : -.8, mood: 'joy' })); }); }
     else {
       shine(c, cx, cy, 160 * u, .42); at(cx, cy + sin(T * 1.6) * 5, k, 0, () => { (who === 'alice' ? drawAlice : drawAriel)({ t: T, fall: who === 'alice' ? .55 + .2 * sin(T * 1.6) : 0, style: save.style[who] }); if (over) crossing(who); });
-      const st = save.style[who], hats = 1 + (save.me === 'all' ? 4 : min(4, SONGS.filter(s => save.done[who + ':' + s.id]).length)), bx = by(W - 40 * u, cx + 104 * u), step = by(min(66 * u, (y0 - top - 70 * u) / 3), 70 * u), b0 = by(top + 92 * u, top + 104 * u);
+      const st = save.style[who], hats = 1 + (min(4, SONGS.filter(s => save.done[who + ':' + s.id]).length)), bx = by(W - 40 * u, cx + 104 * u), step = by(min(66 * u, (y0 - top - 70 * u) / 3), 70 * u), b0 = by(top + 92 * u, top + 104 * u);
       const dress = (key, n) => () => { st[key] = (st[key] + 1) % n; store(true); burst(cx, cy - 50 * k, c, 10); };
       if (hats > 1) roundButton('hat', bx, b0, 26 * u, () => at(-2, 48, .52, 0, () => hat('santa', 0)), dress('hat', hats), { colour: c });
       roundButton('hair', bx, b0 + step, 26 * u, () => { shape(css(FG, .3), oval(0, 3, 8.5, 9)); shape(css(HAIRS[who][st.hair]), c2 => { c2.moveTo(-9, 11); c2.bezierCurveTo(-15, -14, 15, -14, 9, 11); c2.quadraticCurveTo(12, -3, 0, -3); c2.quadraticCurveTo(-12, -3, -9, 11); }, css(FG, .7), 1.4); }, dress('hair', 4), { colour: c });
@@ -513,7 +535,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
      what a whole page of songs brings (four, of average length), caught without a single miss, at the level she is at now. */
   const gain = streak => pace() * (1 - Math.exp(-streak / 24)), notes = SONGS.reduce((a, q) => a + q.melody.length, 0) / SONGS.length * lanes.length;
   const need = (() => { let e = 0; for (let i = 1; i <= notes; i++) e += (1 + .3 * (base + .55 * i / notes + .35 * (1 - Math.exp(-i / 24)))) * (1 - Math.exp(-i / 24)); return e * 4; })();
-  const mighty = () => run.t < run.mighty, ready = () => save.me === 'all' || (save.charge[who] || 0) >= 1;
+  const mighty = () => run.t < run.mighty, ready = () => (save.charge[who] || 0) >= 1;
   const unleash = () => { if (!ready() || mighty() || run.paused || run.ended) return; save.charge[who] = 0; run.mighty = run.t + 16; run.used++; run.burst = T; sound.power(48 + song.chordAt(max(run.t, LEAD))[0] + song.shift + 12); burst(X(lanes[0].x), home(lanes[0]), TINT[who], 40, 2); keep(); };
   if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.score = saved.score || 0; run.mighty = saved.mighty || -9; run.used = saved.used || 0; run.twin = saved.twin || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; if (saved.power) l.power = saved.power[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
   if (link && !saved) { const p = link.place; run.t = p === null ? -3 : p; run.beat = floor(run.t); }   // a longer way in, so that both are there before the first note
@@ -598,7 +620,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     if (!link.here) for (let i = 0; i < 3; i++) shape(css(FG, .3 + .7 * abs(sin(T * 2.4 + i * .7))), oval(x + (i - 1) * 11 * u, y, 3 * u));
   }
   function powerButton() {
-    const f = clamp(save.me === 'all' ? 1 : save.charge[who] || 0), x = powerX(), y = powerY(), r = 27 * u, on = ready(), c = TINT[who]; if (mighty()) return;
+    const f = clamp(save.charge[who] || 0), x = powerX(), y = powerY(), r = 27 * u, on = ready(), c = TINT[who]; if (mighty()) return;
     if (on) { shine(GOLD, x, y, r * (2.6 + .5 * sin(T * 6)), .7); hit(x, y, r * 2.6, r * 2.6, unleash, 'power'); }
     at(x, y, on ? 1 + .07 * sin(T * 6) : .86, 0, () => { shape(css(INK, .72), oval(0, 0, r), css(FG, .2), 3 * u); g.lineCap = 'round'; if (f > .005) shape(null, c2 => c2.arc(0, 0, r, -PI / 2, -PI / 2 + TAU * f), css(on ? GOLD : c), 4.4 * u); g.globalAlpha = on ? 1 : .25 + .4 * f; shape(css(on ? GOLD : FG), poly([[4, -17], [-10, 3], [-1, 3], [-5, 17], [10, -4], [1, -4]].map(p => [p[0] * u, p[1] * u]))); g.globalAlpha = 1; });
   }
@@ -731,16 +753,16 @@ let touched = false;
 function arrive(s, heal = true) {
   const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.done, save.run, save.plays, save.style, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
   if (scene.name === 'play' && touched) m.run = save.run; const mine = body(), theirs = JSON.stringify({ ...s, at: 0 });
-  save = m; written = body(); const both = written !== mine && written !== theirs; if (both) save.at++;                     // the two together are a tree neither had: news for the other tab
+  save = m; written = body(); const both = written !== mine && written !== theirs || won(save) !== won(s); if (both) save.at++;                     // the two together are a tree neither had: news for the other tab
   if (scene.name === 'waking' || scene.name === 'join' || scene.name === 'invite' || scene.link) return; if (heal || both) settle(); if (sum() === was) return;
   litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
-const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && s.sid === save.sid && s.at > save.at) arrive(s, false); } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
+const again = () => { try { const t = localStorage.getItem(KEY), s = t !== seen && read(t); if (s && s.sid === save.sid) { seen = t; arrive(s, false); } } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); settle(); };
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) { if (had.sid === save.sid) save = merge(save, had); written = body(); save.at = max(Date.now(), save.at + 1); } settle(); };
   called = readInvite(window.location && window.location.hash); try { if (called && localStorage.getItem(KEY + '.mine') === called.token) called = null; } catch (e) { /* blocked */ } address('');   // her own invite, opened again on the phone that made it, is no invite
-  recall(extra, arrive).then(() => { openShare(); open(); }); watch(); const box2 = document.getElementById('word'); if (box2.addEventListener) box2.addEventListener('submit', e => { e.preventDefault(); if (scene.give) scene.give(box2.querySelector('input').value); }); addEventListener('storage', e => { if (e.key === KEY) again(); });
+  recall(extra, arrive).then(() => { openShare(); open(); }); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   const turned = () => { if (canvas.width !== round(window.innerWidth * canvas.scale) || canvas.height !== round(window.innerHeight * canvas.scale)) { fit(); tick(0); } };   // drawn again at once: a resized canvas is blank
   addEventListener('resize', turned); addEventListener('orientationchange', () => { turned(); for (const ms of [120, 300, 700]) setTimeout(turned, ms); });   // the phone settles its new size a little late
   document.addEventListener('visibilitychange', () => { if (document.hidden) { sleep(); sync(true); } else { again(); sync(true); if (wire) wire.wake(); } }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
