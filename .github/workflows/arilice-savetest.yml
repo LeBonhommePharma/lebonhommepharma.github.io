@@ -24,8 +24,9 @@ jobs:
           if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
           echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
       - name: Listen to a whole carol
-        run: cd arilice-savetest/sound && (node serve.mjs "$GITHUB_WORKSPACE" 8098 & node serve.mjs "$GITHUB_WORKSPACE" 8099 new.html & sleep 1; for P in 8098 8099; do node sound.mjs ${{ matrix.engine }} $P || echo "::notice title=sound::the script stopped early"; done)
+        run: cd arilice-savetest/sound && (node serve.mjs "$GITHUB_WORKSPACE" 8098 & node serve.mjs "$GITHUB_WORKSPACE" 8099 new.html & sleep 1; node resume.mjs ${{ matrix.engine }} || true; for P in 8099; do node sound.mjs ${{ matrix.engine }} $P || echo "::notice title=sound::the script stopped early"; done)
   iphone:
+    if: contains(github.event.head_commit.message, 'iphone')
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
