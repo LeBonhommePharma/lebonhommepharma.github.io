@@ -47,16 +47,16 @@ const SONGS = [
   { id: 'bells', icon: 8, bpm: 168, bar: 3, pickup: 0, per: 3, shift: 0, bells: 1, name: ['Carol of the Bells', 'Le carillon'],                  // Leontovych, 1916: grown here from its own four bells
     notes: 'C1 b.5 C.5 a1 '.repeat(8) + 'E1 D.5 E.5 C1 '.repeat(4) + 'A1 G.5 A.5 F1 '.repeat(2) + 'G1 F.5 G.5 E1 '.repeat(2) + 'E1 D.5 E.5 C1 '.repeat(4) + 'C1 b.5 C.5 a1 '.repeat(5) + 'a3', chords: 'Am G F Em Am G F Em Am G F C F F C C Am G F C Am G F Em Am Am' },
   { id: 'elise', icon: 1, bpm: 142, bar: 3, pickup: 1, per: 3, shift: 0, name: ['Für Elise', 'La lettre à Élise'],                              // Beethoven, 1810
-    notes: 'E.5 D#.5 ' + ELI + 'b.5 C.5 D.5 E1.5 g.5 F.5 E.5 D1.5 f.5 E.5 D.5 C1.5 e.5 D.5 C.5 b2 E.5 D#.5 ' + ELI + 'e.5 a.5 C.5 A3', chords: 'Am Am E Am Am Am E Am C G Am E Am Am E Am Am Am E Am Am' },
+    notes: 'E.5 D#.5 ' + ELI + 'b.5 C.5 D.5 E1.5 g.5 F.5 E.5 D1.5 f.5 E.5 D.5 C1.5 e.5 D.5 C.5 b2 E.5 D#.5 ' + ELI + 'e.5 a.5 C.5 A2', chords: 'Am Am E Am Am Am E Am C G Am E Am Am E Am Am Am E Am Am' },
   { id: 'fifth', icon: 9, bpm: 132, bar: 4, pickup: 1.5, per: 4, shift: 0, name: ['Beethoven’s Fifth', 'La Cinquième de Beethoven'],             // 1808
     notes: "E.5 E.5 E.5 C2.5 D.5 D.5 D.5 b2.5 E.5 E.5 E.5 C.5 F.5 F.5 F.5 E.5 C'.5 C'.5 C'.5 A2.5 E.5 E.5 E.5 b.5 F.5 F.5 F.5 E.5 D'.5 D'.5 D'.5 B2.5 E'.5 E'.5 D'.5 C'1 E'.5 E'.5 D'.5 C'1 A1 B2 F.5 F.5 F.5 D2.5 g.5 g.5 g.5 C2 D2 g4 "
-      + 'g1 C1 b1 C1 D1 a1 a1 g1 g1 C1 b1 C1 D1 a1 a.5 E.5 E.5 E.5 C2.5 D.5 D.5 D.5 b2.5 E.5 E.5 E.5 A4', chords: 'Am E Am Am E E Am E Dm C G C G C G Am E Am' },
+      + 'g1 C1 b1 C1 D1 a1 a1 g1 g1 C1 b1 C1 D1 a1 a.5 E.5 E.5 E.5 C2.5 D.5 D.5 D.5 b2.5 E.5 E.5 E.5 A2.5', chords: 'Am E Am Am E E Am E Dm C G C G C G Am E Am' },
   { id: 'twinkle', icon: 4, bpm: 126, bar: 4, pickup: 0, per: 2, shift: 0, name: ['Mozart’s Twinkle', 'Ah ! vous dirai-je, maman'],              // Mozart, K. 265
     notes: TWI + 'G1 G1 F1 F1 E1 E1 D2 G1 G1 F1 F1 E1 E1 D2 ' + TWI + "D.5 C.5 b.5 C.5 A.5 G.5 F#.5 G.5 B.5 A.5 G#.5 A.5 C'.5 B.5 A.5 G.5 G.5 F.5 E.5 F.5 F.5 E.5 D#.5 E.5 E.5 D.5 C#.5 D.5 C2", chords: 'C C F C F C G C C F C G C F C G C C F C F C G C C C F C F C G C' },
   { id: 'nacht', icon: 9, bpm: 138, bar: 4, pickup: 0, per: 4, shift: 0, name: ['A Little Night Music', 'Petite musique de nuit'],               // Mozart, 1787
     notes: NAC + 'C1 C1.5 E.5 D.5 C.5 C.5 b.5 b1.5 D.5 F.5 b.5 D.5 C.5 C1.5 E.5 D.5 C.5 C.5 b.5 b1.5 D.5 F.5 b.5 C1 E1 D1 F1 E1 D1 C2 ' + NAC + 'C1.5 g.5 C2', chords: 'C C G G C G C G C C C C G G C' },
   { id: 'turca', icon: 3, bpm: 148, bar: 4, pickup: 2, per: 4, shift: 0, name: ['Turkish March', 'Marche turque'],                               // Mozart, 1783
-    notes: 'b.5 a.5 g#.5 a.5 ' + TUR + "C'2 A1 C'1 B1 A1 G1 A1 B1 A1 G1 A1 B1 A1 G1 F#1 E2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 b.5 a.5 g#.5 a.5 " + TUR + "C'2 A1 B1 C'1 B1 A1 G#1 A1 E1 F1 D1 C2 b2 a4",
+    notes: 'b.5 a.5 g#.5 a.5 ' + TUR + "C'2 A1 C'1 B1 A1 G1 A1 B1 A1 G1 A1 B1 A1 G1 F#1 E2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 b.5 a.5 g#.5 a.5 " + TUR + "C'2 A1 B1 C'1 B1 A1 G#1 A1 E1 F1 D1 C2 b2 a2",
     chords: 'Am Am Am Am Em Em Em Em C G C G Am E Am E Am Am Am F E Dm E Am' },
   { id: 'hop', icon: 0, bpm: 132, bar: 4, pickup: 0, per: 4, shift: 0, bells: 1, name: ['Midnight Hop', 'Bal de minuit'],                         // written for this game
     notes: HOP + "G1 E.5 G.5 C'1 G1 A.5 G.5 F.5 E.5 D2 F1 D.5 F.5 B1 F1 G.5 F.5 E.5 D.5 C2 E.5 E.5 A1 G#1 B1 A.5 B.5 C'.5 B.5 A2 F.5 E.5 D.5 C.5 b1 g#1 a1 E1 A2 " + HOP.trim(), chords: 'Am Am F E Am C Dm Am C G G C E Am E Am Am Am F E Am C Dm Am' },

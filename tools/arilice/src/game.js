@@ -1,7 +1,7 @@
 /* ---------- the stage ---------- */
 const canvas = document.getElementById('game'), page = canvas.getContext('2d'); g = page;
 const probe = document.getElementById('safe');
-const SAY = FR ? { who: 'QUI JOUE ?', look: 'JE REGARDE', you: 'Toi', all: 'TOUT LE MONDE', tree: 'Touche un nom pour voir son arbre.', none: 'Personne n’a encore de points.', off: 'Pas de réseau pour le moment.', plays: n => `${n} joue sur son téléphone`, shiny: 'BRILLANT !', pair: 'ENSEMBLE !', power: 'POUVOIR', land: 'PAYS DES MERVEILLES', sea: 'SOUS LA MER', beat: n => `Tu as battu ${n} !`, ring: 'RÉSONANCE' }
+const SAY = FR ? { who: 'QUI JOUE ?', look: 'JE REGARDE', you: 'Toi', all: 'TOUT LE MONDE', tree: 'Touche un nom pour voir son arbre.', none: 'Personne n’a encore de points.', off: 'Pas de réseau pour le moment.', plays: n => `${n} joue sur son téléphone`, shiny: 'BRILLANT !', pair: 'ENSEMBLE !', power: 'POUVOIR', land: 'MERVEILLES', sea: 'SOUS LA MER', beat: n => `Tu as battu ${n} !`, ring: 'RÉSONANCE' }
   : { who: 'WHO’S PLAYING?', look: 'JUST LOOKING', you: 'You', all: 'EVERYONE', tree: 'Tap a name to see that tree.', none: 'Nobody has points yet.', off: 'No network right now.', plays: n => `${n} plays on her own phone`, shiny: 'SHINY!', pair: 'TOGETHER!', power: 'POWER', land: 'WONDERLAND', sea: 'UNDER THE SEA', beat: n => `You beat ${n}!`, ring: 'RESONANCE' };
 const NAMES = { alice: 'Alice', ariel: 'Ariel' }, TINT = { alice: TANGERINE, ariel: MAUVE, duo: MINT };
 const GREETING = FR ? 'Joyeux Noël' : 'Merry Christmas', DUO = FR ? 'À DEUX' : 'TOGETHER', LEVEL = FR ? 'NIVEAU ' : 'LEVEL ', SAVED = FR ? 'ENREGISTRÉ' : 'SAVED';
