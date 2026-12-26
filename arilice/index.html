@@ -2486,9 +2486,15 @@ const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten
 };
 
 /* ---------- the loop ---------- */
-let last = 0, cost = 0;
+let last = 0, cost = 0, seen2 = 0, sum2 = 0, tried = null, enough = false;
+/* Smooth comes before sharp: when forty pictures in a row come too slowly the next ones get fewer points. If that is no help, because it is the phone itself that allows only so many a second to save its battery, back to sharp for good. */
+function easier(ms) {
+  if (enough || ms > 200) return; sum2 += ms; if (++seen2 < 40) return; const mean = sum2 / seen2; seen2 = sum2 = 0;       // a pause is no measure of anything
+  if (tried && mean > tried.mean * .9) { quality = tried.points; tried = null; enough = true; fit(); return; } tried = null;
+  if (mean > 22 && canvas.scale > 1) { tried = { points: canvas.scale, mean }; quality = max(1, canvas.scale - .5); fit(); }
+}
 function frame(now) {
-  requestAnimationFrame(frame); if (document.hidden) return; sound.keep(now);
+  requestAnimationFrame(frame); if (document.hidden) return; sound.keep(now); easier(now - last);
   const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt; const t0 = performance.now(); tick(dt); cost = cost * .97 + (performance.now() - t0) * .03;
   if (cost > 13 && quality > 1.5) { quality -= .5; cost = 0; fit(); }
 }
