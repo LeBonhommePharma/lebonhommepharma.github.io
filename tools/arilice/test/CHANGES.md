@@ -26,7 +26,7 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `store.sh` is written anew for the one database file that takes the place of the two before. What it asked of the login is gone with the login; everything it asked of the scoreboard (who may touch what, honest players, made-up scores, floods, a full board, twenty clients at once) is asked as before, now of one table for everybody, and the trees are asked for in full, which they never were: a tree only grows, stays with its own phone, holds no words, and stops at a size.
 
-- `voice.mjs boost`, the song it is played on: the first in place of the second. It compares a perfect silent run with the same run hummed, and the second song has a grumpy one on the path at beat 67.75. The test's player never dodges, so it missed note 43 of 46 every time, sung or silent: there never was a perfect silent run to compare with. On the first song the same player catches 98 of 98. No assertion is touched, "a perfect silent run" included: 2903 points silent, 3896 humming half right, 4996 right on the tune, the song 1.15 times as fast. Seen failing on a page where humming pays nothing.
+- `voice.mjs boost`, the song it is played on: the first in place of the second. It compares a perfect silent run with the same run hummed, and the second song has a grumpy one on the path at beat 67.75. The test's player never dodges, so it missed note 43 of 46 every time, sung or silent: there never was a perfect silent run to compare with. On the first song the same player catches 98 of 98. No assertion is touched, "a perfect silent run" included: 2903 points silent, 3896 humming half right, 4996 right on the tune, the song 1.15 times as fast. Seen failing on a page where humming pays nothing. The second song is not left out for it: see `voice.mjs dodge` below.
 
 ## Checks added next to them
 
@@ -36,6 +36,11 @@ A test is written before the code it checks, and never bent to let the code pass
 - `board.mjs`, part `look`: somebody else's tree, opened from the board, is only looked at. A visitor, each girl, and one who has played with her tap and drag 160 times on her decorations and everywhere else, press every button, and come back to it; her row is the same to the letter, nobody takes anything home, and nothing is written under a key that is not the phone's own. Seen failing on a page where a tap takes the decoration.
 - `tabs.mjs`: the game open in two tabs, starting from a tree the live page itself saved. All six decorations are there whichever tab is closed first; two copies put together at the start count as news; and "saved" is said only for the tree that is really there. Seen failing on the version of pull request 102 that had the fault, and passing after its repair. Two more parts since, each from a reviewer's remark on that pull request: `poorer`, a tab that knows less changes only a setting and must not write over the tree of the other; and `late`, a tab that opens at any of eighteen moments while the other one hangs something. Both fail on the page as merged and on the one before it, and pass now.
 - `new.mjs`, part `wait`: told by the store that the tree is not written yet, the page asks again until it is, and no longer. Seen failing before the page listened to that word.
+- `dodge.mjs`: a second player, beside the first one, which stays as it is. The first only ever goes for the next note, so nothing with an obstacle in it could be tested by playing. This one steps aside, or waits, and is back for the next note.
+- `voice.mjs`, part `dodge`: the second song, played by it, silent and sung. All 46 notes caught, none of the five grumpy ones bumped into; each note is worth 1.50 times as much sung, beside a grumpy one and across the one at beat 67.75 too. 1205 points silent, 2075 sung, 1991 sung by the player who doesn't dodge. Seen failing where humming pays nothing, and where the bonus is halved while one of them goes by.
+- `voice.mjs`, part `live`: the same from the microphone on, through the page's own sound graph and measure, with nobody setting the number by hand. Seen failing where humming pays nothing, and where the page stops listening beside a grumpy one.
+- `new.mjs`, part `clear`: every one of the 20 songs can be played without a miss and without running into anyone, 171 grumpy ones in all. Seen failing where a grumpy one stands on a note.
+- `tilt.mjs`, part `first`: a page that opens straight into a song, from an invite or after a kill, asks the phone at her first touch, only if she had chosen to lean it, and once. Seen failing before the page did.
 - `store.mjs`: the built page itself plays against the real database file, each call made by name as the hosted API makes it.
 
 ## Three faults that are on the page that is live, and go with this update
@@ -45,3 +50,8 @@ All three need the game open twice in the same browser. All three were already o
 1. A tab that knows less changes only a setting and writes over what the other tab hung since. (`tabs.mjs poorer`)
 2. A tab that opens at the very moment the other one hangs something can lose it, or put it back where it was. (`tabs.mjs late`)
 3. When two copies are put together, the richer grade is not always kept. Pull request 102 repaired it for a decoration that hangs in both; still wrapped in both, or hung in one and wrapped in the other, it could fall back to the poorer one until now. (`tabs.mjs poorer`)
+
+## Two limits, for the one who asked
+
+- Nobody can prove who plays, so a patient cheater can climb the board at 400 points a second, and could fill it so that no new player gets a row (such a player plays on, on their own phone). Nobody who is already in can be changed, slowed or pushed out by it if they hold a tree or more than 20 000 points.
+- A tree stops being shared at about 2000 decorations. Her own phone keeps all of them.
