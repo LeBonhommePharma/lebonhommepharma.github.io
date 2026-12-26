@@ -1017,7 +1017,7 @@ const Home = () => {
       at(dx, dy, pressed === 'duo' ? .93 : 1, 0, () => twoFaces(0, 0, 40 * u));
       pill('duo', dx, dy + 44 * u, DUO, MINT, () => visit(Songs('duo')), 0);
       g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2); g.fillStyle = css(MUTED, 1 - told); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
-      if (told) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(MINT, told); g.fillText('✓ ' + SAVED, W * .52, bottom - 12 * u); }
+      if (told) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
       soundButton();
     },
   };
