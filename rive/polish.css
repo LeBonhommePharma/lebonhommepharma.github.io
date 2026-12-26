@@ -3,6 +3,7 @@
 .atlas-brand { font-family: var(--font-display); position: absolute; top: var(--safe-top); left: var(--safe-left); height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; border: 1px solid var(--hair); border-radius: 17px; background: var(--glass); color: var(--ink); text-decoration: none; font-size: 30px; font-weight: 700; letter-spacing: -1.3px; z-index: var(--z-rail); }
 .atlas-brand span { background: var(--brand-ink); color: var(--brand-mint); width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; font-size: 24px; }
 .cities { left: calc(var(--safe-left) + 128px); border-radius: 16px; }
+@media (min-width: 641px) { .cities { right: auto; max-width: calc(100% - var(--safe-left) - 128px - var(--safe-right) - var(--rail)); } }
 .cities button { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .sheet { padding-inline: 20px; }
 /* Keep focus scrolling inside the body so it cannot push the toolbar out of view. */
@@ -125,6 +126,10 @@ html.day .trip.on .gap { color: var(--ink); }
 .board-acts button { min-height: 44px; padding: 0 14px; border: 1px solid var(--brand-mint); border-radius: 10px; background: none; color: var(--sodium); font: 600 11.5px/1.2 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 #board, #due { scroll-margin-top: 4px; }
 :is(#board, #due):focus { outline: none; }
+/* On a phone a trip under way has the head of the map to itself. "Here" in the toolbar still locates. */
+@media (max-width: 640px) {
+  #ui:has(> #nav:not([hidden])) > :is(#geo-ask, #geo-map-cancel, #load-city, #atlas-gap) { display: none; }
+}
 #map-hud .hud-stop { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); }
 
 /* The handle of the sheet on a phone. */
