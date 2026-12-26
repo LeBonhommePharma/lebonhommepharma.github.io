@@ -34,7 +34,7 @@ jobs:
           cd arilice-savetest && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.57.0 >/dev/null
           if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
           export CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)
-          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/arilice/index.html" -o /tmp/main.html
+          git fetch -q --depth 1 origin main && git show FETCH_HEAD:arilice/index.html > /tmp/main.html
           node merged.mjs $(sha256sum /tmp/main.html | cut -d' ' -f1) ${{ matrix.engine }}
   sound:
     if: contains(github.event.head_commit.message, 'sound')
