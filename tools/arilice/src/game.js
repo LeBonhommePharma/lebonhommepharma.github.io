@@ -34,7 +34,7 @@ function wide(fn) { const w = W, o = OX; g.save(); g.translate(-OX, 0); W = FULL
 
 /* ---------- touch ---------- */
 let hits = [], pressed = null; const fingers = new Map();
-const hit = (x, y, w, h, fn, id, soft = false) => { w = max(44, w); h = max(44, h); hits.push({ x: x - w / 2, y: y - h / 2, w, h, fn, id, soft }); };   // never smaller than a fingertip. `soft`: part of a list, which a finger may also push along
+const hit = (x, y, w, h, fn, id, { soft = false, glass = false } = {}) => { w = max(44, w); h = max(44, h); hits.push({ x: x - w / 2, y: y - h / 2, w, h, fn, id, soft, glass }); };   // never smaller than a fingertip. `soft`: part of a list, which a finger may also push along. `glass`: it lives at the edge of the glass (L, R), not in the playing column
 const find = p => { for (let i = hits.length - 1; i >= 0; i--) { const b = hits[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b; } return null; };
 const where = e => ({ x: e.clientX - OX, y: e.clientY });
 function down(e) {
@@ -70,7 +70,7 @@ const ICONS = {
   pause: c => { box(-8, -9, 5.4, 18, 2)(c); box(2.6, -9, 5.4, 18, 2)(c); },
 };
 function roundButton(id, x, y, r, icon, fn, o = {}) {
-  const k = pressed === id ? .9 : 1, c = o.colour || MINT; hit(x, y, max(44, r * 2 + 8), max(44, r * 2 + 8), () => { sound.tap(); fn(); }, id);
+  const k = pressed === id ? .9 : 1, c = o.colour || MINT; hit(x, y, max(44, r * 2 + 8), max(44, r * 2 + 8), () => { sound.tap(); fn(); }, id, o);
   at(x, y, k, 0, () => {
     if (o.solid) { shine(c, 0, 0, r * 2.1, .5); shape(css(c), oval(0, 0, r)); } else { shape(css(mix(INK, FG, .06), .9), oval(0, 0, r)); shape(null, oval(0, 0, r - .75), css(c, .55), 1.5); }
     const ink = o.solid ? css(INK) : css(c), s = r / 22 * (o.k || 1);
@@ -84,7 +84,7 @@ function roundButton(id, x, y, r, icon, fn, o = {}) {
     });
   });
 }
-const soundButton = () => roundButton('sound', R - 32 * u, top + 32 * u, 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); if (sound.on) sound.tap(); }, { colour: sound.on ? MINT : MUTED });
+const soundButton = () => roundButton('sound', R - 32 * u, top + 32 * u, 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); if (sound.on) sound.tap(); }, { colour: sound.on ? MINT : MUTED, glass: true });
 function pill(id, x, y, text, colour, fn, icon = 1) {
   g.font = `700 ${13 * u}px ${MONO}`; const w = g.measureText(text).width + (icon ? 58 : 34) * u, h = 44 * u, k = pressed === id ? .94 : 1;
   hit(x, y, w + 10, h + 8, () => { sound.tap(); fn(); }, id);
@@ -397,14 +397,14 @@ const Board = () => {
       homeScene(); g.fillStyle = css(INK, .8); g.fillRect(-OX, 0, FULL, H); const l = ranks(), lim = over(l.length); if (!from) { y0 += v; v *= Math.exp(-dt * 5); if (y0 < 0 || y0 > lim) { y0 += (clamp(y0, 0, lim) - y0) * (1 - Math.exp(-dt * 12)); v *= .8; } }
       const x0 = by(16 * u, W * .22), x1 = W - x0, a = first(); g.save(); g.beginPath(); g.rect(-OX, a - 26 * u, FULL, H); g.clip();
       l.forEach((r, i) => {
-        const y = a + i * step() - y0; if (y < a - 60 * u || y > H + 40 * u) return; const c = r.who ? TINT[r.who] : r.me ? MINT : MAGNESIUM, id = 'row' + i, k = pressed === id ? .97 : 1; if (r.tree && y > a - 24 * u) hit(W / 2, y, x1 - x0, 46 * u, () => { sound.tap(); go(Look(r)); }, id, true);
+        const y = a + i * step() - y0; if (y < a - 60 * u || y > H + 40 * u) return; const c = r.who ? TINT[r.who] : r.me ? MINT : MAGNESIUM, id = 'row' + i, k = pressed === id ? .97 : 1; if (r.tree && y > a - 24 * u) hit(W / 2, y, x1 - x0, 46 * u, () => { sound.tap(); go(Look(r)); }, id, { soft: true });
         at(W / 2, y, k, 0, () => {
           const w = x1 - x0; shape(css(r.me ? mix(INK, c, .3) : mix(INK, FG, .07), .94), box(-w / 2, -22 * u, w, 44 * u, 14 * u), css(c, r.me ? .9 : r.who ? .6 : .16), r.me ? 2 : 1.2); g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `700 ${(i < 3 ? 16 : 13) * u}px ${MONO}`; g.fillStyle = css(i < 3 ? GOLD : MUTED); g.fillText(i + 1, -w / 2 + 24 * u, 1);
           g.textAlign = 'right'; g.font = `700 ${15 * u}px ${MONO}`; g.fillStyle = css(FG); const pts = spell(r.pts), pw = g.measureText(pts).width; g.fillText(pts, w / 2 - 14 * u, 1); g.textAlign = 'left'; let fs = 15 * u; g.font = `600 ${fs}px ${DISPLAY}`; fs *= min(1, (w - pw - 84 * u) / g.measureText(r.name).width); g.font = `600 ${fs}px ${DISPLAY}`; g.fillStyle = css(r.who || r.me ? mix(c, FG, .35) : FG); g.fillText(r.name, -w / 2 + 48 * u, 1);
         });
       });
       g.restore(); if (!l.length) words(line === 'no' ? SAY.off : SAY.none, W / 2, H * .45, 16 * u, FG, W - 40 * u); title(SAY.all, top + by(32, 28) * u, by(26, 24) * u); if (l.some(r => r.tree)) words(SAY.tree, W / 2, top + by(60, 50) * u, 12.5 * u, mix(MINT, FG, .3), W - 90 * u, 500);
-      roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Home())); soundButton();
+      roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Home()), { glass: true }); soundButton();
     },
   };
 };
@@ -414,7 +414,7 @@ const Look = r => {
     name: 'look', title: r.name, get orn() { return orn || []; },
     enter() { peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; }); if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; } },
     leave() { peek = null; litStamp++; }, over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; }, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); },
-    draw(dt) { homeScene(); title(r.name, top + by(33, 27) * u, by(26, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(62, 54) * u, 15 * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board())); soundButton(); },
+    draw(dt) { homeScene(); title(r.name, top + by(33, 27) * u, by(26, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(62, 54) * u, 15 * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
   };
   return self;
 };
@@ -437,7 +437,7 @@ const Home = () => {
       const dx = by(62, 58) * u, dy = bottom - by(78, 74) * u; hit(dx, dy, 110 * u, 120 * u, () => { sound.tap(); visit(Songs('duo')); }, 'duo');
       at(dx, dy, pressed === 'duo' ? .93 : 1, 0, () => twoFaces(0, 0, 40 * u));
       pill('duo', dx, dy + 44 * u, DUO, MINT, () => visit(Songs('duo')), 0);
-      if (line !== 'off' && (!mine() || !started())) roundButton('whose', R - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => go(Who()));
+      if (line !== 'off' && (!mine() || !started())) roundButton('whose', R - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => go(Who()), { glass: true });
       g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2), said = clamp((3.4 - (T - whisper.t)) * 2); g.fillStyle = css(MUTED, 1 - max(told, said)); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
       if (said) { g.font = `600 ${14 * u}px ${DISPLAY}`; g.textAlign = 'center'; const w = g.measureText(whisper.text).width + 28 * u; shape(css(INK, .86 * said), box(W / 2 - w / 2, tree.water - 17 * u, w, 34 * u, 17 * u), css(MINT, said), 1.5); g.textBaseline = 'middle'; g.fillStyle = css(FG, said); g.fillText(whisper.text, W / 2, tree.water + 1); }
       if (told && !said) { g.font = `700 ${10.5 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
@@ -621,7 +621,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   }
   function powerButton() {
     const f = clamp(save.charge[who] || 0), x = powerX(), y = powerY(), r = 27 * u, on = ready(), c = TINT[who]; if (mighty()) return;
-    if (on) { shine(GOLD, x, y, r * (2.6 + .5 * sin(T * 6)), .7); hit(x, y, r * 2.6, r * 2.6, unleash, 'power'); }
+    if (on) { shine(GOLD, x, y, r * (2.6 + .5 * sin(T * 6)), .7); hit(x, y, r * 2.6, r * 2.6, unleash, 'power', { glass: !split }); }
     at(x, y, on ? 1 + .07 * sin(T * 6) : .86, 0, () => { shape(css(INK, .72), oval(0, 0, r), css(FG, .2), 3 * u); g.lineCap = 'round'; if (f > .005) shape(null, c2 => c2.arc(0, 0, r, -PI / 2, -PI / 2 + TAU * f), css(on ? GOLD : c), 4.4 * u); g.globalAlpha = on ? 1 : .25 + .4 * f; shape(css(on ? GOLD : FG), poly([[4, -17], [-10, 3], [-1, 3], [-5, 17], [10, -4], [1, -4]].map(p => [p[0] * u, p[1] * u]))); g.globalAlpha = 1; });
   }
   function drawLane(l) {
@@ -669,7 +669,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
       if (run.paused) {
         g.fillStyle = css(INK, .62); g.fillRect(-OX, 0, FULL, H); roundButton('resume', by(W / 2, W / 2 - 62 * u), by(H * .47, H * .5), 54 * u, 'play', resume, { solid: true, k: .9 });
         roundButton('quit', by(W / 2, W / 2 + 74 * u), by(H * .47 + 118 * u, H * .5), 31 * u, 'home', () => { run.ended = 1; save.run = null; visit(Home()); }); soundButton();
-      } else { roundButton('pause', L + 32 * u, split ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause); if (split) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED }); else soundButton(); }
+      } else { roundButton('pause', L + 32 * u, split ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause, { glass: true }); if (split) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED, glass: true }); else soundButton(); }
     },
   };
   return me;
