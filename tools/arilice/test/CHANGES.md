@@ -32,6 +32,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `careful.mjs oldtab`, before it was ever green: the new tab hung a kind of decoration that only the new version has, and the old page, open beside it, can't draw it and stops there. No change in this page can reach a page that is already open, so nobody could pass. For the part where the old tab goes on playing, the new tab now hangs a kind both pages know. In plain words: a tab left open on today's page freezes when something new is won elsewhere, and comes back when it is loaded again. That case has a part of its own: a new kind reaches the old tab, which stops drawing; nothing is lost in what is saved, and once that tab is loaded again the new decoration hangs there, on the screen, at its grade. No assertion is touched.
 
+- `all.mjs`, which page the tests of carrying a tree over are run with. They took the page that is online at that moment, which was right until this update is online itself: from then on nothing would have checked any more that a tree saved by today's page opens, and `new.mjs carry`, which asks for a save in the older shape, would have failed on every later change. Today's page is now kept beside the tests, `online-2026-12-26.txt`, and every such test always runs with it, and also with the page online now whenever that is another one. No test and no assertion is touched, and nothing is run less than before.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
