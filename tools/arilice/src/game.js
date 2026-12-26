@@ -277,12 +277,12 @@ let rising = null;                                            // a decoration on
 const sizeOf = c => 1.05 * Math.pow(1 + c, -.22), crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
 /* Resonance. Two decorations of a kind are two bells tuned to the same note: once both hang, on either tree, they pull each other into step
    (phase locking: the gap between them closes exponentially, faster the more of them there are), swing wider, shine together and hold a standing wave of light between them. */
-const PENTA = [0, 2, 4, 7, 9], pitchOf = id => 67 + PENTA[id % 5] + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
+const PENTA = [0, 2, 4, 7, 9], five = id => PENTA[abs(round(id)) % 5] || 0, pitchOf = id => 67 + five(id) + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
 function circles() { const m = {}; for (const o of forest()) (m[o.id] = m[o.id] || []).push(o); return m; }
 function ornaments() {
   const all = forest(), size = crowd(), k = { alice: sizeOf(size.alice) * u, ariel: sizeOf(size.ariel) * u }, sets = circles();
   for (const id in sets) {
-    const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[id], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * PENTA[id % 5])); L.together = together; L.beat = beat; L.hot = hot;
+    const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[drawn(id)], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * five(id))); L.together = together; L.beat = beat; L.hot = hot;
     for (let i = 1; i < n; i++) {
       const a = ornSpot(set[i - 1]), b = ornSpot(set[i]), d = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, waves = 2 + id % 4, amp = (5 + 11 * hot) * u * cos(T * 7) * together; g.lineCap = 'round';
       for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 26; j++) { const f = j / 26, v = way * sin(f * PI * waves) * amp, x = lerp(a[0], b[0], f) + nx * v, y = lerp(a[1], b[1], f) + ny * v; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c, FG, .5), (.2 + .25 * beat + .5 * hot) * together), (1.4 + 1.8 * hot) * u);
@@ -290,7 +290,7 @@ function ornaments() {
     set.forEach(o => { const p = ornSpot(o); shine(c, p[0], p[1], (30 + 16 * beat + 34 * hot) * u, (.16 + .3 * beat + .4 * hot) * together); });
   }
   all.forEach((o, i) => {
-    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * PENTA[o.id % 5])) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
+    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * five(o.id))) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
     ornament(o.id, p[0], p[1], k[o.w] * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway, o.g, o.s);
   });
   const o = rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
@@ -576,7 +576,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     if (!split && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
     let rate = 1; if (link) {                                 // both phones at the same place in the song: the one that joined leans gently towards the other, and whoever is a beat behind (she slept, the line was gone) steps in where the song is
-      const p = link.place, off = p === null ? 0 : p - run.t; if (off > 1) skip(p); else if (!link.host) rate = 1 + clamp(off * song.spb / pace() * 1.6, -.09, .09); if (link.here && !link.host) run.heat += (link.heat - run.heat) * (1 - Math.exp(-dt / .4)); }
+      const p = link.place, off = p === null ? 0 : p - run.t; if (off > 1) skip(p); else if (!link.host && off > -1) rate = 1 + clamp(off * song.spb / pace() * 1.6, -.09, .09); if (link.here && !link.host) run.heat += (link.heat - run.heat) * (1 - Math.exp(-dt / .4)); }
     if (!link || link.host || !link.here) run.heat += (goal() - run.heat) * (1 - Math.exp(-dt / 1.5)); run.t += dt * pace() / song.spb * rate; const beat = floor(run.t); let news = false;
     if (beat !== run.beat) {
       run.beat = beat; const b = beat - LEAD - song.pickup, inBar = ((b % song.bar) + song.bar) % song.bar, c = song.chordAt(max(beat, LEAD));

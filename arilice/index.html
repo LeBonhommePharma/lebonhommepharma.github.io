@@ -465,7 +465,11 @@ const dressed = (i, lv) => sprite('orn' + i + '.' + lv, 128, 128, () => {
 });
 /* a shiny one: northern lights caught in the paint. Same drawing, other colours, and it never stops twinkling */
 const shiny = (i, lv) => sprite('shiny' + i + '.' + lv, 128, 128, () => { stamp(dressed(i, lv), 0, 0); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(-26, -34, 24, 34); [[0, MINT, .78], [.34, AQUA, .62], [.62, VIOLET, .72], [1, STRAWBERRY, .66]].forEach(([t, c, a]) => q.addColorStop(t, css(c, a))); g.fillStyle = q; g.fillRect(-64, -64, 128, 128); g.globalAlpha = .55; stamp(sprite('orn' + i, 64, 64, ORNAMENTS[i]), 0, 0, lv > 3 ? .8 : 1, .42); });
-function ornament(i, x, y, k = 1, rot = 0, lv = 1, s = 0) {
+/* a kind this page has no drawing for, from a later version of the game or made up: a plain glass ball stands in for it, and the decoration itself stays what it is */
+const PLAIN = -1; ORNAMENTS[PLAIN] = () => { shape(vgrad(-24, 26, css(mix(VIOLET, FG, .45)), css(mix(VIOLET, INK, .35))), oval(0, 2, 23)); shape(css(MAGNESIUM), box(-6, -27, 12, 8, 2)); shape(css(FG, .55), oval(-8, -7, 5, 7)); }; HUES[PLAIN] = VIOLET;
+const drawn = i => ORNAMENTS[i] ? i : PLAIN;
+function ornament(id, x, y, k = 1, rot = 0, lv = 1, s = 0) {
+  const i = drawn(id); lv = clamp(floor(lv) || 0, 0, GRADES);
   const gleam = gleamOf(i, s), pair = PAIRS.includes(i), own = pair ? 0 : s; k *= .9 + .035 * lv; if (lv > 1) shine(HUES[i], x, y, (24 + 9 * lv) * k, .12 + .1 * lv);
   shine(mix(HUES[i], FG, .3), x, y, (28 + 92 * gleam / (1 + .35 * gleam)) * k, 1 - Math.exp(-14 * gleam * gleam));                // the harder to come by, the more it gleams
   if (own) { shine(MINT, x, y, (46 + 8 * sin(glint * 2 + i)) * k, .5); shine(VIOLET, x, y, (64 + 8 * sin(glint * 2.6 + i)) * k, .32); }
@@ -1539,10 +1543,10 @@ function watch() {
    This phone's own copy is always written first and is enough to play. The shared copy holds one row for each phone, made by the phone's own random key, and a call can only ever add to the row of the key it carries.
    Nobody proves who she is: on her own phone Alice is Alice. Another phone shows a tree under the name Alice or Ariel only once the two have played together; until then, and to everyone else, she has a made-up name. */
 const STORE = { url: 'https://vfvxfjjlkvobzssavias.supabase.co/rest/v1/rpc/', key: 'sb_publishable_ByGQng9jHfTcpveFncGyaQ_bjqSd4Tn' }, GIRLS = ['alice', 'ariel'];
-const rowOf = d => ({ orn: {}, lit: {}, done: {}, best: {}, plays: {}, ...d, pts: d && +d.pts || 0 }), other = who => who === 'alice' ? 'ariel' : 'alice', numberOf = n => Array.isArray(n) ? n[0] * 48 + n[1] : -1;
+const rowOf = d => { const r = { ...d, pts: d && +d.pts || 0 }; for (const k of ['orn', 'lit', 'done', 'best', 'plays']) if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; return r; }, other = who => who === 'alice' ? 'ariel' : 'alice', numberOf = n => Array.isArray(n) ? n[0] * 48 + n[1] : -1;
 let shared = { alice: rowOf(), ariel: rowOf() }, everyone = [], line = 'new';  // line: new, yes, no (no answer), off (this copy has no shared trees)
 const mine = () => GIRLS.includes(save.me) ? save.me : '', started = () => !!(save.pts || save.orn.length || save.gifts.length || save.run);
-const unpack = d => Object.entries(d.orn || {}).map(([n, o]) => ({ n, id: o.i, x: o.x, y: o.y, w: o.w, g: o.g || 0, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) })).filter(o => ORNAMENTS[o.id]);
+const unpack = d => Object.entries(d.orn || {}).filter(([, o]) => o && o.i >= 0 && Number.isFinite(o.x) && Number.isFinite(o.y) && GIRLS.includes(o.w)).map(([n, o]) => ({ n, id: o.i, x: o.x, y: o.y, w: o.w, g: o.g || 0, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) }));
 const pack = () => ({ orn: Object.fromEntries(save.orn.map(o => [o.n, { i: o.id, w: o.w, x: o.x, y: o.y, g: o.g, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) }])), lit: save.lit, done: save.done, best: save.best, plays: save.plays });
 const score = who => who === mine() ? round(save.pts) : shared[who].pts, known = who => who === mine() || !!shared[who].name;   // known: this phone has met her
 const bestOf = (who, key) => max(shared[who].best[key] || 0, who === mine() ? save.best[key] || 0 : 0);
@@ -1603,6 +1607,8 @@ function openShare() {
    On the line go: which notes were caught and when, where the song is, how well she hums. Nothing that names anyone. */
 const AIR = STORE.url.replace('https', 'wss').replace(/rest\/v1\/rpc\/$/, 'realtime/v1/websocket') + '?apikey=' + STORE.key + '&vsn=1.0.0', SIGNS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const clock = () => max(last, performance.now());             // the pictures' own clock, in ms
+const sane = (v, hi, lo = 0) => { const n = typeof v === 'number' ? v : NaN; return n >= lo && n <= hi ? n : n > hi ? hi : n < lo ? lo : max(0, lo); };   // whatever comes over the line is a number between two others, or nothing
+const visit2 = fresh36(6);                                    // this page, this once: another word in the other phone's messages means that it loaded the page again and its clock began anew
 const newInvite = (k, girl) => { const b = new Uint8Array(22); crypto.getRandomValues(b); return SIGNS[k] + (girl === 'ariel' ? 'M' : 'A') + [...b].map(v => SIGNS[v & 63]).join(''); };   // the song, who invites, and 132 bits of chance
 const readInvite = h => { const m = /^#j=([A-Za-z0-9_-]([AM])[A-Za-z0-9_-]{22})$/.exec(h || ''), song = m ? SIGNS.indexOf(m[1][0]) : -1; return m && SONGS[song] ? { token: m[1], song, from: m[2] === 'M' ? 'ariel' : 'alice' } : null; };
 /* the page's own address, with or without an invite. A shared page is shared under the address it gives itself, so that one follows too */
@@ -1650,7 +1656,7 @@ function Wire(token, first2) {
 function Link(o) {
   const girl = o.girl, her = other(girl), CODE = '0123456789abcdefghijklmnopqrstuvwxyz'; let echo = null, off = 0, best = Infinity, trips = [], said = 0, news = false, at = null, seen = -1e9, quit = false;
   const self = {
-    girl, her, token: o.token, host: o.host, peer: o.peer, song: o.song, base: o.base, here: false, hum: 0, score: 0, twin: 0, heat: 0, streak: 0, miss: 0, joy: 0, won: undefined, res: [], when: [], sure: [], catches: 0,
+    girl, her, token: o.token, host: o.host, peer: o.peer, song: o.song, base: o.base, here: false, hum: 0, score: 0, twin: 0, heat: 0, streak: 0, miss: 0, joy: 0, won: undefined, res: [], when: [], sure: [], catches: 0, page: undefined,
     get wire() { return self.line; }, line: null,
     pack: () => ({ girl, token: o.token, host: o.host, peer: o.peer, base: o.base }),
     /* how sure the two clocks are of each other, in seconds: half the quickest there-and-back */
@@ -1658,18 +1664,19 @@ function Link(o) {
     /* where the song is on the other phone at this very moment, or null */
     get place() { return self.here && at && at.on ? at.t + at.v * (clock() + off - at.s) : null; },
     hear(m) {
-      if (quit) return; if (m.k === 'knock') { if (self.host) { if (m.i === self.peer) self.say('yes'); else self.line.send({ k: 'no', i: m.i }); } return; } if (m.i !== self.peer || !m.s) return;
-      const now = clock(); echo = { s: m.s, at: now }; meet2(m.j, m.f);
-      if (m.r) { const trip = now - m.r - m.d; if (trip >= 0) { trips.push({ trip, off: m.s + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
+      if (quit) return; if (m.k === 'knock') { if (self.host) { if (m.i === self.peer) self.say('yes'); else self.line.send({ k: 'no', i: m.i }); } return; } if (m.i !== self.peer || !(sane(m.s, 1e12) > 0)) return;
+      const now = clock(), there = sane(m.s, 1e12), tune = SONGS[o.song], all = tune.melody.length; if (m.z !== self.page) { self.page = m.z; at = null; trips = []; best = Infinity; } echo = { s: there, at: now, z: m.z };
+      if (self.catches && self.mine && self.mine().l.res.includes(1)) meet2(m.j, m.f);                          // a note caught by each of them: they have played together
+      if (m.r && m.y === visit2) { const trip = now - sane(m.r, 1e12) - sane(m.d, 1e6); if (trip >= 0) { trips.push({ trip, off: there + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
       if (m.k === 'bye') { self.here = false; at = null; seen = -1e9; return; } if (m.k === 'knock') return; seen = now; self.here = true;
-      if (!at || m.s >= at.s) { at = { t: m.t, v: m.v, s: m.s, on: !!m.on }; self.score = m.p | 0; self.hum = clamp((m.h || 0) / 99); self.twin = +m.w || 0; self.heat = +m.q || 0; self.streak = m.n | 0; self.miss = +m.m || 0; }
-      if (typeof m.c === 'string') for (let i = 0; i * 2 < m.c.length; i++) { if (self.res[i]) continue; const a = m.c[i * 2], b = m.c[i * 2 + 1]; if (a === '-') self.res[i] = 2; else if (a !== '.') { self.res[i] = 1; self.when[i] = CODE.indexOf(a) / 35; self.sure[i] = CODE.indexOf(b) / 35; self.catches++; self.joy = T; if (self.caught) self.caught(i); } }
-      if (m.e !== undefined && self.won === undefined) { self.won = m.e; if (self.ended) self.ended(m.e); }
+      if (!at || there >= at.s) { at = { t: sane(m.t, 1e4, -10), v: sane(m.v, 1.2 * (1.3 + .3 * o.base) / tune.spb / 1000), s: there, on: !!m.on }; self.score = sane(m.p, all * 300) | 0; self.hum = sane(m.h, 99) / 99; self.twin = sane(m.w, all); self.heat = sane(m.q, o.base + 1); self.streak = sane(m.n, all) | 0; self.miss = sane(m.m, 1); }
+      if (typeof m.c === 'string') for (let i = 0; i < all && i * 2 < m.c.length; i++) { if (self.res[i]) continue; const a = m.c[i * 2], b = m.c[i * 2 + 1]; if (a === '-') self.res[i] = 2; else if (CODE.includes(a)) { self.res[i] = 1; self.when[i] = CODE.indexOf(a) / 35; self.sure[i] = CODE.indexOf(b) / 35; self.catches++; self.joy = T; if (self.caught) self.caught(i); } }
+      if (m.e !== undefined && self.won === undefined) { self.won = PAIRS.includes(m.e) ? m.e : 0; if (self.ended) self.ended(self.won); }
     },
     /* the whole of what she did so far goes in every message, so whatever the line loses is made good by the next one */
     say(k = 'x') {
       if (quit || !self.line) return; const now = clock(), q = self.mine ? self.mine() : { t: 0, v: 0, on: 0, l: null }, c = q.l ? q.l.res.map((r, i) => r === 1 ? CODE[round(clamp((q.l.when[i] || 0) - q.l.notes[i].t) * 35)] + CODE[round(clamp(q.l.sure[i] || 0) * 35)] : r === 2 ? '--' : '..').join('').replace(/\.+$/, '') : '';
-      if (self.line.send({ k, i: o.me, s: now, j: save.nom, f: mine(), ...(echo && { r: echo.s, d: now - echo.at }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
+      if (self.line.send({ k, i: o.me, z: visit2, s: now, j: save.nom, f: mine(), ...(echo && { r: echo.s, d: now - echo.at, y: echo.z }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
     },
     tell() { news = true; },
     tick() { const now = clock(); if (now - seen > 2200 + 2 * self.trip) { if (self.here) { self.here = false; self.hum = 0; } } if (now - said > (news ? 60 : 500)) self.say(); },
@@ -1715,7 +1722,7 @@ const Join = q => {
   const gone = () => { if (state === 'gone') return; state = 'gone'; told = T; };
   function hear(m) {
     if (scene !== self) { return; } if (m.k === 'no' && m.i === save.sid) { gone(); line2.close(); return; } if (m.k !== 'yes' || typeof m.i !== 'string') return;
-    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: +m.b || 0 }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); known2(); go(Play('duo', q.song, null, false, l)); l.say();
+    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: sane(m.b, 12) }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); known2(); go(Play('duo', q.song, null, false, l)); l.say();
   }
   const self = {
     name: 'join', song: q.song, girl, get state() { return state; }, get wire() { return line2; }, enter() { address(''); save.as = girl; },
@@ -2028,12 +2035,12 @@ let rising = null;                                            // a decoration on
 const sizeOf = c => 1.05 * Math.pow(1 + c, -.22), crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
 /* Resonance. Two decorations of a kind are two bells tuned to the same note: once both hang, on either tree, they pull each other into step
    (phase locking: the gap between them closes exponentially, faster the more of them there are), swing wider, shine together and hold a standing wave of light between them. */
-const PENTA = [0, 2, 4, 7, 9], pitchOf = id => 67 + PENTA[id % 5] + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
+const PENTA = [0, 2, 4, 7, 9], five = id => PENTA[abs(round(id)) % 5] || 0, pitchOf = id => 67 + five(id) + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
 function circles() { const m = {}; for (const o of forest()) (m[o.id] = m[o.id] || []).push(o); return m; }
 function ornaments() {
   const all = forest(), size = crowd(), k = { alice: sizeOf(size.alice) * u, ariel: sizeOf(size.ariel) * u }, sets = circles();
   for (const id in sets) {
-    const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[id], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * PENTA[id % 5])); L.together = together; L.beat = beat; L.hot = hot;
+    const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[drawn(id)], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * five(id))); L.together = together; L.beat = beat; L.hot = hot;
     for (let i = 1; i < n; i++) {
       const a = ornSpot(set[i - 1]), b = ornSpot(set[i]), d = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, waves = 2 + id % 4, amp = (5 + 11 * hot) * u * cos(T * 7) * together; g.lineCap = 'round';
       for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 26; j++) { const f = j / 26, v = way * sin(f * PI * waves) * amp, x = lerp(a[0], b[0], f) + nx * v, y = lerp(a[1], b[1], f) + ny * v; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c, FG, .5), (.2 + .25 * beat + .5 * hot) * together), (1.4 + 1.8 * hot) * u);
@@ -2041,7 +2048,7 @@ function ornaments() {
     set.forEach(o => { const p = ornSpot(o); shine(c, p[0], p[1], (30 + 16 * beat + 34 * hot) * u, (.16 + .3 * beat + .4 * hot) * together); });
   }
   all.forEach((o, i) => {
-    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * PENTA[o.id % 5])) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
+    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * five(o.id))) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
     ornament(o.id, p[0], p[1], k[o.w] * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway, o.g, o.s);
   });
   const o = rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
@@ -2327,7 +2334,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     if (!split && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
     let rate = 1; if (link) {                                 // both phones at the same place in the song: the one that joined leans gently towards the other, and whoever is a beat behind (she slept, the line was gone) steps in where the song is
-      const p = link.place, off = p === null ? 0 : p - run.t; if (off > 1) skip(p); else if (!link.host) rate = 1 + clamp(off * song.spb / pace() * 1.6, -.09, .09); if (link.here && !link.host) run.heat += (link.heat - run.heat) * (1 - Math.exp(-dt / .4)); }
+      const p = link.place, off = p === null ? 0 : p - run.t; if (off > 1) skip(p); else if (!link.host && off > -1) rate = 1 + clamp(off * song.spb / pace() * 1.6, -.09, .09); if (link.here && !link.host) run.heat += (link.heat - run.heat) * (1 - Math.exp(-dt / .4)); }
     if (!link || link.host || !link.here) run.heat += (goal() - run.heat) * (1 - Math.exp(-dt / 1.5)); run.t += dt * pace() / song.spb * rate; const beat = floor(run.t); let news = false;
     if (beat !== run.beat) {
       run.beat = beat; const b = beat - LEAD - song.pickup, inBar = ((b % song.bar) + song.bar) % song.bar, c = song.chordAt(max(beat, LEAD));

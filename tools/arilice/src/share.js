@@ -2,10 +2,10 @@
    This phone's own copy is always written first and is enough to play. The shared copy holds one row for each phone, made by the phone's own random key, and a call can only ever add to the row of the key it carries.
    Nobody proves who she is: on her own phone Alice is Alice. Another phone shows a tree under the name Alice or Ariel only once the two have played together; until then, and to everyone else, she has a made-up name. */
 const STORE = { url: 'https://vfvxfjjlkvobzssavias.supabase.co/rest/v1/rpc/', key: 'sb_publishable_ByGQng9jHfTcpveFncGyaQ_bjqSd4Tn' }, GIRLS = ['alice', 'ariel'];
-const rowOf = d => ({ orn: {}, lit: {}, done: {}, best: {}, plays: {}, ...d, pts: d && +d.pts || 0 }), other = who => who === 'alice' ? 'ariel' : 'alice', numberOf = n => Array.isArray(n) ? n[0] * 48 + n[1] : -1;
+const rowOf = d => { const r = { ...d, pts: d && +d.pts || 0 }; for (const k of ['orn', 'lit', 'done', 'best', 'plays']) if (!r[k] || typeof r[k] !== 'object' || Array.isArray(r[k])) r[k] = {}; return r; }, other = who => who === 'alice' ? 'ariel' : 'alice', numberOf = n => Array.isArray(n) ? n[0] * 48 + n[1] : -1;
 let shared = { alice: rowOf(), ariel: rowOf() }, everyone = [], line = 'new';  // line: new, yes, no (no answer), off (this copy has no shared trees)
 const mine = () => GIRLS.includes(save.me) ? save.me : '', started = () => !!(save.pts || save.orn.length || save.gifts.length || save.run);
-const unpack = d => Object.entries(d.orn || {}).map(([n, o]) => ({ n, id: o.i, x: o.x, y: o.y, w: o.w, g: o.g || 0, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) })).filter(o => ORNAMENTS[o.id]);
+const unpack = d => Object.entries(d.orn || {}).filter(([, o]) => o && o.i >= 0 && Number.isFinite(o.x) && Number.isFinite(o.y) && GIRLS.includes(o.w)).map(([n, o]) => ({ n, id: o.i, x: o.x, y: o.y, w: o.w, g: o.g || 0, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) }));
 const pack = () => ({ orn: Object.fromEntries(save.orn.map(o => [o.n, { i: o.id, w: o.w, x: o.x, y: o.y, g: o.g, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) }])), lit: save.lit, done: save.done, best: save.best, plays: save.plays });
 const score = who => who === mine() ? round(save.pts) : shared[who].pts, known = who => who === mine() || !!shared[who].name;   // known: this phone has met her
 const bestOf = (who, key) => max(shared[who].best[key] || 0, who === mine() ? save.best[key] || 0 : 0);

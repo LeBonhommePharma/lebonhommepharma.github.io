@@ -4,6 +4,8 @@
    On the line go: which notes were caught and when, where the song is, how well she hums. Nothing that names anyone. */
 const AIR = STORE.url.replace('https', 'wss').replace(/rest\/v1\/rpc\/$/, 'realtime/v1/websocket') + '?apikey=' + STORE.key + '&vsn=1.0.0', SIGNS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const clock = () => max(last, performance.now());             // the pictures' own clock, in ms
+const sane = (v, hi, lo = 0) => { const n = typeof v === 'number' ? v : NaN; return n >= lo && n <= hi ? n : n > hi ? hi : n < lo ? lo : max(0, lo); };   // whatever comes over the line is a number between two others, or nothing
+const visit2 = fresh36(6);                                    // this page, this once: another word in the other phone's messages means that it loaded the page again and its clock began anew
 const newInvite = (k, girl) => { const b = new Uint8Array(22); crypto.getRandomValues(b); return SIGNS[k] + (girl === 'ariel' ? 'M' : 'A') + [...b].map(v => SIGNS[v & 63]).join(''); };   // the song, who invites, and 132 bits of chance
 const readInvite = h => { const m = /^#j=([A-Za-z0-9_-]([AM])[A-Za-z0-9_-]{22})$/.exec(h || ''), song = m ? SIGNS.indexOf(m[1][0]) : -1; return m && SONGS[song] ? { token: m[1], song, from: m[2] === 'M' ? 'ariel' : 'alice' } : null; };
 /* the page's own address, with or without an invite. A shared page is shared under the address it gives itself, so that one follows too */
@@ -51,7 +53,7 @@ function Wire(token, first2) {
 function Link(o) {
   const girl = o.girl, her = other(girl), CODE = '0123456789abcdefghijklmnopqrstuvwxyz'; let echo = null, off = 0, best = Infinity, trips = [], said = 0, news = false, at = null, seen = -1e9, quit = false;
   const self = {
-    girl, her, token: o.token, host: o.host, peer: o.peer, song: o.song, base: o.base, here: false, hum: 0, score: 0, twin: 0, heat: 0, streak: 0, miss: 0, joy: 0, won: undefined, res: [], when: [], sure: [], catches: 0,
+    girl, her, token: o.token, host: o.host, peer: o.peer, song: o.song, base: o.base, here: false, hum: 0, score: 0, twin: 0, heat: 0, streak: 0, miss: 0, joy: 0, won: undefined, res: [], when: [], sure: [], catches: 0, page: undefined,
     get wire() { return self.line; }, line: null,
     pack: () => ({ girl, token: o.token, host: o.host, peer: o.peer, base: o.base }),
     /* how sure the two clocks are of each other, in seconds: half the quickest there-and-back */
@@ -59,18 +61,19 @@ function Link(o) {
     /* where the song is on the other phone at this very moment, or null */
     get place() { return self.here && at && at.on ? at.t + at.v * (clock() + off - at.s) : null; },
     hear(m) {
-      if (quit) return; if (m.k === 'knock') { if (self.host) { if (m.i === self.peer) self.say('yes'); else self.line.send({ k: 'no', i: m.i }); } return; } if (m.i !== self.peer || !m.s) return;
-      const now = clock(); echo = { s: m.s, at: now }; meet2(m.j, m.f);
-      if (m.r) { const trip = now - m.r - m.d; if (trip >= 0) { trips.push({ trip, off: m.s + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
+      if (quit) return; if (m.k === 'knock') { if (self.host) { if (m.i === self.peer) self.say('yes'); else self.line.send({ k: 'no', i: m.i }); } return; } if (m.i !== self.peer || !(sane(m.s, 1e12) > 0)) return;
+      const now = clock(), there = sane(m.s, 1e12), tune = SONGS[o.song], all = tune.melody.length; if (m.z !== self.page) { self.page = m.z; at = null; trips = []; best = Infinity; } echo = { s: there, at: now, z: m.z };
+      if (self.catches && self.mine && self.mine().l.res.includes(1)) meet2(m.j, m.f);                          // a note caught by each of them: they have played together
+      if (m.r && m.y === visit2) { const trip = now - sane(m.r, 1e12) - sane(m.d, 1e6); if (trip >= 0) { trips.push({ trip, off: there + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
       if (m.k === 'bye') { self.here = false; at = null; seen = -1e9; return; } if (m.k === 'knock') return; seen = now; self.here = true;
-      if (!at || m.s >= at.s) { at = { t: m.t, v: m.v, s: m.s, on: !!m.on }; self.score = m.p | 0; self.hum = clamp((m.h || 0) / 99); self.twin = +m.w || 0; self.heat = +m.q || 0; self.streak = m.n | 0; self.miss = +m.m || 0; }
-      if (typeof m.c === 'string') for (let i = 0; i * 2 < m.c.length; i++) { if (self.res[i]) continue; const a = m.c[i * 2], b = m.c[i * 2 + 1]; if (a === '-') self.res[i] = 2; else if (a !== '.') { self.res[i] = 1; self.when[i] = CODE.indexOf(a) / 35; self.sure[i] = CODE.indexOf(b) / 35; self.catches++; self.joy = T; if (self.caught) self.caught(i); } }
-      if (m.e !== undefined && self.won === undefined) { self.won = m.e; if (self.ended) self.ended(m.e); }
+      if (!at || there >= at.s) { at = { t: sane(m.t, 1e4, -10), v: sane(m.v, 1.2 * (1.3 + .3 * o.base) / tune.spb / 1000), s: there, on: !!m.on }; self.score = sane(m.p, all * 300) | 0; self.hum = sane(m.h, 99) / 99; self.twin = sane(m.w, all); self.heat = sane(m.q, o.base + 1); self.streak = sane(m.n, all) | 0; self.miss = sane(m.m, 1); }
+      if (typeof m.c === 'string') for (let i = 0; i < all && i * 2 < m.c.length; i++) { if (self.res[i]) continue; const a = m.c[i * 2], b = m.c[i * 2 + 1]; if (a === '-') self.res[i] = 2; else if (CODE.includes(a)) { self.res[i] = 1; self.when[i] = CODE.indexOf(a) / 35; self.sure[i] = CODE.indexOf(b) / 35; self.catches++; self.joy = T; if (self.caught) self.caught(i); } }
+      if (m.e !== undefined && self.won === undefined) { self.won = PAIRS.includes(m.e) ? m.e : 0; if (self.ended) self.ended(self.won); }
     },
     /* the whole of what she did so far goes in every message, so whatever the line loses is made good by the next one */
     say(k = 'x') {
       if (quit || !self.line) return; const now = clock(), q = self.mine ? self.mine() : { t: 0, v: 0, on: 0, l: null }, c = q.l ? q.l.res.map((r, i) => r === 1 ? CODE[round(clamp((q.l.when[i] || 0) - q.l.notes[i].t) * 35)] + CODE[round(clamp(q.l.sure[i] || 0) * 35)] : r === 2 ? '--' : '..').join('').replace(/\.+$/, '') : '';
-      if (self.line.send({ k, i: o.me, s: now, j: save.nom, f: mine(), ...(echo && { r: echo.s, d: now - echo.at }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
+      if (self.line.send({ k, i: o.me, z: visit2, s: now, j: save.nom, f: mine(), ...(echo && { r: echo.s, d: now - echo.at, y: echo.z }), t: q.t, v: q.v, on: q.on ? 1 : 0, c: c.length % 2 ? c + '.' : c, p: q.p | 0, h: round(99 * clamp(q.h || 0)), w: q.w || 0, q: q.q || 0, n: q.n | 0, m: q.m || 0, ...(q.e !== undefined && { e: q.e }), ...(k === 'yes' && { b: o.base }) })) { said = now; news = false; }
     },
     tell() { news = true; },
     tick() { const now = clock(); if (now - seen > 2200 + 2 * self.trip) { if (self.here) { self.here = false; self.hum = 0; } } if (now - said > (news ? 60 : 500)) self.say(); },
@@ -116,7 +119,7 @@ const Join = q => {
   const gone = () => { if (state === 'gone') return; state = 'gone'; told = T; };
   function hear(m) {
     if (scene !== self) { return; } if (m.k === 'no' && m.i === save.sid) { gone(); line2.close(); return; } if (m.k !== 'yes' || typeof m.i !== 'string') return;
-    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: +m.b || 0 }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); known2(); go(Play('duo', q.song, null, false, l)); l.say();
+    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: sane(m.b, 12) }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); known2(); go(Play('duo', q.song, null, false, l)); l.say();
   }
   const self = {
     name: 'join', song: q.song, girl, get state() { return state; }, get wire() { return line2; }, enter() { address(''); save.as = girl; },

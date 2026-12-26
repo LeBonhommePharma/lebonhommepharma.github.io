@@ -420,7 +420,11 @@ const dressed = (i, lv) => sprite('orn' + i + '.' + lv, 128, 128, () => {
 });
 /* a shiny one: northern lights caught in the paint. Same drawing, other colours, and it never stops twinkling */
 const shiny = (i, lv) => sprite('shiny' + i + '.' + lv, 128, 128, () => { stamp(dressed(i, lv), 0, 0); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(-26, -34, 24, 34); [[0, MINT, .78], [.34, AQUA, .62], [.62, VIOLET, .72], [1, STRAWBERRY, .66]].forEach(([t, c, a]) => q.addColorStop(t, css(c, a))); g.fillStyle = q; g.fillRect(-64, -64, 128, 128); g.globalAlpha = .55; stamp(sprite('orn' + i, 64, 64, ORNAMENTS[i]), 0, 0, lv > 3 ? .8 : 1, .42); });
-function ornament(i, x, y, k = 1, rot = 0, lv = 1, s = 0) {
+/* a kind this page has no drawing for, from a later version of the game or made up: a plain glass ball stands in for it, and the decoration itself stays what it is */
+const PLAIN = -1; ORNAMENTS[PLAIN] = () => { shape(vgrad(-24, 26, css(mix(VIOLET, FG, .45)), css(mix(VIOLET, INK, .35))), oval(0, 2, 23)); shape(css(MAGNESIUM), box(-6, -27, 12, 8, 2)); shape(css(FG, .55), oval(-8, -7, 5, 7)); }; HUES[PLAIN] = VIOLET;
+const drawn = i => ORNAMENTS[i] ? i : PLAIN;
+function ornament(id, x, y, k = 1, rot = 0, lv = 1, s = 0) {
+  const i = drawn(id); lv = clamp(floor(lv) || 0, 0, GRADES);
   const gleam = gleamOf(i, s), pair = PAIRS.includes(i), own = pair ? 0 : s; k *= .9 + .035 * lv; if (lv > 1) shine(HUES[i], x, y, (24 + 9 * lv) * k, .12 + .1 * lv);
   shine(mix(HUES[i], FG, .3), x, y, (28 + 92 * gleam / (1 + .35 * gleam)) * k, 1 - Math.exp(-14 * gleam * gleam));                // the harder to come by, the more it gleams
   if (own) { shine(MINT, x, y, (46 + 8 * sin(glint * 2 + i)) * k, .5); shine(VIOLET, x, y, (64 + 8 * sin(glint * 2.6 + i)) * k, .32); }
