@@ -24,7 +24,7 @@ jobs:
           if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
           echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
       - name: Listen to a whole carol
-        run: cd arilice-savetest/sound && (node serve.mjs "$GITHUB_WORKSPACE" 8098 & sleep 1; node sound.mjs ${{ matrix.engine }} || echo "::notice title=sound::the script stopped early")
+        run: cd arilice-savetest/sound && (node serve.mjs "$GITHUB_WORKSPACE" 8098 & node serve.mjs "$GITHUB_WORKSPACE" 8099 new.html & sleep 1; for P in 8098 8099; do node sound.mjs ${{ matrix.engine }} $P || echo "::notice title=sound::the script stopped early"; done)
   iphone:
     runs-on: macos-latest
     timeout-minutes: 30
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Safari on an iPhone simulator
         run: |
-          (cd arilice-savetest/sound && node serve.mjs "$GITHUB_WORKSPACE" 8098 >/dev/null 2>&1 &)
+          (cd arilice-savetest/sound && node serve.mjs "$GITHUB_WORKSPACE" 8098 >/dev/null 2>&1 & cd arilice-savetest/sound && node serve.mjs "$GITHUB_WORKSPACE" 8099 new.html >/dev/null 2>&1 &)
           cd arilice-savetest/ios && (brew install xcodegen > /tmp/b.log 2>&1 || tail -5 /tmp/b.log); xcodegen generate
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone') and 'Max' not in x['name'] and 'SE' not in x['name']]; c.sort(); print(c[-1][2]); print('NOTE device',c[-1][:2],file=sys.stderr)")
           xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b > /dev/null
