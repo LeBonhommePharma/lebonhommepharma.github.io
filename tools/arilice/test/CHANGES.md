@@ -28,6 +28,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `voice.mjs boost`, the song it is played on: the first in place of the second. It compares a perfect silent run with the same run hummed, and the second song has a grumpy one on the path at beat 67.75. The test's player never dodges, so it missed note 43 of 46 every time, sung or silent: there never was a perfect silent run to compare with. On the first song the same player catches 98 of 98. No assertion is touched, "a perfect silent run" included: 2903 points silent, 3896 humming half right, 4996 right on the tune, the song 1.15 times as fast. Seen failing on a page where humming pays nothing. The second song is not left out for it: see `voice.mjs dodge` below.
 
+- `voice.mjs two`, its helper: it presses "Ariel" only when the page asks who is playing. A phone that never saw the game used to be asked on its way in from an invite; now it goes straight into the game (`pair.mjs first`), so there is no such button there. The helper in `pair.mjs` already did it this way. No assertion is touched.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
