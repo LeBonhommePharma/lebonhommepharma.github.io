@@ -6,7 +6,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), want = process.argv.s
   voice: ['close', 'live', 'silent', 'boost', 'dodge', 'two', 'mic'], songs: [''], sound: [''], logic: ['songs', 'misc'], save: ['site', 'late', 'link', 'old'], tabs: ['one', 'two', 'poorer', 'late', 'start', 'said'], roster: ['names', 'alone'],
   new: ['who', 'mine', 'trees', 'wait', 'carry', 'score', 'gifts', 'power', 'worlds', 'touch', 'match', 'apart', 'clear 0', 'clear 1', 'clear 2', 'clear 3'], board: ['show', 'look', 'cheat'],
   pair: ['live', 'join', 'first', 'alone', 'race', 'drop', 'half', 'stale'], both: ['pay', 'gifts', 'shine', 'chance'],
-  turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice'],
+  turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice', 'slow'],
 };
 const jobs = Object.entries(list).flatMap(([f, parts]) => parts.map(p => ({ f, p, name: (f + ' ' + p).trim() }))).filter(j => !want.length || want.some(w => j.name.includes(w)));
 /* a part that is in a file and not in the list above would never be run */
