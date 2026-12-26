@@ -6,7 +6,7 @@
 <meta name="description" content="A Christmas music game for iPhone. Alice falls through an orange Wonderland, Ariel swims up through a mauve sea, and every catch plays the next note of a carol.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vfvxfjjlkvobzssavias.supabase.co; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thebonhomme.com/arilice/">
 <meta property="og:title" content="Arilice">
@@ -32,12 +32,17 @@ body { position: fixed; inset: 0; }
 canvas { display: block; position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #safe { position: absolute; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
 #note { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); margin: 0 auto; max-width: 420px; box-sizing: border-box; padding: 12px 16px; border: 1.5px solid var(--mint); border-radius: 14px; background: var(--bg); color: var(--fg); font: 500 15px/1.4 'Space Grotesk', system-ui, sans-serif; text-align: center; cursor: pointer; }
-#note[hidden] { display: none; }
+#note[hidden], #word[hidden] { display: none; }
+#word { position: absolute; left: 24px; right: 24px; top: 38%; margin: 0 auto; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+#word input, #word button { box-sizing: border-box; width: 100%; height: 56px; border-radius: 28px; text-align: center; -webkit-appearance: none; appearance: none; }
+#word input { border: 2px solid var(--mint); background: var(--bg); color: var(--fg); font: 600 20px 'Space Grotesk', system-ui, sans-serif; outline-offset: 3px; }
+#word button { border: 0; background: var(--mint); color: var(--bg); font: 700 15px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
 </style>
 </head>
 <body>
 <canvas id="game" role="img" aria-label="Arilice, a Christmas music game. Alice falls through an orange Wonderland catching clementines, Ariel swims up through a mauve sea catching pearls, and each one they catch plays the next note of a carol."></canvas>
 <p id="note" role="status" hidden></p>
+<form id="word" hidden><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go"><button type="submit"></button></form>
 <div id="safe"></div>
 <div id="mark" hidden data-src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii04IDAgNjQgNDgiIHdpZHRoPSI1MTIiIGhlaWdodD0iMzg0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxlIEJvbmhvbW1lIFBoYXJtYSI+PHRpdGxlPkxlIEJvbmhvbW1lIFBoYXJtYTwvdGl0bGU+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggc3Ryb2tlPSIjNDVFMEE4IiBkPSJNNCAyOS42TC02LjUgMjcuNCIvPjxwYXRoIHN0cm9rZT0iI0Y1MjMyQiIgZD0iTTQuNCAzNC42TC01LjUgMzciLz48cGF0aCBzdHJva2U9IiM4QjVDRjYiIGQ9Ik00NCAyOS42TDU0LjUgMjcuNCIvPjxwYXRoIHN0cm9rZT0iIzAwQTJGRiIgZD0iTTQzLjYgMzQuNkw1My41IDM3Ii8+PC9nPjxwYXRoIGZpbGw9IiNFNEUzRjUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQgNlE0IDMgNyA1UTEzIDcuNSAxNi41IDExLjJRMjQgMTUuMiAzMS41IDExLjJRMzUgNy41IDQxIDVRNDQgMyA0NCA2TDQzIDIxQzQ5IDM5IDMzIDQzIDI0IDQzUy0xIDM5IDUgMjFaTTkgMjFRMTggMjEgMjAgMjhRMTEgMzAgOSAyMVpNMzkgMjFRMzAgMjEgMjggMjhRMzcgMzAgMzkgMjFaIi8+PHBhdGggZmlsbD0iI0ZGOTMwMCIgc3Ryb2tlPSIjRkY5MzAwIiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTIwLjYgMzAuNkwyNCAzNC40TDI3LjQgMzAuNloiLz48L3N2Zz4="></div>
 <script>
@@ -463,9 +468,13 @@ const dressed = (i, lv) => sprite('orn' + i + '.' + lv, 128, 128, () => {
     shape(css(c), c2 => { c2.moveTo(0, 0); c2.bezierCurveTo(-5, -10, -17, -9, -15, 0); c2.bezierCurveTo(-14, 7, -5, 6, 0, 0); c2.bezierCurveTo(5, -10, 17, -9, 15, 0); c2.bezierCurveTo(14, 7, 5, 6, 0, 0); }, css(GOLD), 1.2); shape(css(GOLD), oval(0, 0, 3.4));
   });
 });
-function ornament(i, x, y, k = 1, rot = 0, lv = 1) {
+/* a shiny one: northern lights caught in the paint. Same drawing, other colours, and it never stops twinkling */
+const shiny = (i, lv) => sprite('shiny' + i + '.' + lv, 128, 128, () => { stamp(dressed(i, lv), 0, 0); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(-26, -34, 24, 34); [[0, MINT, .78], [.34, AQUA, .62], [.62, VIOLET, .72], [1, STRAWBERRY, .66]].forEach(([t, c, a]) => q.addColorStop(t, css(c, a))); g.fillStyle = q; g.fillRect(-64, -64, 128, 128); g.globalAlpha = .55; stamp(sprite('orn' + i, 64, 64, ORNAMENTS[i]), 0, 0, lv > 3 ? .8 : 1, .42); });
+function ornament(i, x, y, k = 1, rot = 0, lv = 1, s = 0) {
   k *= .9 + .035 * lv; if (lv > 1) shine(HUES[i], x, y, (24 + 9 * lv) * k, .12 + .1 * lv);
-  at(x, y, k, rot, () => stamp(dressed(i, lv), 0, 0));
+  if (s) { shine(MINT, x, y, (46 + 8 * sin(glint * 2 + i)) * k, .5); shine(VIOLET, x, y, (64 + 8 * sin(glint * 2.6 + i)) * k, .32); }
+  at(x, y, k, rot, () => stamp(s ? shiny(i, lv) : dressed(i, lv), 0, 0));
+  if (s) for (let q = 0; q < 5; q++) { const t = (glint * .5 + q * .2) % 1, a = q * TAU / 5 + glint * .4, r = 36 * k, z = sin(t * PI); shape(css(q % 2 ? mix(MINT, FG, .5) : FG, z), star(x + cos(a) * r, y + sin(a) * r, 9 * z * k, 1.8 * z * k, 4, t * 2)); }
   for (let q = 0; q < (lv - 2) * 2; q++) { const t = (glint * .55 + q * .37 + i * .13) % 1, a = q * 2.4 + i, r = (18 + 14 * rand(q + i * 5)) * k, z = sin(t * PI); shape(css(FG, z), star(x + cos(a) * r, y + sin(a) * r, 7.5 * z * k, 1.7 * z * k, 4, 0)); }   // it catches the light
 }
 let glint = 0;
@@ -482,10 +491,455 @@ function gift(colour, ribbon, open = 0) {
   });
 }
 
-/* ---------- the carols: old enough to belong to everyone ----------
+/* ---------- more ornaments, ids 13 to 27: same rules as the first thirteen, drawn around (0,0) inside 27 units ---------- */
+ORNAMENTS.push(
+  () => { // tall top hat, a card tucked in its ribbon
+    const c = mix(VIOLET, FG, .3), d = mix(VIOLET, INK, .3);
+    at(-1, 0, 1, -.09, () => {
+      shape(css(d), oval(0, 15, 23, 7)); shape(css(c), oval(0, 13, 23, 6.4)); shape(css(d), oval(0, 12, 14, 3.6));
+      shape(vgrad(-20, 14, css(c), css(mix(VIOLET, FG, .08))), p => { p.moveTo(-15, -18); p.quadraticCurveTo(-10, -4, -11.5, 12); p.quadraticCurveTo(0, 17, 11.5, 12); p.quadraticCurveTo(10, -4, 15, -18); p.closePath(); });
+      shape(css(mix(VIOLET, FG, .55)), oval(0, -18, 15, 4)); shape(css(FG, .35), box(-9.5, -10, 3, 13, 1.5));
+      at(9, -5, 1, .3, () => { shape(css(FG), box(-6.5, -10, 13, 19, 2.4), css(d), .8); shape(css(FIRE), heart(0, -3, 4)); });
+      shape(css(TANGERINE), p => { p.moveTo(-11.2, 3); p.quadraticCurveTo(0, 8, 11.2, 3); p.lineTo(11.6, 11); p.quadraticCurveTo(0, 16, -11.6, 11); p.closePath(); });
+    });
+  },
+  () => { // spotted mushroom
+    shape(css(mix(MINT, INK, .12)), poly([[-17, 22], [-15, 12], [-10, 18], [-7, 11], [-2, 22]])); shape(css(mix(MINT, INK, .12)), poly([[17, 22], [16, 14], [11, 18], [9, 12], [3, 22]]));
+    shape(vgrad(0, 22, css(mix(GOLD, INK, .18)), css(mix(GOLD, FG, .7))), p => { p.moveTo(-6, 0); p.quadraticCurveTo(-5, 12, -9, 20); p.quadraticCurveTo(0, 25, 9, 20); p.quadraticCurveTo(5, 12, 6, 0); });
+    shape(css(mix(GOLD, FG, .6)), oval(0, 3, 21, 5)); shape(vgrad(-22, 4, css(mix(FIRE, STRAWBERRY, .3)), css(FIRE)), p => { p.moveTo(-24, 2); p.bezierCurveTo(-21, -14, -9, -22, 1, -22); p.bezierCurveTo(12, -22, 22, -13, 24, 2); p.quadraticCurveTo(0, -4, -24, 2); });
+    [[-1, -13, 5, 4], [-13, -6, 3.6, 3], [12, -7, 4.2, 3.4], [-8, -16, 1.8, 1.5], [3, -4.6, 2.4, 1.7], [18.5, -2.6, 1.8, 1.6]].forEach(q => shape(css(FG), oval(...q)));
+  },
+  () => at(0, 0, 1, .32, () => { // ornate golden key
+    const lit = css(mix(GOLD, FG, .5)), dim = css(mix(TANGERINE, INK, .25)), rings = c => [[0, -16.5], [-8, -8], [8, -8]].forEach(([x, y]) => { c.moveTo(x + 5.6, y); c.arc(x, y, 5.6, 0, TAU); });
+    const body = c => { box(-2.8, -4, 5.6, 28, 2.4)(c); box(0, 10.5, 12, 4.6, 1.2)(c); box(0, 18, 10, 5, 1.2)(c); box(-6, 0, 12, 4, 2)(c); };
+    shape(null, rings, dim, 5.6); shape(css(GOLD), body, dim, 1.4); shape(null, rings, css(GOLD), 3.6); shape(lit, box(-1.6, 5, 1.6, 17, .8));
+    shape(css(GOLD), oval(0, -9.5, 7), dim, 1); shape(css(FIRE), heart(0, -9.2, 4.6)); shape(css(FG, .8), oval(-2, -11, 1.3, .9, -.6));
+  }),
+  () => { // flamingo
+    const c = mix(STRAWBERRY, FG, .3), d = mix(STRAWBERRY, FG, .08); g.lineCap = g.lineJoin = 'round';
+    shape(null, p => { p.moveTo(3, 7); p.lineTo(3, 25); p.lineTo(-2.4, 25); p.moveTo(9, 7); p.lineTo(14.6, 16); p.lineTo(4, 17); }, css(mix(TANGERINE, FG, .25)), 2.4);
+    shape(css(d), p => { p.moveTo(10, -5); p.quadraticCurveTo(20, -7, 25, 0); p.quadraticCurveTo(20, 5, 10, 6); }); shape(css(c), oval(4, 1.4, 14.5, 9.2, .1));
+    tube([[0, 3], [-11, 3], [-14.5, -4], [-6, -8.6], [-3, -15], [-8, -20]], [12, 9, 6.4, 5.6, 5.4, 5], css(c)); shape(css(c), oval(-8, -16.5, 5.6));
+    shape(css(FG), p => { p.moveTo(-12, -20); p.quadraticCurveTo(-21, -19, -21, -11); p.quadraticCurveTo(-16, -13, -11, -13); }); shape(css(INK), p => { p.moveTo(-20, -15.4); p.quadraticCurveTo(-22, -9, -18.6, -6.5); p.quadraticCurveTo(-17.4, -10, -15.6, -13.2); });
+    shape(css(d), p => { p.moveTo(-3, 0); p.quadraticCurveTo(6, -8, 18, 1); p.quadraticCurveTo(8, 12, -3, 0); }); shape(css(FG), oval(-8.2, -17.8, 2.3)); shape(css(INK), oval(-8.6, -17.6, 1.5)); shape(css(FG, .5), oval(1, -4.4, 4, 1.3, -.25));
+  },
+  () => { // snap-dragon-fly: plum pudding, holly wings, a raisin burning in brandy
+    const leaf = [[7, -6.5], [14, -7], [20, -4.5], [25, 0], [20, 4.5], [14, 7], [7, 6.5], [0, 0]], pud = mix(TANGERINE, INK, .52);
+    for (const s of [-1, 1]) for (const [y, a, k] of [[-2, -.42, 1], [4, .32, .84]]) { g.save(); g.scale(s, 1); at(3, y, k, a, () => { shape(css(mix(MINT, INK, a < 0 ? .06 : .26)), p => { let o = [0, 0]; p.moveTo(0, 0); for (const q of leaf) { p.quadraticCurveTo((o[0] + q[0]) / 2, (o[1] + q[1]) * .3, q[0], q[1]); o = q; } }); shape(null, p => { p.moveTo(4, 0); p.lineTo(21, 0); }, css(mix(MINT, FG, .6)), 1.3); }); g.restore(); }
+    [[24, 1.9], [20.4, 2.5], [15.8, 3.2]].forEach(([y, r]) => { shape(css(mix(VIOLET, FG, .12)), oval(0, y, r), css(mix(VIOLET, FG, .6)), 1); shape(css(FG, .8), oval(-r * .35, y - r * .35, r * .25)); }); shape(css(pud), oval(0, 3, 11.4, 10.4), css(mix(pud, FG, .3)), .8);
+    shape(css(FG), p => { p.moveTo(-11, 1); p.bezierCurveTo(-10, -10, 10, -10, 11, 1); p.quadraticCurveTo(8.4, 5, 6, 1); p.quadraticCurveTo(2.6, 7, -1, 2); p.quadraticCurveTo(-6, 6, -11, 1); }); [[-5.4, 8], [2.4, 9.4], [7, 5.4]].forEach(q => shape(css(FIRE), oval(...q, 1.4)));
+    shape(css(TANGERINE), p => { p.moveTo(-7.5, -11); p.quadraticCurveTo(-9, -17, -5, -21); p.quadraticCurveTo(-4, -18, -2.6, -18); p.quadraticCurveTo(-2, -23, 1, -26); p.quadraticCurveTo(2, -20, 4, -18.4); p.quadraticCurveTo(5, -20, 5.4, -22); p.quadraticCurveTo(9.4, -16, 7.5, -11); p.bezierCurveTo(6, -4, -6, -4, -7.5, -11); });
+    shape(css(mix(GOLD, FG, .5)), oval(0, -11.6, 6.2)); shape(css(mix(VIOLET, INK, .55)), oval(0, -11, 5)); [-2, 2].forEach(x => { shape(css(FG), oval(x, -11.6, 1.5)); shape(css(INK), oval(x, -11.3, .8)); });
+  },
+  () => { // jellyfish
+    const c = mix(VIOLET, FG, .45), w = (x, k, col) => tube([[x, 0], [x - 3 * k, 6], [x + 3 * k, 12], [x - 2 * k, 18], [x + 2 * k, 24]], [4.4, 4, 3.6, 3, 1.4], css(col));
+    w(-13, 1, AQUA); w(-4.6, -1, MAUVE); w(4.6, 1, MAUVE); w(13, -1, AQUA);
+    shape(vgrad(-22, 6, css(mix(c, FG, .4)), css(mix(VIOLET, STRAWBERRY, .35))), p => { p.moveTo(-20, 3); p.bezierCurveTo(-21, -30, 21, -30, 20, 3); for (let x = 20; x > -20; x -= 8) p.quadraticCurveTo(x - 4, 8, x - 8, 3); });
+    shape(css(FG, .75), oval(-9, -14, 4.6, 2.6, -.7)); [-6, 6].forEach(x => { shape(css(INK), oval(x, -5, 2, 2.7)); shape(css(FG), oval(x - .6, -6, .8)); shape(css(STRAWBERRY, .6), oval(x * 1.9, -1, 2.4, 1.5)); }); g.lineCap = 'round'; shape(null, p => p.arc(0, -3, 3, .3, PI - .3), css(INK), 1.5);
+  },
+  () => at(0, .4, .95, .4, () => { // sea turtle
+    const c = mix(MINT, FG, .25), sh = mix(TANGERINE, INK, .3);
+    for (const s of [-1, 1]) { shape(css(c), p => { p.moveTo(s * 8, -10); p.bezierCurveTo(s * 18, -17, s * 26, -8, s * 24, 6); p.bezierCurveTo(s * 20, -2, s * 14, -3, s * 10, 0); }); shape(css(mix(c, INK, .14)), oval(s * 12, 17, 4, 7.4, -s * .8)); }
+    shape(css(c), poly([[-3, 18], [3, 18], [0, 25]])); shape(css(c), oval(0, -17, 7, 7.6)); shape(css(sh), oval(0, 3, 14.6, 17)); shape(vgrad(-14, 20, css(GOLD), css(TANGERINE)), oval(0, 2.4, 12.6, 14.8));
+    shape(null, p => { poly([[0, -6], [6, -2], [6, 6], [0, 10], [-6, 6], [-6, -2]])(p); [[0, -6, 0, -12], [6, -2, 11, -5], [6, 6, 11, 10], [0, 10, 0, 17], [-6, 6, -11, 10], [-6, -2, -11, -5]].forEach(q => { p.moveTo(q[0], q[1]); p.lineTo(q[2], q[3]); }); }, css(sh), 1.8);
+    [-3.6, 3.6].forEach(x => { shape(css(INK), oval(x, -18.6, 1.6, 2)); shape(css(FG), oval(x - .5, -19.4, .6)); }); g.lineCap = 'round'; shape(null, p => p.arc(0, -16.6, 2.2, .4, PI - .4), css(INK), 1.2);
+  }),
+  () => { // narwhal
+    const c = mix(mix(AQUA, VIOLET, .35), FG, .3); at(13, -8, 1, .62, () => { shape(css(mix(GOLD, FG, .4)), poly([[-3.2, 0], [0, -20], [3.2, 0]])); g.lineCap = 'round'; shape(null, p => { [[-2.6, -2, 2.4, -4], [-2, -7, 1.8, -9], [-1.3, -12, 1, -13.6]].forEach(q => { p.moveTo(q[0], q[1]); p.lineTo(q[2], q[3]); }); }, css(mix(TANGERINE, INK, .2)), 1.4); });
+    shape(css(c), p => { p.moveTo(20, 3); p.bezierCurveTo(20, -14, -4, -15, -13, 0); p.quadraticCurveTo(-17, 4, -18, -3); p.quadraticCurveTo(-27, -4, -26, -14); p.quadraticCurveTo(-20, -13, -17, -9); p.quadraticCurveTo(-14, -15, -8, -15); p.quadraticCurveTo(-8, -7, -13, -3); p.lineTo(-14, 4); p.bezierCurveTo(-10, 22, 19, 22, 20, 3); });
+    shape(css(FG), p => { p.moveTo(19.6, 6); p.quadraticCurveTo(4, 12, -11, 10); p.bezierCurveTo(-4, 21, 17, 20, 19.6, 6); }); shape(css(mix(c, INK, .22)), oval(1, 13, 3.4, 6.6, .7)); [[-3, -4], [2, -7], [-7, 2], [0, 1]].forEach(q => shape(css(mix(c, INK, .3)), oval(...q, 1.3)));
+    shape(css(INK), oval(12, 1, 2, 2.5)); shape(css(FG), oval(11.4, .1, .8)); shape(css(STRAWBERRY, .6), oval(8, 5, 2.4, 1.5));
+  },
+  () => { // open treasure chest, full of pearls
+    const w = mix(TANGERINE, INK, .42), e = css(GOLD);
+    shape(css(mix(w, INK, .3)), p => { p.moveTo(-21, -3); p.lineTo(-23, -12); p.bezierCurveTo(-20, -25, 20, -25, 23, -12); p.lineTo(21, -3); p.closePath(); }, e, 2.6); shape(css(mix(w, INK, .62)), p => { p.moveTo(-18, -2); p.lineTo(-19, -10); p.bezierCurveTo(-15, -18, 15, -18, 19, -10); p.lineTo(18, -2); p.closePath(); });
+    [[-13, -3, 5], [13, -3, 5], [-5, -5, 5.6], [5.5, -5.4, 5.4], [0, -11, 4.8], [-9.5, -9, 3.6], [10, -9.4, 3.6]].forEach(([x, y, r], i) => { shape(css(mix(i % 3 ? FG : MAUVE, MAGNESIUM, .2)), oval(x, y, r), css(mix(VIOLET, INK, .4)), .7); shape(css(FG), oval(x - r * .3, y - r * .35, r * .3)); });
+    shape(vgrad(0, 20, css(mix(TANGERINE, INK, .28)), css(w)), box(-22, 0, 44, 21, 3), e, 2.6); shape(css(mix(w, INK, .35)), box(-20, 9.4, 40, 1.6, 0)); [-13, 13].forEach(x => shape(e, box(x - 2.4, 0, 4.8, 21, 0)));
+    shape(css(mix(GOLD, FG, .4)), box(-5, -2, 10, 11, 3), css(w), 1); shape(css(INK), oval(0, 2.4, 1.7)); shape(css(INK), box(-.8, 2.4, 1.6, 4, .6));
+  },
+  () => { // a ship in a bottle
+    const glass = p => { p.moveTo(14, -7); p.lineTo(20, -6); p.lineTo(20, 6); p.lineTo(14, 7); p.bezierCurveTo(10, 8, 9, 18, -2, 18); p.lineTo(-14, 18); p.bezierCurveTo(-29, 18, -29, -16, -14, -16); p.lineTo(-2, -16); p.bezierCurveTo(9, -16, 10, -8, 14, -7); };
+    shape(null, p => { p.moveTo(-14, -16); p.lineTo(0, -25); p.lineTo(15, -7); }, css(GOLD), 1.6); shape(css(mix(TANGERINE, INK, .3)), box(18, -4.6, 8.6, 9.2, 2)); shape(css(mix(AQUA, INK, .55), .92), glass);
+    g.save(); g.beginPath(); glass(g); g.clip(); shape(css(AQUA), p => { p.moveTo(-28, 9); for (let x = -28; x < 20; x += 8) p.quadraticCurveTo(x + 4, 5.5, x + 8, 9); p.lineTo(20, 20); p.lineTo(-28, 20); }); g.restore();
+    shape(css(FIRE), p => { p.moveTo(-20, 3); p.lineTo(5, 3); p.quadraticCurveTo(3, 11, -2, 11); p.lineTo(-13, 11); p.quadraticCurveTo(-18, 10, -20, 3); }); shape(css(GOLD), box(-8.8, -13, 1.8, 17, 0)); shape(css(TANGERINE), poly([[-7, -13.6], [-1, -11.4], [-7, -9.4]]));
+    shape(css(FG), p => { p.moveTo(-6, -8); p.quadraticCurveTo(4, -5, 3, 1); p.lineTo(-6, 1); }); shape(css(mix(FG, MAUVE, .35)), p => { p.moveTo(-10, -10); p.quadraticCurveTo(-18, -6, -18, 1); p.lineTo(-10, 1); });
+    shape(null, glass, css(mix(AQUA, FG, .8)), 2); g.lineCap = 'round'; shape(null, p => { p.moveTo(-22, -4); p.quadraticCurveTo(-20, -11.5, -14, -12.4); }, css(FG, .9), 2.4);
+  },
+  () => { // snowman in a bobble hat
+    const sn = css(mix(FG, AQUA, .16)); g.lineCap = 'round'; shape(null, p => { p.moveTo(-12, 7); p.lineTo(-23, -1); p.moveTo(-19, 2); p.lineTo(-24, 4); p.moveTo(12, 7); p.lineTo(23, -1); p.moveTo(19, 2); p.lineTo(24, 4); }, css(mix(mix(TANGERINE, INK, .3), FG, .2)), 2.4);
+    shape(sn, oval(0, 13, 15, 12)); shape(css(FG), oval(-1, 12, 13, 10.4)); shape(sn, oval(0, -6, 11)); shape(css(FG), oval(-.8, -6.6, 9.8));
+    shape(css(AQUA), p => { p.moveTo(-11, -9); p.bezierCurveTo(-11, -23, 11, -23, 11, -9); }); shape(css(mix(AQUA, FG, .6)), box(-12, -12, 24, 5, 2.5)); shape(css(FG), oval(0, -20, 3.8));
+    shape(css(mix(FIRE, INK, .18)), poly([[4, 3], [10, 3], [12, 15], [6, 16]])); shape(css(FIRE), box(-11, 1, 22, 5.6, 2.8)); [11, 17].forEach(y => shape(css(INK), oval(-1, y, 1.5)));
+    [-4, 4].forEach(x => shape(css(INK), oval(x, -4.6, 1.6, 2))); shape(css(TANGERINE), p => { p.moveTo(-.6, -4); p.lineTo(10, -.6); p.lineTo(-.6, -.6); p.arc(-.6, -2.3, 1.7, PI / 2, PI * 1.5); });
+  },
+  () => { // toy drum and its two sticks
+    const st = css(mix(TANGERINE, FG, .55)); shape(vgrad(-4, 20, css(FIRE), css(mix(FIRE, INK, .3))), p => { p.moveTo(-20, -4); p.lineTo(-20, 15); p.bezierCurveTo(-16, 25, 16, 25, 20, 15); p.lineTo(20, -4); });
+    g.lineJoin = 'round'; shape(null, p => { [[-20, 0], [-14, 18], [-7, 4], [0, 21], [7, 4], [14, 18], [20, 0]].forEach((q, i) => i ? p.lineTo(...q) : p.moveTo(...q)); }, css(FG), 2);
+    shape(null, p => { p.moveTo(-20, 15); p.bezierCurveTo(-16, 25, 16, 25, 20, 15); }, css(GOLD), 4); shape(css(GOLD), oval(0, -3, 22, 7.6)); shape(css(mix(TANGERINE, INK, .2)), oval(0, -4, 19.4, 5.6)); shape(css(FG), oval(0, -3.6, 18.6, 4.9));
+    g.lineCap = 'round'; for (const s of [-1, 1]) { shape(null, p => { p.moveTo(s * 20, -20); p.lineTo(-s * 5, -5); }, css(mix(TANGERINE, INK, .35)), 4); shape(null, p => { p.moveTo(s * 20, -20); p.lineTo(-s * 5, -5); }, st, 2.6); shape(st, oval(-s * 5.4, -4.8, 3.6, 3)); }
+  },
+  () => { // gingerbread house
+    const b = mix(TANGERINE, INK, .34), roof = c => { c.moveTo(-23, 0); c.lineTo(0, -21); c.lineTo(23, 0); };
+    shape(css(mix(b, INK, .2)), box(9, -20, 7, 14, 1)); shape(css(FG), box(8, -22, 9, 5, 2.5)); shape(css(b), poly([[-17, 21], [-17, -4], [0, -19], [17, -4], [17, 21]])); shape(css(FG), box(-20, 18.6, 40, 5, 2.5));
+    g.lineCap = g.lineJoin = 'round'; shape(null, roof, css(FG), 7.6); for (let i = 0; i < 6; i++) { const x = -20 + i * 8; shape(css(FG), oval(x, 1.6 - 18 * (1 - abs(x) / 20), 3.2, 4)); }
+    [[-19, -3.4], [-12.6, -9.4], [-6.3, -15], [0, -20.6], [6.3, -15], [12.6, -9.4], [19, -3.4]].forEach((q, i) => shape(css([FIRE, MINT, AQUA, STRAWBERRY][i % 4]), oval(...q, 2.3)));
+    shape(css(FIRE), p => { p.moveTo(-5, 19); p.lineTo(-5, 9); p.arc(0, 9, 5, PI, 0); p.lineTo(5, 19); }, css(FG), 1.6); shape(css(GOLD), oval(2.4, 12, 1.1)); [-11.4, 11.4].forEach(x => { shape(css(GOLD), box(x - 3.2, 5, 6.4, 7, 1), css(FG), 1.4); shape(css(FG), box(x - .5, 5, 1, 7, 0)); }); shape(css(FG), heart(0, -3.6, 3));
+  },
+  () => { // reindeer, red nose
+    const f = mix(mix(TANGERINE, INK, .3), FG, .12), a = css(mix(GOLD, FG, .3)); g.lineCap = g.lineJoin = 'round';
+    for (const s of [-1, 1]) { shape(null, p => { p.moveTo(s * 4, -8); p.quadraticCurveTo(s * 13, -11, s * 24.6, -20); p.moveTo(s * 7.6, -9.6); p.quadraticCurveTo(s * 9.6, -15, s * 8, -22); p.moveTo(s * 15.4, -13.4); p.quadraticCurveTo(s * 17, -17, s * 16.4, -22); }, a, 3.2); shape(css(f), oval(s * 17, 1, 7, 3.8, -s * .35)); shape(css(MAUVE), oval(s * 17, 1, 4.4, 1.9, -s * .35)); }
+    shape(css(f), blob([[-13, -10], [0, -14], [13, -10], [14, 4], [12, 18], [0, 25], [-12, 18], [-14, 4]])); shape(css(mix(f, FG, .55)), oval(0, 14, 9.6, 8)); shape(css(mix(f, FG, .3)), oval(0, -8, 3, 2.4));
+    [-6, 6].forEach(x => { shape(css(INK), oval(x, 0, 2.3, 3)); shape(css(FG), oval(x - .7, -1.1, .9)); }); shape(null, p => p.arc(0, 15, 4, .3, PI - .3), css(INK), 1.5); shape(css(FIRE), oval(0, 9.6, 5.4, 4.8)); shape(css(FG, .85), oval(-1.8, 7.8, 1.6, 1.1, -.5));
+  },
+  () => { // comet with a swirling tail
+    const t = (o, w, c) => tube([[-9, 10 + o * .5], [2, 9 + o], [13, 2 + o], [16, -9 + o * .4], [8, -17 - o * .2], [0, -13], [3, -8]], [w, w, w * .9, w * .75, w * .55, w * .4, 1], css(c));
+    t(5, 10, VIOLET); t(0, 9, AQUA); t(-4, 6, MINT); t(-7, 3, FG);
+    shape(css(GOLD), star(-10, 9, 16.5, 9, 7, .3)); shape(css(mix(GOLD, FG, .6)), oval(-10, 9, 8.4)); [-13, -7].forEach(x => shape(css(INK), oval(x, 8, 1.5, 2))); g.lineCap = 'round'; shape(null, p => p.arc(-10, 10.4, 2.6, .3, PI - .3), css(INK), 1.4);
+    [[20, 12, 4], [-15, -14, 5], [22, -18, 3.4]].forEach(([x, y, r]) => shape(css(FG), star(x, y, r, r * .3, 4)));
+  },
+);
+/* the colour each one glows, and of its globe: chosen to set it off */
+HUES.push(VIOLET, MINT, STRAWBERRY, AQUA, FIRE, VIOLET, AQUA, VIOLET, AQUA, MINT, AQUA, GOLD, MINT, FIRE, VIOLET);
+
+/* ---------- the two worlds, thicker with every level; the visits; the two great powers ----------
+   Only these six names leave this block. Nothing is remembered: all of it follows from scroll, T and rand(i). */
+const { wonderMore, seaMore, crossing, powerAlice, powerAriel, shockwave } = (() => {
+const DUSK = mix(mix(TANGERINE, STRAWBERRY, .5), INK, .86), ABYSS = mix(VIOLET, INK, .86), EMBER = mix(TANGERINE, FIRE, .45), CREAM = mix(FG, TANGERINE, .3);
+const warm = (c, k = .5, a = 1) => css(mix(c, DUSK, k), a), cold = (c, k = .5, a = 1) => css(mix(c, ABYSS, k), a);
+const SONG = mix(MAUVE, FG, .45), FOAM = mix(AQUA, FG, .5), LILAC = mix(VIOLET, FG, .4);
+
+/* a sprite through a full matrix (4 calls), or turned, or tumbling when flat goes from 1 to -1 */
+const put = (s, x, y, a, b = 1, c = 0, d = 0, e = 1) => { if (a < .01) return; g.save(); g.transform(b, c, d, e, x, y); stamp(s, 0, 0, 1, a); g.restore(); };
+const turn = (s, x, y, k, r, a = 1, flat = 1, squash = 1) => put(s, x, y, a, cos(r) * k * flat, sin(r) * k * flat, -sin(r) * k * squash, cos(r) * k * squash);
+/* endless rows of things: down = she falls past them, up = she swims past them */
+const passing = (y0, y1, s, gap, pad, falls, fn) => { for (let i = Math.ceil((s - pad) / gap); i * gap < y1 - y0 + pad + s; i++) { const d = i * gap - s; fn(i, falls ? y0 + d : y1 - d); } };
+const mod = (a, n) => ((a % n) + n) % n;
+const share = (i, more, n = 3) => clamp(1 + more * (n - 1) - mod(i, n));      // one in n at first, all of them once more = 1
+const edge = (x, r = .34) => { const d = clamp(abs(x - W / 2) / (W * r)); return .3 + .7 * d * d; };   // quieter near the middle, where the notes are
+const melt = (y0, y1, ...a) => { g.globalCompositeOperation = 'destination-in'; g.fillStyle = vgrad(y0, y1, ...a.map(v => css(FG, v))); g.fillRect(-400, -400, 800, 800); };
+
+/* ---------- Wonderland's things ---------- */
+const suit = (n, x, y, s) => c => {                          // heart, diamond, club, spade
+  if (n === 0) return heart(x, y, s)(c);
+  if (n === 1) { c.moveTo(x, y - s * 1.1); c.quadraticCurveTo(x + s * .3, y - s * .3, x + s * .82, y); c.quadraticCurveTo(x + s * .3, y + s * .3, x, y + s * 1.1); c.quadraticCurveTo(x - s * .3, y + s * .3, x - s * .82, y); c.quadraticCurveTo(x - s * .3, y - s * .3, x, y - s * 1.1); return; }
+  if (n === 2) { [[0, -.5], [-.52, .22], [.52, .22]].forEach(p => { c.moveTo(x + p[0] * s + s * .46, y + p[1] * s); c.arc(x + p[0] * s, y + p[1] * s, s * .46, 0, TAU); }); }
+  else { c.moveTo(x, y - s); c.bezierCurveTo(x - s * 1.5, y + s * .1, x - s * .8, y + s * .95, x, y + s * .35); c.bezierCurveTo(x + s * .8, y + s * .95, x + s * 1.5, y + s * .1, x, y - s); }
+  c.moveTo(x, y); c.quadraticCurveTo(x, y + s * .8, x - s * .4, y + s); c.lineTo(x + s * .4, y + s); c.quadraticCurveTo(x, y + s * .8, x, y); c.closePath();
+};
+/* 0-3 aces, 4-7 fives, 8-11 the court, 12 the back; k = how far it sinks into the dark */
+const card = (n, k) => sprite('w-card' + n + ':' + k, 48, 66, () => {
+  const paper = mix(FG, TANGERINE, .16), ink = n % 4 < 2 ? mix(FIRE, DUSK, k * .7) : mix(DUSK, INK, .3), pip = css(ink);
+  if (n === 12) {
+    shape(vgrad(-31, 31, warm(GOLD, k), warm(TANGERINE, k)), box(-22, -31, 44, 62, 6)); shape(warm(mix(FIRE, TANGERINE, .18), .3 + k * .6), box(-18.5, -27.5, 37, 55, 4));
+    g.save(); g.beginPath(); box(-18.5, -27.5, 37, 55, 4)(g); g.clip();
+    shape(null, c => { for (let i = -8; i < 9; i++) { c.moveTo(i * 8 - 30, -30); c.lineTo(i * 8 + 30, 30); c.moveTo(i * 8 + 30, -30); c.lineTo(i * 8 - 30, 30); } }, warm(GOLD, .2 + k * .7, .5), 1); g.restore();
+    shape(warm(GOLD, k), oval(0, 0, 9)); shape(warm(mix(FIRE, TANGERINE, .18), .3 + k * .6), star(0, 0, 7.5, 3.2, 6)); return;
+  }
+  shape(vgrad(-31, 31, warm(paper, k), warm(mix(paper, TANGERINE, .2), k + (1 - k) * .16)), box(-22, -31, 44, 62, 6), warm(GOLD, k), 1);
+  for (const s of [1, -1]) at(0, 0, 1, s > 0 ? 0 : PI, () => { shape(pip, suit(n % 4, -15.5, -20, 3.6)); shape(pip, suit(n % 4, -15.5, -11.5, 2)); });
+  if (n < 4) shape(pip, suit(n, 0, 0, 13));
+  else if (n < 8) [[-7, -15], [7, -15], [0, 0], [-7, 15], [7, 15]].forEach(p => shape(pip, suit(n % 4, p[0], p[1], 5)));
+  else { shape(null, box(-11, -21, 22, 42, 3), pip, 1.1); shape(warm(GOLD, k), poly([[-8, -4], [-9.5, -16], [-4, -9.5], [0, -18], [4, -9.5], [9.5, -16], [8, -4]]), pip, .8); shape(pip, suit(n % 4, 0, 8, 7.5)); }
+});
+const lantern = () => sprite('w-lantern', 52, 92, () => {
+  const iron = css(mix(DUSK, INK, .35)), brass = warm(GOLD, .5);
+  shape(null, c => { c.moveTo(0, -46); c.lineTo(0, -34); }, brass, 1.6); shape(null, oval(0, -30, 4), brass, 2);
+  shape(iron, c => { c.moveTo(-5, -26); c.quadraticCurveTo(-7, -18, -18, -14); c.lineTo(18, -14); c.quadraticCurveTo(7, -18, 5, -26); c.closePath(); }, brass, 1.2);
+  shape(vgrad(-14, 26, warm(TANGERINE, .6), warm(GOLD, .3), warm(TANGERINE, .42)), poly([[-15, -13], [15, -13], [12, 25], [-12, 25]]));
+  const q = g.createRadialGradient(0, 10, 1, 0, 8, 17); q.addColorStop(0, css(mix(GOLD, FG, .4), .85)); q.addColorStop(1, css(GOLD, 0)); g.fillStyle = q; g.fillRect(-15, -13, 30, 38);
+  shape(css(mix(GOLD, FG, .6)), c => { c.moveTo(0, -1); c.quadraticCurveTo(6, 9, 0, 14); c.quadraticCurveTo(-6, 9, 0, -1); }); shape(warm(FG, .4), box(-3, 14, 6, 11, 1));
+  shape(null, c => { c.moveTo(-15, -13); c.lineTo(-12, 25); c.moveTo(-5.4, -13); c.lineTo(-4.4, 25); c.moveTo(5.4, -13); c.lineTo(4.4, 25); c.moveTo(15, -13); c.lineTo(12, 25); }, iron, 2.2);
+  shape(iron, box(-15, 24, 30, 6, 2), brass, 1); shape(iron, oval(0, 33, 3.4), brass, 1);
+});
+const bracket = () => sprite('w-bracket', 60, 44, () => {    // curled iron, reaching out of the shelves
+  g.lineCap = 'round'; const c = css(mix(DUSK, INK, .25));
+  shape(null, c => { c.moveTo(-30, -10); c.lineTo(26, -10); c.moveTo(-30, 18); c.bezierCurveTo(-8, 18, 2, 6, 8, -9); c.moveTo(-12, 2); c.bezierCurveTo(-20, 4, -21, -6, -14, -5); c.moveTo(26, -10); c.bezierCurveTo(33, -12, 26, -20, 21, -15); }, c, 4);
+  shape(null, c => { c.moveTo(-30, -11.4); c.lineTo(25, -11.4); }, warm(GOLD, .55), 1);
+});
+const clock = () => sprite('w-clock', 104, 128, () => {
+  const rim = vgrad(-34, 46, warm(GOLD, .6), warm(TANGERINE, .72));
+  shape(null, c => c.arc(0, -47, 8, 0, TAU), warm(GOLD, .6), 3.4); shape(warm(GOLD, .6), box(-6, -41, 12, 9, 2));
+  shape(rim, oval(0, 8, 43)); shape(warm(EMBER, .82), oval(0, 8, 37), css(DUSK), 1.4);
+  const q = g.createRadialGradient(-8, -4, 4, 0, 8, 37); q.addColorStop(0, warm(GOLD, .76)); q.addColorStop(1, warm(EMBER, .86)); shape(q, oval(0, 8, 35.5));
+  g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = i * PI / 6, r = i % 3 ? 29 : 26; shape(null, c => { c.moveTo(cos(a) * r, 8 + sin(a) * r); c.lineTo(cos(a) * 32, 8 + sin(a) * 32); }, warm(CREAM, .44), i % 3 ? 1.6 : 3.2); }
+  shape(null, oval(0, 8, 20), warm(GOLD, .5, .5), .9); shape(null, c => c.arc(0, 8, 40, PI * 1.05, PI * 1.5), warm(FG, .15, .7), 1.8);
+});
+const mushroom = n => sprite('w-mushroom' + n, 180, 180, () => {   // the wall is on the left, at x = -90
+  const paint = (hue, spots) => {
+    const cap = c => { c.moveTo(-60, 2); c.bezierCurveTo(-62, -42, -30, -66, 4, -66); c.bezierCurveTo(40, -66, 64, -38, 60, 4); c.bezierCurveTo(36, 18, -34, 17, -60, 2); c.closePath(); };
+    shape(vgrad(-66, 14, warm(mix(hue, GOLD, .3), .52), warm(hue, .66), warm(hue, .82)), cap);
+    shape(warm(mix(hue, FG, .2), .84), oval(0, 5, 55, 9.5, .02)); shape(null, c => { for (let i = -9; i < 10; i++) { c.moveTo(i * 1.6, 0); c.lineTo(i * 5.7, 4 + 9 * Math.sqrt(1 - i * i / 90)); } }, warm(CREAM, .7, .5), 1);
+    g.save(); g.beginPath(); cap(g); g.clip(); spots.forEach(p => { shape(warm(CREAM, .64), oval(...p, .2)); shape(warm(CREAM, .56), oval(p[0] - 1.6, p[1] - 1.6, p[2] * .7, p[3] * .7, .2)); }); g.restore();
+    g.lineCap = 'round'; shape(null, c => { c.moveTo(-55, -13); c.bezierCurveTo(-50, -42, -27, -61, 0, -62); }, warm(GOLD, .3, .7), 2.2);
+  }, hue = [FIRE, TANGERINE, mix(STRAWBERRY, FIRE, .45)][n], flesh = (a, b) => vgrad(a, b, warm(CREAM, .84), warm(CREAM, .7), warm(CREAM, .88));
+  tube(curve(-92, 46, -66, 44, -60, 14, 7), [15, 14, 12, 10.5, 9.6, 9.4, 10], flesh(8, 54)); at(-60, 14, .42, -.16, () => paint(hue, [[-24, -30, 11, 9], [18, -38, 13, 9], [42, -12, 8, 10]]));
+  tube(curve(-96, 78, -4, 84, 14, 0, 10), [40, 36, 32, 28, 25, 22, 20.5, 20, 21, 23], flesh(0, 92));
+  shape(null, c => { c.moveTo(-90, 72); c.quadraticCurveTo(-14, 74, 8, 16); c.moveTo(-90, 86); c.quadraticCurveTo(-4, 86, 16, 22); }, warm(CREAM, .88, .7), 1.5);
+  at(14, 24, 1, .16, () => shape(warm(CREAM, .66), c => { c.moveTo(-13, -4); c.quadraticCurveTo(0, -11, 13, -4); c.quadraticCurveTo(24, 8, 21, 15); c.quadraticCurveTo(13, 8, 6, 16); c.quadraticCurveTo(-2, 8, -9, 16); c.quadraticCurveTo(-15, 9, -22, 14); c.closePath(); }));
+  at(16, -2, 1, .16, () => paint(hue, [[-34, -26, 10, 12], [-4, -45, 13, 9], [28, -38, 8, 7], [6, -16, 12, 10], [42, -12, 9, 11], [-22, -4, 8, 5], [-50, -6, 5, 8]]));
+});
+const door = n => sprite('w-door' + n, 84, 112, () => {
+  const arch = (r, b, t) => c => { c.moveTo(-r, b); c.lineTo(-r, t); c.arc(0, t, r, PI, 0); c.lineTo(r, b); c.closePath(); };
+  if (n) {                                                    // a keyhole as big as a window
+    shape(vgrad(-46, 46, warm(GOLD, .5), warm(TANGERINE, .7)), c => { c.moveTo(0, -50); c.bezierCurveTo(16, -44, 30, -38, 26, -16); c.bezierCurveTo(22, 0, 26, 12, 22, 26); c.bezierCurveTo(18, 42, 8, 42, 0, 52); c.bezierCurveTo(-8, 42, -18, 42, -22, 26); c.bezierCurveTo(-26, 12, -22, 0, -26, -16); c.bezierCurveTo(-30, -38, -16, -44, 0, -50); }, warm(GOLD, .3), 1.6);
+    shape(warm(EMBER, .84), c => { c.arc(0, -13, 14.5, PI * .72, PI * .28); c.lineTo(14, 30); c.lineTo(-14, 30); c.closePath(); });
+    shape(vgrad(-26, 30, warm(mix(GOLD, FG, .3), .16), warm(GOLD, .24), warm(TANGERINE, .34)), c => { c.arc(0, -13, 11, PI * .7, PI * .3); c.lineTo(10.5, 26.5); c.lineTo(-10.5, 26.5); c.closePath(); });
+    [[0, -40], [0, 41]].forEach(p => shape(warm(EMBER, .7), oval(p[0], p[1], 2.6))); return;
+  }
+  shape(vgrad(-46, 46, warm(GOLD, .62), warm(EMBER, .78)), arch(32, 44, -14)); shape(null, arch(28, 44, -14), css(DUSK), 1.4);
+  for (let i = 0; i < 7; i++) { const a = PI + i * PI / 6; shape(null, c => { c.moveTo(cos(a) * 25, -14 + sin(a) * 25); c.lineTo(cos(a) * 32, -14 + sin(a) * 32); }, css(DUSK), 1.2); }
+  shape(vgrad(-38, 44, warm(mix(GOLD, FG, .3), .16), warm(GOLD, .24), warm(TANGERINE, .34)), arch(24, 44, -14));
+  shape(warm(EMBER, .55), c => { c.moveTo(-24, 44); c.lineTo(-24, -14); c.bezierCurveTo(-24, -34, -8, -38, 3, -33); c.lineTo(3, 50); c.closePath(); }, css(DUSK), 1.2);   // the leaf, ajar
+  shape(null, c => [-17, -10.5, -4].forEach(x => { c.moveTo(x, -33 - x * .1); c.lineTo(x, 46); }), warm(EMBER, .85), 1.3); shape(css(mix(GOLD, FG, .2)), heart(-10.5, -14, 5)); shape(warm(GOLD, .1), oval(-1.5, 10, 2.4));
+  shape(warm(GOLD, .7), box(-38, 44, 76, 7, 2)); shape(warm(EMBER, .84), box(-33, 51, 66, 5, 2));
+});
+const spill = () => sprite('w-spill', 150, 120, () => { shape(vgrad(-60, 60, css(GOLD, .0), css(GOLD, .5), css(GOLD, 0)), poly([[-75, -8], [75, -60], [75, 60], [-75, 14]])); g.globalCompositeOperation = 'destination-in'; const q = g.createLinearGradient(-75, 0, 75, 0); q.addColorStop(0, css(FG, 1)); q.addColorStop(.4, css(FG, .4)); q.addColorStop(1, css(FG, 0)); g.fillStyle = q; g.fillRect(-75, -60, 150, 120); });
+const cup = n => sprite('w-cup' + n, 100, 76, () => {
+  const c0 = [CREAM, mix(TANGERINE, FIRE, .3)][n], c1 = [EMBER, GOLD][n];
+  shape(vgrad(12, 34, warm(c0, .54), warm(c0, .78)), oval(0, 22, 46, 11)); shape(null, oval(0, 21, 38, 8), warm(c1, .52), 1.6); shape(css(DUSK, .5), oval(0, 23, 20, 4.4));
+  shape(null, c => { c.moveTo(27, -15); c.bezierCurveTo(48, -20, 46, 9, 20, 8); }, warm(c0, .62), 5);
+  const body = c => { c.moveTo(-32, -20); c.bezierCurveTo(-30, 6, -18, 20, -9, 22); c.quadraticCurveTo(0, 24, 9, 22); c.bezierCurveTo(18, 20, 30, 6, 32, -20); c.closePath(); };
+  shape(vgrad(-20, 24, warm(c0, .5), warm(c0, .76)), body); g.save(); g.beginPath(); body(g); g.clip();
+  shape(warm(c1, .52), c => { for (let i = -4; i < 4; i++) { c.moveTo(i * 9, -8); c.lineTo(i * 9 + 4.5, 3); c.lineTo(i * 9 + 9, -8); } }); shape(null, c => { c.moveTo(-32, 7); c.quadraticCurveTo(0, 13, 32, 7); }, warm(c1, .52), 1.8); g.restore();
+  shape(warm(c0, .44), oval(0, -20, 32, 7.4)); shape(warm(EMBER, .72), oval(0, -19.4, 28, 5.6)); shape(warm(GOLD, .3, .7), oval(-9, -18.4, 10, 1.8));
+});
+const steam = () => sprite('w-steam', 44, 74, () => { g.lineCap = 'round'; [[-9, 5, .3], [3, 7, .42], [13, 4, .26]].forEach(([x, w, a]) => shape(null, c => { c.moveTo(x, 36); c.bezierCurveTo(x - 13, 16, x + 13, 2, x, -14); c.quadraticCurveTo(x - 7, -24, x, -34); }, css(FG, a), w)); melt(-37, 37, 0, .8, .6, 0); });
+/* a stair of the floating spiral, seen from a little above, already turned to its place on the round */
+const STEPS = 20;
+const stair = n => sprite('w-stair' + n, 128, 74, () => {
+  const a = n / STEPS * TAU, d = PI / STEPS * .92, at2 = (r, t) => [cos(a + t) * r - cos(a) * 128, (sin(a + t) * r - sin(a) * 128) * .34], face = [[88, -d], [168, -d], [168, d], [88, d]].map(p => at2(...p)), low = p => [p[0], p[1] + 9];
+  const side = (p, q, k) => shape(warm(GOLD, k), poly([p, q, low(q), low(p)]));
+  const order = [[0, 1, .74], [1, 2, .6], [2, 3, .74], [3, 0, .82]].filter(([i, j]) => face[j][0] < face[i][0]);
+  order.forEach(([i, j, k]) => side(face[i], face[j], k));
+  for (let r = 0; r < 4; r++) for (let s = 0; s < 2; s++) { const r0 = 88 + r * 20, t0 = -d + s * d; shape((r + s) % 2 ? warm(mix(FG, TANGERINE, .3), .42) : warm(EMBER, .78), poly([at2(r0, t0), at2(r0 + 20, t0), at2(r0 + 20, t0 + d), at2(r0, t0 + d)])); }
+  shape(null, poly(face), warm(GOLD, .4), 1.3);
+});
+const whirl = () => sprite('w-whirl', 260, 260, () => {      // the bottom of the hole, turning
+  const arm = g.createRadialGradient(0, 0, 4, 0, 0, 126); arm.addColorStop(0, css(GOLD, .7)); arm.addColorStop(.5, css(mix(GOLD, STRAWBERRY, .3), .42)); arm.addColorStop(1, css(STRAWBERRY, 0));
+  for (let k = 0; k < 10; k++) { const p = [], w = [], o = k % 2; for (let i = 0; i <= 40; i++) { const f = i / 40, a = k * TAU / 10 + f * 5.2, r = 6 + 120 * Math.pow(f, .9); p.push([cos(a) * r, sin(a) * r]); w.push((o ? .6 : 1) * (1 + 15 * f)); } tube(p, w, arm); }
+  for (let i = 0; i < 90; i++) { const r = 12 + 112 * Math.sqrt(rand(i)), a = rand(i + 90) * TAU; shape(css(FG, .5 * (1 - r / 130)), oval(cos(a) * r, sin(a) * r, .5 + rand(i + 7))); }
+  const q = g.createRadialGradient(0, 0, 0, 0, 0, 60); q.addColorStop(0, css(mix(GOLD, FG, .3), .8)); q.addColorStop(.3, css(TANGERINE, .3)); q.addColorStop(1, css(TANGERINE, 0)); g.fillStyle = q; g.fillRect(-60, -60, 120, 120);
+});
+const mote = n => sprite('w-mote' + n, 26, 26, () => { const c = [mix(FIRE, FG, .15), GOLD, mix(FG, TANGERINE, .3), mix(STRAWBERRY, FG, .2), GOLD, mix(FOAM, FG, .6)][n]; n < 4 ? shape(css(c), suit(n, 0, 0, 8)) : shape(css(c), star(0, 0, 11, 3, 4, 0)); });
+
+function wonderMore(y0, y1, scroll, lvl) {
+  if (!(lvl > 0)) return;
+  const h = y1 - y0, A = i => clamp(lvl - i), G = i => clamp((lvl - i - 1) / 4), falling = (k, gap, off, pad, fn) => passing(y0, y1, scroll * k - off * u, gap * u, pad * u, true, fn);
+  const wall = (i, x) => mod(i, 2) ? W - x * u : x * u, inward = i => mod(i, 2) ? -1 : 1; let a;   // the odd ones on the right
+  // 8: far below, a slow whirl of light; out of it climb stars and suits
+  if (a = A(7)) {
+    const cy = y1 - h * .13; g.save(); g.transform(W / 172, 0, 0, W / 172 * .36, W / 2, cy); g.rotate(T * .22); stamp(whirl(), 0, 0, 1, .36 * a); g.rotate(T * .13 + 1); stamp(whirl(), 0, 0, .62, .34 * a); g.restore();
+    for (let i = 0; i < 30; i++) { const f = mod(i / 30 + T * .022, 1), w = i * 2.4 + T * .3 + f * 4, r = W * (.16 + .42 * f), z = sin(w), x = W / 2 + cos(w) * r; stamp(mote(i % 5), x, cy - f * h * .92 + z * r * .2, (.45 + .4 * f + .16 * z) * u, a * sin(PI * f) * (.42 + .16 * z) * edge(x)); }
+  }
+  // 7: a spiral of floating checkerboard stairs all round the shaft
+  if (a = A(6)) falling(.4, 20, 0, 84, (i, y) => { const n = mod(i, STEPS), w = n / STEPS * TAU, k = W * .00235, x = W / 2 + cos(w) * 128 * k; stamp(stair(n), x, y + sin(w) * 43 * k + sin(T * .8 + i * .7) * 2.5 * u, k * (1 + .1 * sin(w)), a * (.52 + .08 * sin(w)) * edge(x, .24)); });
+  // 1: playing cards, tumbling slowly
+  if (a = A(0)) falling(.46, 66, 0, 50, (i, y) => { const s = mod(i, 2) ? 1 : -1, x = W / 2 + s * W * (.13 + .27 * rand(i + 5)) + sin(T * .5 + i) * 7 * u, t = T * (.5 + rand(i) * .5) + i * 2, f = cos(t); turn(card(f > 0 ? floor(rand(i + 3) * 12) : 12, .5), x, y, u * (.56 + .4 * rand(i + 8)) * (1 + .15 * G(0)), sin(T * .35 + i * 1.3) * .8, a * share(i >> 1, G(0), 2) * (.44 + .14 * f) * (.45 + .55 * edge(x)), max(.05, abs(f))); });
+  // 6: cups of tea, still hot
+  if (a = A(5)) falling(.54, 196, 196, 130, (i, y) => { const x = wall(i, 82 + 40 * rand(i + 4)) + sin(T * .7 + i) * 6 * u, k = u * (.66 + .24 * rand(i)) * (1 + .15 * G(5)), r = sin(T * .9 + i * 2) * .16 + inward(i) * .12, v = a * share(i >> 1, G(5), 2) * .9; for (let q = 0; q < 2; q++) { const f = mod(T * .28 + q / 2 + rand(i), 1); stamp(steam(), x + sin(T + q * 3 + i) * 5 * u, y - (38 + 34 * f) * k, k * (.8 + .5 * f), v * sin(PI * f) * .5); } turn(cup(mod(i, 3) ? 0 : 1), x, y, k, r, v); });
+  // 3: pocket watches, their hands running
+  if (a = A(2)) falling(.54, 196, 0, 74, (i, y) => {
+    const x = wall(i, 82 + 34 * rand(i + 6)), k = u * (.66 + .3 * rand(i + 2)) * (1 + .12 * G(2)), v = a * share(i >> 1, G(2), 2) * .9, r = sin(T * 1.1 + i) * .2, t = T * (.5 + rand(i)) * (mod(i, 3) ? 1 : -1.6) + i;
+    if (v < .01) return; g.save(); g.transform(cos(r) * k, sin(r) * k, -sin(r) * k, cos(r) * k, x, y); stamp(clock(), 0, 0, 1, v);
+    g.lineCap = 'round'; g.strokeStyle = warm(CREAM, .36, v); g.lineWidth = 3; g.beginPath(); g.moveTo(sin(t) * -6, 8 + cos(t) * 6); g.lineTo(sin(t) * 27, 8 - cos(t) * 27); g.moveTo(0, 8); g.lineTo(sin(t / 12) * 17, 8 - cos(t / 12) * 17); g.stroke(); g.restore();
+  });
+  // 5: little doors and keyholes in the walls, with somebody's light behind
+  if (a = A(4)) falling(.8, 177, 236, 80, (i, y) => { const s = inward(i), x = wall(i, 66), n = mod(i, 3) ? 0 : 1, k = u * (n ? .6 : .7) * (1 + .15 * G(4)), v = a * share(i >> 1, G(4), 2); put(spill(), x + s * 84 * u, y + 2, v * (.3 + .06 * sin(T * 2.3 + i)), s * u, 0, 0, u * .9); stamp(door(n), x, y, k, v * .86); });
+  // 4: giant mushrooms leaning in from the walls
+  if (a = A(3)) falling(.8, 177, 118, 100, (i, y) => { const s = inward(i), k = u * (.5 + .2 * rand(i + 1)) * (1 + .2 * G(3)); turn(mushroom(mod(i, 3)), wall(i, 40) + s * 84 * k, y, k, s * .035 * sin(T * .8 + i), a * share(i >> 1, G(3), 2) * .95, s); });
+  // 2: lanterns swinging from iron arms
+  if (a = A(1)) falling(.8, 177, 0, 110, (i, y) => { const s = inward(i), x = wall(i, 52), v = a * share(i >> 1, G(1), 2), r = sin(T * 1.3 + i * 1.7) * .13, hx = x + s * 21 * u, k = u * .74, f = .3 + .05 * sin(T * 7 + i * 3) + .04 * sin(T * 11.3 + i); shine(TANGERINE, hx, y + 40 * u, 62 * u, v * f); put(bracket(), x, y, v * .8, s * u, 0, 0, u); turn(lantern(), hx - sin(r) * 34 * k, y - 6 * u + 45 * k, k, r, v * .86); });
+}
+
+/* ---------- the sea's things ---------- */
+const TURNS = 24;
+const fish = n => sprite('w-fish' + n, 34, 34, () => {
+  const a = n / TURNS * TAU; g.rotate(a); if (cos(a) < 0) g.scale(1, -1);
+  shape(vgrad(-6, 6, cold(LILAC, .5), cold(SONG, .24)), c => { c.moveTo(14, 0); c.bezierCurveTo(8, -7, -3, -6, -9, 0); c.bezierCurveTo(-3, 6, 8, 6, 14, 0); });
+  shape(cold(MAUVE, .4), c => { c.moveTo(-8, 0); c.lineTo(-15, -6); c.quadraticCurveTo(-12, 0, -15, 6); c.closePath(); c.moveTo(4, -4); c.quadraticCurveTo(-1, -10, -5, -7); c.lineTo(-3, -3); c.closePath(); });
+  shape(css(ABYSS), oval(9, -1.2, 1.3)); shape(null, c => { c.moveTo(5, 1.6); c.lineTo(-6, .8); }, css(FG, .35), 1);
+});
+const bubble = () => sprite('w-bubble', 40, 40, () => { const q = g.createRadialGradient(4, 5, 2, 0, 0, 17); q.addColorStop(0, css(FOAM, 0)); q.addColorStop(.75, css(FOAM, .08)); q.addColorStop(1, css(FOAM, .34)); shape(q, oval(0, 0, 17), css(FOAM, .6), 1.4); g.lineCap = 'round'; shape(null, c => c.arc(0, 0, 11.5, PI * 1.08, PI * 1.42), css(FG, .85), 2.6); shape(css(FG, .5), oval(6, 7, 1.8)); });
+const bell = n => sprite('w-bell' + n, 112, 84, () => {
+  const c0 = [MAUVE, LILAC, FOAM][n], dome = c => { c.moveTo(-46, 22); c.bezierCurveTo(-54, -48, 54, -48, 46, 22); for (let i = 0; i < 6; i++) c.quadraticCurveTo(46 - (i + .5) * 15.33, 32 + (i % 5 ? 3 : 0), 46 - (i + 1) * 15.33, 22 + (i < 5 ? 2.5 : 0)); c.closePath(); };
+  shape(vgrad(-32, 32, css(mix(c0, FG, .25), .72), css(mix(c0, VIOLET, .45), .42), css(mix(c0, FG, .2), .66)), dome);
+  g.save(); g.beginPath(); dome(g); g.clip(); shape(null, c => [-34, -21, -7, 7, 21, 34].forEach(x => { c.moveTo(x * .22, -30); c.quadraticCurveTo(x * 1.05, -14, x, 28); }), css(FG, .24), 1.5);
+  [[-13, -5, .5], [13, -5, -.5], [-5, 5, .2], [6, 5, -.2]].forEach(p => shape(css(mix(c0, FG, .5), .34), oval(p[0], p[1], 8, 5.4, p[2]), css(FG, .3), 1)); g.restore();
+  g.lineCap = 'round'; shape(null, c => { c.moveTo(-37, 2); c.bezierCurveTo(-34, -18, -20, -27, -6, -29); }, css(FG, .7), 2.6); shape(null, c => { c.moveTo(-46, 22); for (let i = 0; i < 6; i++) c.quadraticCurveTo(-46 + (i + .5) * 15.33, 33, -46 + (i + 1) * 15.33, 22 + (i < 5 ? 2.5 : 0)); }, css(FG, .4), 1.5);
+});
+const trails = n => sprite('w-trails' + n, 100, 150, () => {
+  const c0 = [MAUVE, LILAC, FOAM][n]; g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) { const x = (i - 4) * 9.4, k = i % 2 ? 1 : -1, l = 118 - abs(i - 4) * 9; shape(null, c => { c.moveTo(x, -72); c.bezierCurveTo(x + 9 * k, -72 + l * .3, x - 12 * k, -72 + l * .6, x * .8 + 4 * k, -72 + l); }, css(mix(c0, FG, .2), .5), 1.5); }
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 9, L = [], R = []; for (let q = 0; q <= 9; q++) { const y = -74 + q * 9, w = (5.4 - q * .45) * (q % 2 ? 1.25 : .7), m = x + sin(q * .8 + i) * 4; L.push([m - w, y]); R.unshift([m + w, y]); } shape(css(mix(c0, VIOLET, .25), .5), blob(L.concat(R))); }
+  melt(-75, 75, 1, .85, .5, 0);
+});
+const anemone = n => sprite('w-anemone' + n, 136, 144, () => {   // rooted at (0, 52); 0 and 1 are the two rows of arms, 2 the foot
+  if (n === 2) { shape(vgrad(14, 58, cold(STRAWBERRY, .56), cold(VIOLET, .8)), c => { c.moveTo(-25, 16); c.bezierCurveTo(-18, 34, -24, 48, -32, 58); c.lineTo(32, 58); c.bezierCurveTo(24, 48, 18, 34, 25, 16); c.closePath(); }); shape(null, c => [-14, -5, 5, 14].forEach(x => { c.moveTo(x, 22); c.lineTo(x * 1.3, 58); }), cold(MAUVE, .55, .6), 1.6); shape(cold(STRAWBERRY, .66), oval(0, 16, 26, 7)); return; }
+  const m = n ? 8 : 9;
+  for (let i = 0; i < m; i++) { const a = lerp(-1, 1, i / (m - 1)), l = (n ? 58 : 74) - abs(a) * 16, x = a * 21, tx = x + a * 32, ty = 16 - l + abs(a) * 12; tube(curve(x, 18, x + a * 2, 16 - l * .55, tx, ty, 7), [8, 7.6, 7, 6.4, 5.8, 5.4, 5], vgrad(-60, 18, cold(MAUVE, n ? .48 : .62), cold(STRAWBERRY, n ? .6 : .74))); shape(cold(SONG, n ? .34 : .5), oval(tx, ty, 4.2)); }
+});
+const ruin = () => sprite('w-ruin', 250, 380, () => {       // a marble arch that lost its middle
+  const lit = (k, a) => cold(LILAC, k, a), column = (x, y0, y1, r) => {
+    const q = g.createLinearGradient(x - r, 0, x + r, 0); q.addColorStop(0, lit(.5)); q.addColorStop(.35, lit(.62)); q.addColorStop(1, lit(.84)); g.fillStyle = q; g.beginPath(); g.moveTo(x - r, y0); g.bezierCurveTo(x - r * .86, lerp(y0, y1, .3), x - r, lerp(y0, y1, .7), x - r * 1.08, y1); g.lineTo(x + r * 1.08, y1); g.bezierCurveTo(x + r, lerp(y0, y1, .7), x + r * .86, lerp(y0, y1, .3), x + r, y0); g.fill();
+    shape(null, c => [-.62, -.22, .2, .6].forEach(k => { c.moveTo(x + k * r, y0 + 4); c.lineTo(x + k * r * 1.06, y1); }), css(ABYSS, .6), 1.5); };
+  column(-98, -58, 150, 16); column(98, -40, 150, 16); column(-60, 38, 150, 9); column(62, 78, 150, 9);
+  shape(lit(.6), poly([[-52, 38], [-56, 30], [-66, 34], [-70, 40]])); shape(lit(.6), poly([[70, 80], [66, 68], [58, 74], [53, 80]]));
+  for (const s of [-1, 1]) { const y = s < 0 ? -58 : -40; shape(lit(.5), box(s * 98 - 22, y - 7, 44, 9, 3)); shape(lit(.66), poly([[s * 98 - 17, y - 7], [s * 98 - 24, y - 16], [s * 98 + 24, y - 16], [s * 98 + 17, y - 7]])); }
+  const stone = (a0, a1, r0, r1, k, dx, dy) => shape(lit(k), c => { c.arc(dx, dy, r1, a0, a1); c.arc(dx, dy, r0, a1, a0, true); c.closePath(); }, css(ABYSS), 1.4);
+  for (let i = 0; i < 13; i++) if (i < 7 || i > 9) { const a0 = PI + i * PI / 13, y = i > 9 ? -56 : -74, a1 = a0 + PI / 13 - .012; stone(a0, a1, 86, 111, .56 + .1 * (i % 2) + i * .012, 0, y); stone(a0 - .004, a1 + .012, 111, 118, .5, 0, y); shape(null, c => c.arc(0, y, 98, a0 + .05, a1 - .05), lit(.44, .6), 1.5); }
+  shape(null, c => { c.arc(0, -74, 118, PI, PI * 1.535); }, css(FG, .26), 1.4);
+  at(26, 118, 1, .5, () => { shape(lit(.68), box(-20, -12, 40, 24, 4)); shape(null, c => [-6, 0, 6].forEach(y => { c.moveTo(-18, y); c.lineTo(18, y); }), css(ABYSS, .6), 1.4); });   // a fallen drum
+  at(12, -128, 1, .35, () => shape(lit(.6), box(-12, -10, 24, 19, 2)));
+  shape(cold(MINT, .84), c => { [[-112, -66, 26], [-86, -66, 40], [104, -48, 34], [-20, -186, 30], [-44, -180, 22]].forEach(([x, y, l]) => { c.moveTo(x - 4, y); c.quadraticCurveTo(x + 5, y + l * .5, x - 1, y + l); c.quadraticCurveTo(x + 7, y + l * .5, x + 5, y); c.closePath(); }); });
+  melt(-190, 150, 1, 1, 1, .8, 0);
+});
+const wreck = () => sprite('w-wreck', 260, 250, () => {     // bow up on a ledge, her masts broken
+  const wood = (k, a) => cold(mix(VIOLET, MAUVE, .35), k, a);
+  shape(vgrad(70, 125, cold(VIOLET, .74), cold(VIOLET, .95)), blob([[-150, 78], [-96, 66], [-60, 84], [-10, 78], [38, 92], [84, 96], [112, 118], [60, 150], [-150, 150]]));
+  at(-22, 34, 1, -.2, () => {
+    g.lineCap = 'round'; shape(null, c => { c.moveTo(-42, -2); c.lineTo(-48, -112); c.moveTo(14, 0); c.lineTo(20, -84); c.moveTo(20, -84); c.lineTo(44, -72); c.moveTo(-74, -84); c.lineTo(-20, -88); c.moveTo(-66, -44); c.lineTo(-20, -47); c.moveTo(-4, -52); c.lineTo(40, -48); c.moveTo(74, -8); c.lineTo(122, -34); }, wood(.6), 5);
+    shape(wood(.5, .6), c => { c.moveTo(-72, -82); c.quadraticCurveTo(-60, -62, -66, -46); c.lineTo(-54, -54); c.lineTo(-47, -45); c.lineTo(-38, -57); c.lineTo(-22, -48); c.quadraticCurveTo(-14, -68, -22, -86); c.closePath(); c.moveTo(-2, -50); c.quadraticCurveTo(8, -32, 1, -14); c.lineTo(14, -26); c.lineTo(22, -12); c.quadraticCurveTo(40, -30, 38, -47); c.closePath(); });
+    shape(null, c => { c.moveTo(-48, -110); c.lineTo(-92, -10); c.moveTo(-48, -110); c.lineTo(10, -6); c.moveTo(20, -84); c.lineTo(74, -8); c.moveTo(20, -84); c.lineTo(-14, -4); c.moveTo(120, -33); c.quadraticCurveTo(66, -34, 22, -82); }, wood(.5, .5), 1.1);
+    const hull = c => { c.moveTo(-104, -26); c.lineTo(-74, -26); c.lineTo(-70, -8); c.quadraticCurveTo(0, 6, 78, -12); c.quadraticCurveTo(74, 26, 40, 48); c.quadraticCurveTo(-20, 62, -78, 46); c.quadraticCurveTo(-100, 20, -104, -26); };
+    shape(vgrad(-26, 58, wood(.56), wood(.8)), hull); g.save(); g.beginPath(); hull(g); g.clip(); shape(null, c => [10, 22, 34, 46].forEach(y => { c.moveTo(-110, y - 10); c.quadraticCurveTo(0, y + 8, 90, y - 14); }), css(ABYSS, .7), 1.6);
+    shape(css(ABYSS), blob([[-6, 20], [6, 10], [22, 16], [30, 30], [18, 40], [2, 36]])); shape(null, c => [6, 14, 22].forEach(x => { c.moveTo(x, 8); c.lineTo(x + 1, 42); }), wood(.72), 2.4); g.restore();
+    shape(null, c => { c.moveTo(-104, -26); c.lineTo(-74, -26); c.lineTo(-70, -8); c.quadraticCurveTo(0, 6, 78, -12); }, wood(.3, .8), 2.4);
+    [-88, -58, -36, 48].forEach((x, i) => { shine(i % 2 ? AQUA : MAUVE, x, 8, 16, .7); shape(css(i % 2 ? FOAM : SONG, .8), oval(x, i ? 9 : -8, 3.2), wood(.4), 1.4); });
+  });
+  melt(-125, 125, 1, 1, 1, .1);
+});
+const curtain = () => sprite('w-curtain', 120, 200, () => {  // light folded like cloth
+  for (let i = 0; i < 40; i++) { const x = -58 + i * 2.95, f = i / 39, v = sin(PI * f) * (.3 + .5 * abs(sin(i * .55)) + .25 * rand(i)), l = 90 + 100 * abs(sin(i * .31 + 1)); g.fillStyle = vgrad(-100, -100 + l, css(mix(AQUA, FG, .35), .1 * v), css(mix(AQUA, VIOLET, .3), .7 * v), css(mix(VIOLET, STRAWBERRY, .4), .34 * v), css(VIOLET, 0)); g.fillRect(x - 1.6, -100, 3.3, l); }
+});
+
+/* a whale swimming along any path: way(q) is the point q px along it, her nose is at q, `belly` says on which side her belly is */
+function whale(way, q, len, belly, tint, a, rich) {
+  const spine = s => { const p = way(q - s * len), o = way(q - s * len - 3), d = hypot(p[0] - o[0], p[1] - o[1]) || 1, hx = (p[0] - o[0]) / d, hy = (p[1] - o[1]) / d, k = sin(T * 1.9 - s * 3.4) * s * s * len * .07; return [p[0] - hy * belly * k, p[1] + hx * belly * k, hx, hy]; };
+  const girth = (s, v) => v < 0 ? v * (.27 * Math.pow(s, .46) * Math.pow(1 - s, 1.2) + .012) : v * (.47 * Math.pow(s, .55) * Math.pow(1 - s, 1.72) + .012);
+  const pt = (s, v) => { const p = spine(s), w = girth(s, v) * len * belly; return [p[0] - p[3] * w, p[1] + p[2] * w]; };
+  const off = (s, f, n) => { const p = spine(s); f *= len; n *= len * belly; return [p[0] + p[2] * f - p[3] * n, p[1] + p[3] * f + p[2] * n]; };   // a point f ahead of and n below the spine at s
+  const S = rich ? [.012, .05, .11, .19, .28, .38, .48, .58, .68, .78, .88, .965] : [.015, .07, .17, .3, .44, .6, .78, .96], flow = (list, closed) => { const n = list.length; const e = list[n - 1], o = list[0]; closed ? g.moveTo((e[0] + o[0]) / 2, (e[1] + o[1]) / 2) : g.moveTo(...o); for (let i = closed ? 0 : 1; i < n; i++) { const p = list[i], z = list[i + 1] || (closed ? o : p); g.quadraticCurveTo(p[0], p[1], (p[0] + z[0]) / 2, (p[1] + z[1]) / 2); } if (closed) g.closePath(); };
+  const f = sin(T * 1.9 - 3.6), body = [spine(0)].concat(S.map(s => pt(s, -1)), S.slice().reverse().map(s => pt(s, 1))), core = spine(.4);
+  // flukes, seen a little from above
+  const root = off(.955, 0, 0), L1 = off(.97, -.1, -.16 - .03 * f), L2 = off(.97, -.1, .15 - .03 * f), n1 = off(.97, -.045, 0), a1 = off(.97, .01, -.075), a2 = off(.97, .01, .07), b1 = off(.97, -.07, -.07), b2 = off(.97, -.07, .065);
+  const fluke = c => { c.moveTo(root[0], root[1]); c.quadraticCurveTo(a1[0], a1[1], L1[0], L1[1]); c.quadraticCurveTo(b1[0], b1[1], n1[0], n1[1]); c.quadraticCurveTo(b2[0], b2[1], L2[0], L2[1]); c.quadraticCurveTo(a2[0], a2[1], root[0], root[1]); };
+  const m = sin(T * 1.2) * .05, r0 = pt(.25, .5), r1 = pt(.34, .62), tip = off(.3, -.2 - m, .24 + m), c0 = off(.27, -.02, .2 + m), c1 = off(.33, -.08, .13), fin = c => { c.moveTo(r0[0], r0[1]); c.quadraticCurveTo(c0[0], c0[1], tip[0], tip[1]); c.quadraticCurveTo(c1[0], c1[1], r1[0], r1[1]); };
+  g.lineCap = g.lineJoin = 'round'; let fill = css(tint, a);
+  if (rich) { fill = g.createRadialGradient(core[0], core[1], len * .02, core[0], core[1], len * .5); fill.addColorStop(0, css(mix(mix(AQUA, VIOLET, .45), FG, .18), .74 * a)); fill.addColorStop(.5, css(mix(VIOLET, AQUA, .15), .72 * a)); fill.addColorStop(1, css(mix(MAUVE, VIOLET, .45), .74 * a)); }
+  g.fillStyle = fill; g.beginPath(); fluke(g); g.fill(); if (rich) { g.strokeStyle = css(FOAM, .8 * a); g.lineWidth = 1.8 * u; g.stroke(); }
+  g.fillStyle = fill; g.beginPath(); flow(body, true); g.fill();
+  if (rich) [[14, .1], [5, .24], [1.8, .95]].forEach(([w, v]) => { g.strokeStyle = css(FOAM, v * a); g.lineWidth = w * u; g.stroke(); });
+  // a paler belly, and the pleats of her throat
+  if (rich) { const b = S.slice(1, 9); g.fillStyle = css(mix(FOAM, FG, .5), .17 * a); g.beginPath(); flow([pt(.012, .35)].concat(b.map(s => pt(s, lerp(.3, .96, s * s / .47))), b.slice().reverse().map(s => pt(s, .96))), true); g.fill(); }
+  g.beginPath(); (rich ? [.42, .56, .69, .81, .91] : [.5, .72]).forEach((v, i) => flow((rich ? [.075 + i * .004, .13, .2, .28, .36, .45 - i * .02] : [.09, .2, .32, .42]).map(s => pt(s, v)))); g.strokeStyle = css(rich ? FG : mix(tint, FG, .3), (rich ? .5 : .4) * a); g.lineWidth = (rich ? 1.5 : 1.2) * u; g.stroke();
+  const lip = [pt(.004, .3), pt(.06, .2), pt(.12, .2), pt(.165, .42)], eye = pt(.178, .12); g.beginPath(); g.moveTo(lip[0][0], lip[0][1]); g.bezierCurveTo(lip[1][0], lip[1][1], lip[2][0], lip[2][1], lip[3][0], lip[3][1]); g.strokeStyle = css(rich ? FG : mix(tint, FG, .4), (rich ? .8 : .5) * a); g.lineWidth = 2 * u; g.stroke();
+  if (rich) { shine(FG, eye[0], eye[1], 15 * u, a * .8); shape(css(mix(VIOLET, INK, .7), a), oval(eye[0], eye[1], 7.4 * u)); shape(css(FG, a), oval(eye[0] - 2 * u, eye[1] - 2.6 * u, 2.7 * u)); const e = [pt(.15, .06), pt(.176, -.13), pt(.212, .08)]; shape(null, c => { c.moveTo(...e[0]); c.quadraticCurveTo(...e[1], ...e[2]); }, css(FG, .85 * a), 2 * u); shine(STRAWBERRY, ...pt(.2, .34), 22 * u, .55 * a); }
+  else shape(css(ABYSS, a), oval(eye[0], eye[1], 2 * u));
+  g.fillStyle = rich ? css(mix(VIOLET, FOAM, .42), .8 * a) : css(mix(tint, FG, .12), a); g.beginPath(); fin(g); g.fill(); if (rich) { g.strokeStyle = css(FOAM, .85 * a); g.lineWidth = 1.8 * u; g.stroke(); }
+  if (rich) for (let i = 0; i < 26; i++) { const s = .05 + .84 * rand(i + 2), p = pt(s, lerp(-.86, .25, rand(i + 30))), z = .5 + .5 * sin(T * 2.6 + i * 2); stamp(mote(5), p[0], p[1], (.24 + .5 * z * rand(i)) * u * 1.5, a * (.35 + .6 * z)); }   // stars on her back
+}
+
+function seaMore(y0, y1, scroll, lvl) {
+  if (!(lvl > 0)) return;
+  const h = y1 - y0, A = i => clamp(lvl - i), G = i => clamp((lvl - i - 1) / 4), rising = (k, gap, pad, fn) => passing(y0, y1, scroll * k, gap * u, pad * u, false, fn);
+  const wall = (i, x) => mod(i, 2) ? W - x * u : x * u, inward = i => mod(i, 2) ? -1 : 1; let a;
+  // 8: an aurora hangs from the surface, and the plankton lights up
+  if (a = A(7)) for (let i = 0; i < 5; i++) { const x = W * (-.02 + i * .26) + sin(T * .23 + i * 2) * 34 * u, k = W / 330, v = .5 + .22 * sin(T * .6 + i * 1.8); put(curtain(), x, y0 + h * .29, a * v * (i === 2 ? .6 : 1), k * (1.1 + .25 * sin(T * .31 + i)), 0, sin(T * .37 + i) * .3, h / 330 * (1 + .1 * sin(T * .4 + i))); }
+  // 7: a whale goes by, very far away
+  if (a = A(6)) { const len = W * .98, turnaround = W + len * 1.5, t = T * 25 * u + turnaround * .52, n = floor(t / turnaround), s = mod(n, 2) ? -1 : 1, y = y0 + h * (.24 + .3 * rand(n + 3)); whale(q => [s > 0 ? q : W - q, y + sin(q * .0085 / u + n) * 26 * u], t - n * turnaround, len, s, mix(mix(VIOLET, MAUVE, .25), INK, .32), a * .5, false); }
+  // 6: a ship that sank a long time ago
+  if (a = A(5)) rising(.24, 640, 420, (i, y) => { const s = inward(i), k = u * 1.24; put(wreck(), wall(i, 104), y + 260 * u, a * .72, s * k, 0, 0, k); });
+  // 5: an arch of broken columns to swim through
+  if (a = A(4)) rising(.38, 620, 420, (i, y) => stamp(ruin(), W / 2, y + 90 * u, W / 236, a * .62));
+  // 1: a school of small fish that turns all together
+  if (a = A(0)) { const n = 24 + 18 * G(0), way = (t, j) => [W * (.5 + .5 * sin(t * .29 + .4)) + ((rand(j) - .5) * 150 + sin(t * .9 + j) * 9) * u, y0 + h * (.4 + .2 * sin(t * .47 + 2)) + ((rand(j + 50) - .5) * 104 + cos(t * 1.1 + j * 2) * 8) * u]; for (let j = 0; j < n; j++) { const t = T - rand(j + 20) * .8, p = way(t, j), o = way(t - .12, j), d = Math.atan2(p[1] - o[1], p[0] - o[0]); stamp(fish(mod(round(d / TAU * TURNS), TURNS)), p[0], p[1], u * (.6 + .5 * rand(j + 9)), a * clamp(n - j) * (.36 + .26 * rand(j + 70)) * (.6 + .4 * edge(p[0]))); } }
+  // 4: jellyfish, beating slowly
+  if (a = A(3)) rising(.5, 188, 170, (i, y) => { const n = mod(i, 3), b = T * 1.8 + i * 2.3, z = sin(b), x = wall(i, 66 + 44 * rand(i + 2)) + sin(T * .4 + i) * 12 * u, k = u * (.52 + .32 * rand(i)) * (1 + .15 * G(3)), v = a * share(i, G(3), 2), lift = y - sin(b - .6) * 7 * u; shine([STRAWBERRY, VIOLET, AQUA][n], x, lift, 74 * k, v * (.3 + .08 * z)); put(trails(n), x, lift + 86 * k, v * .56, k * (.86 - .1 * z), 0, k * sin(T * .8 + i) * .2, k * (1 + .1 * z)); put(bell(n), x, lift, v * .62, k * (1 - .1 * z), 0, 0, k * (1 + .11 * z)); });
+  // 3: anemones on the walls
+  if (a = A(2)) rising(.85, 168, 130, (i, y) => { const s = inward(i), k = u * (.7 + .3 * rand(i + 1)) * (1 + .2 * G(2)), v = a * share(i, G(2), 2) * .82, x = wall(i, 26 * k / u), r = s * 1.05; for (let n = 0; n < 3; n++) { const w = n < 2 ? sin(T * 1.2 + i + n * 1.4) * .16 : 0, c = cos(r) * k, d = sin(r) * k, m = [2, 0, 1][n]; put(anemone(m), x + (m < 2 ? c * w * -16 : 0), y + 40 * u + (m < 2 ? d * w * -16 : 0), v, c, d, -d - c * w, c - d * w); } });
+  // 2: two tall columns of bubbles
+  if (a = A(1)) for (let c = 0; c < 3; c++) { const n = 9 + 6 * G(1), v = c < 2 ? 1 : G(1), x0 = W * [.17, .85, .69][c]; if (v) for (let j = 0; j < n; j++) { const f = mod(j * .618 + T * (.1 + .04 * rand(j)) + scroll * -.0002, 1), y = y1 + 20 * u - f * (h + 40 * u), r = .24 + .5 * rand(j + c * 20) * (.5 + .7 * f); stamp(bubble(), x0 + sin(f * 9 + T * .9 + c * 2 + j) * (7 + 13 * f) * u, y, r * u, a * v * clamp(n - j) * .62 * min(1, f * 6)); } }
+  if (a = A(7)) for (let i = 0; i < 32; i++) { const x = W * mod(rand(i) + sin(T * .13 + i) * .06, 1), y = y0 + mod(rand(i + 40) * h + scroll * (.3 + .3 * rand(i + 5)), h), z = .5 + .5 * sin(T * 1.7 + i * 2.1); shine([AQUA, MAUVE, VIOLET, FOAM][i % 4], x, y, (5 + 9 * rand(i + 8)) * u, a * (.2 + .6 * z) * edge(x)); }
+}
+
+/* ---------- a visit to the other world, in the girl's own coordinates ---------- */
+function crossing(girl) {
+  g.lineCap = 'round';
+  if (girl === 'alice') {                                     // a glass bowl on a brass collar
+    const x = 0, y = -63, r = 53, q = g.createRadialGradient(x - 14, y - 16, 10, x, y, r); q.addColorStop(0, css(FOAM, 0)); q.addColorStop(.72, css(FOAM, .07)); q.addColorStop(1, css(FOAM, .34));
+    shape(q, oval(x, y, r), css(mix(FOAM, FG, .5), .85), 2.2);
+    shape(null, c => c.arc(x, y, r - 6, PI * 1.08, PI * 1.42), css(FG, .9), 4.4); shape(null, c => c.arc(x, y, r - 6, PI * 1.49, PI * 1.54), css(FG, .9), 4.4); shape(null, c => c.arc(x, y, r - 5, .12, .8), css(SONG, .55), 3);
+    shape(css(FG, .16), c => { c.moveTo(17, -111); c.quadraticCurveTo(42, -98, 47, -70); c.quadraticCurveTo(34, -88, 17, -111); });
+    shape(vgrad(-26, -8, css(mix(GOLD, FG, .5)), css(TANGERINE), css(mix(TANGERINE, INK, .45))), c => { c.moveTo(-28, -23); c.quadraticCurveTo(0, -13, 28, -23); c.lineTo(31, -13); c.quadraticCurveTo(0, -1, -31, -13); c.closePath(); }, css(mix(TANGERINE, INK, .55)), 1);
+    shape(null, c => { c.moveTo(-26, -20.5); c.quadraticCurveTo(0, -11, 26, -20.5); }, css(FG, .7), 1.4); shape(css(mix(TANGERINE, INK, .5)), c => [[-21, -14], [0, -9.4], [21, -14]].forEach(p => { c.moveTo(p[0] + 2, p[1]); c.arc(p[0], p[1], 2, 0, TAU); }));
+    for (let i = 0; i < 3; i++) { const f = mod(T * .42 + i * .37, 1); stamp(bubble(), 38 + i * 5 + sin(T * 2.4 + i * 2 + f * 5) * 5, -40 - f * 96, (.2 + .16 * f) * (1 + i * .25), min(1, f * 5) * (1 - f)); }
+  } else {                                                    // a sphere of her own sea, trembling
+    const R = 122, y = 6, ring = Array.from({ length: 18 }, (_, i) => { const w = i / 18 * TAU, r = R * 1.026 + sin(T * 1.9 - w * 2) * 2.6 + sin(T * 3.3 + w * 3) * 1.7 + sin(T * 5.2 - w * 5) * .7; return [cos(w) * r, y + sin(w) * r]; });
+    const q = g.createRadialGradient(-26, y - 34, 14, 0, y, R + 6); q.addColorStop(0, css(LILAC, .03)); q.addColorStop(.66, css(VIOLET, .12)); q.addColorStop(.9, css(mix(VIOLET, AQUA, .4), .3)); q.addColorStop(1, css(FOAM, .5));
+    shape(q, blob(ring), css(mix(FOAM, FG, .4), .9), 2.4);
+    const w = sin(T * 1.7) * .05; shape(null, c => c.arc(0, y, R - 13, PI * 1.1 + w, PI * 1.4 + w), css(FG, .85), 6); shape(null, c => c.arc(0, y, R - 13, PI * 1.45 + w, PI * 1.485 + w), css(FG, .85), 6); shape(null, c => c.arc(0, y, R - 10, .25 - w, 1.05 - w), css(SONG, .6), 4); shape(null, c => c.arc(0, y, R - 19, .5 - w, .85 - w), css(SONG, .4), 2.4);
+    for (let i = 0; i < 7; i++) { const f = mod(T * .2 + i * .29, 1), s = i % 2 ? 1 : -1; stamp(bubble(), s * (58 + 26 * rand(i)) * sin(PI * lerp(.18, .82, f)) + sin(T * 2 + i) * 4, y + 78 - f * 150, .16 + .2 * rand(i + 4), min(1, f * 6, (1 - f) * 6) * .9); }
+    for (let i = 0; i < 3; i++) { const b = T * 1.3 + i * 2.1, p = R + 13 + sin(b) * 5; stamp(bubble(), cos(b * .3 + i * 2) * p, y + sin(b * .3 + i * 2) * p, .24 - i * .04, .8); }   // drops that will not leave her
+  }
+}
+
+/* ---------- the great powers, behind the girl ---------- */
+const rays = () => sprite('w-rays', 240, 240, () => {
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, w = i % 2 ? .055 : .11; g.fillStyle = css(i % 2 ? GOLD : mix(TANGERINE, GOLD, .3), i % 2 ? .6 : .8); g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(a - w) * 124, sin(a - w) * 124); g.lineTo(cos(a + w) * 124, sin(a + w) * 124); g.fill(); }
+  g.globalCompositeOperation = 'destination-in'; const q = g.createRadialGradient(0, 0, 0, 0, 0, 120); q.addColorStop(0, css(FG, 1)); q.addColorStop(.35, css(FG, .5)); q.addColorStop(1, css(FG, 0)); g.fillStyle = q; g.fillRect(-120, -120, 240, 240);
+});
+function powerAlice(x, y, k, age, y0 = 0, y1 = H) {
+  if (!(k > 0)) return;
+  const h = y1 - y0, wide = 1 - Math.exp(-age * 1.5), far = hypot(W, h), n = 50, spin = age * 1.15 + 2.2 * wide, add = g.globalCompositeOperation;
+  g.fillStyle = css(DUSK, .6 * k); g.fillRect(-2, y0, W + 4, h);
+  g.globalCompositeOperation = 'lighter'; turn(rays(), x, y, far / 130, age * .22, .34 * k); turn(rays(), x, y, far / 165, 1 - age * .31, .26 * k); shine(TANGERINE, x, y, W * .8, .5 * k); g.globalCompositeOperation = add;
+  // the deck: a funnel of cards, wider and wider, from behind her to in front of the screen
+  for (const front of [0, 1]) {
+    g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const f = mod(i / 4 + age * .2 + front * .1, 1), r = W * (.16 + .56 * f) * wide, a0 = spin * 1.3 + i * 2 + front * PI; shape(null, c => c.ellipse(x, lerp(y + h * .4, y - h * .62, f), r, r * .27, -.06, front ? .2 : PI + .2, (front ? PI : TAU) - .5 * abs(sin(a0))), css(mix(GOLD, FG, .3), .34 * k * sin(PI * f)), (1 + 5 * f) * u); }
+    for (let i = 0; i < n; i++) {
+      const f = mod(i / n + age * .085, 1), a = i * 2.39996 + spin * (1.5 - .6 * f), z = sin(a); if (z > 0 !== !!front) continue;
+      const r = W * (.2 + .42 * f + .1 * rand(i)) * wide, px = x + cos(a) * r, py = lerp(y, lerp(y + h * .56, y - h * .6, f), wide) + z * r * .27, t = age * (2 + 2 * rand(i + 4)) + i, c = cos(t), mid = .34 + .66 * clamp(abs(px - x) / (W * .34));
+      if (px < -60 || px > W + 60 || py < y0 - 60 || py > y1 + 60) continue;
+      turn(card(c > 0 ? i % 12 : 12, front ? .2 : .46), px, py, u * (.72 + .42 * z + .5 * f * (front ? 1 : .3)), sin(t * .6 + i) * .9 + cos(a) * .4, k * min(1, sin(PI * f) * 3) * (front ? mid * .92 : .8), max(.05, abs(c)));
+    }
+  }
+}
+const billow = (y, end, amp, len, t, c0, c1, line) => {           // one wall of water, from its crest down to the end
+  g.beginPath(); g.moveTo(-6, end + 6); const n = 9, p = i => [-6 + i * (W + 12) / n, y + (sin(i * len + t) + .5 * sin(i * len * 2.3 - t * 1.4)) * amp]; g.lineTo(...p(0)); for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.lineTo(...p(n)); g.lineTo(W + 6, end + 6); g.closePath();
+  g.fillStyle = vgrad(y - amp, end, c0, c1); g.fill(); g.strokeStyle = line; g.lineWidth = 2.4 * u; g.stroke();
+};
+function powerAriel(x, y, k, age, y0 = 0, y1 = H) {
+  if (!(k > 0)) return;
+  const h = y1 - y0, Y = f => y0 + h * f, rise = 1 - Math.exp(-age * 1.1), add = g.globalCompositeOperation;
+  g.fillStyle = css(ABYSS, .62 * k); g.fillRect(-2, y0, W + 4, h);
+  billow(Y(lerp(1.05, .07, rise)), y1, 13 * u, .9, age * 1.3, css(mix(AQUA, VIOLET, .4), .4 * k), css(mix(VIOLET, STRAWBERRY, .2), .14 * k), css(FOAM, .7 * k));
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) put(curtain(), W * (.08 + i * .28) + sin(age * .7 + i * 2) * 26 * u, Y(.42), k * rise * (.3 + .14 * sin(age * 1.3 + i * 2)), W / 230, 0, sin(age * .5 + i) * .25, h / 210); shine(mix(VIOLET, AQUA, .4), W / 2, Y(.5), h * .62, .34 * k); g.globalCompositeOperation = add;
+  // the whale: straight up out of the deep on the left, then over and round behind her
+  const rx = min(W * .36, h * .36), ry = min(h * .25, W * .5), cx = W * .5, cy = Y(.47), per = (rx + ry) * .5, way = q => q < 0 ? [cx - rx, cy - q] : [cx - cos(q / per) * rx, cy - sin(q / per) * ry], len = min(h * 1.02, W * 1.58);
+  whale(way, -h * .55 + len * .75 * (1 - Math.exp(-age * .9)) + age * len * .135, len, 1, VIOLET, k, true);
+  // rings of song
+  g.lineCap = 'round'; for (let i = 0; i < 5; i++) { const b = age * .42 - i / 5, f = mod(b, 1); if (b < 0) continue; const r = (40 + 330 * f) * u; shape(null, oval(x, y, r, r * .94), css(i % 2 ? SONG : FOAM, (1 - f) * .6 * k), (1.2 + 4 * (1 - f)) * u); }
+  billow(Y(lerp(1.1, .8, rise)), y1, 9 * u, 1.2, -age * 1.7, css(mix(VIOLET, AQUA, .3), .55 * k), css(mix(VIOLET, INK, .3), .5 * k), css(SONG, .6 * k));
+}
+const halo = () => sprite('w-halo', 200, 200, () => { const q = g.createRadialGradient(0, 0, 40, 0, 0, 100), c = mix(GOLD, MAUVE, .5); q.addColorStop(0, css(c, 0)); q.addColorStop(.62, css(c, .22)); q.addColorStop(.8, css(mix(c, FG, .5), .85)); q.addColorStop(.86, css(c, .4)); q.addColorStop(1, css(c, 0)); g.fillStyle = q; g.fillRect(-100, -100, 200, 200); });
+function shockwave(x, y, p) {
+  if (!(p > 0 && p < 1)) return; const far = hypot(W, H) * .72, e = 1 - Math.pow(1 - p, 3), f = 1 - p, r2 = far * (1 - Math.pow(1 - clamp((p - .12) / .88), 3)) * .82;
+  shine(FG, x, y, far * .5 * (.3 + e), f * f * .9); stamp(halo(), x, y, far * e / 80, f * .9);
+  shape(null, oval(x, y, far * e), css(FG, f), (2 + 9 * f) * u); shape(null, oval(x, y, r2), css(mix(GOLD, MAUVE, .5), f * .85), (1 + 6 * f) * u);
+}
+return { wonderMore, seaMore, crossing, powerAlice, powerAriel, shockwave };
+})();
+
+/* ---------- the songs: old enough to belong to everyone, and one written for this game ----------
    lower case = octave 4, upper case = octave 5, ' = octave 6, # = sharp, number = beats */
 const A1 = 'C.75 C.25 C1 D1 E.75 E.25 E1.5 E.5 D.5 E.5 F1 b1 ', FIR_A = 'g1 ' + A1, FIR_B = 'G.5 G.5 E.5 A1.5 G.5 G.5 F.5 F1.5 F.5 F.5 D.5 G1.5 F.5 F.5 E.5 E2 ';
 const DECK_A = 'G1.5 F.5 E1 D1 C1 D1 E1 C1 D.5 E.5 F.5 D.5 E1.5 D.5 C1 b1 C2 ', DECK_B = "D1.5 E.5 F1 D1 E1.5 F.5 G1 D1 E.5 F#.5 G1 A.5 B.5 C'1 B1 A1 G2 G1.5 F.5 E1 D1 C1 D1 E1 C1 A.5 A.5 A.5 A.5 G1.5 F.5 E1 D1 C2 ";
+const ODE = 'E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 ', WEN = 'C1 C1 C1 D1 C1 C1 g2 a1 g1 a1 b1 C2 C2 ', ANG = 'E1 E1 E1 G1 G1.5 F.5 E2 E1 D1 E1 G1 E1.5 D.5 C2 ', GLO = 'G2 A.5 G.5 F.5 E.5 F2 G.5 F.5 E.5 D.5 E2 F.5 E.5 D.5 C.5 D1.5 g.5 g2 C1 D1 E1 F1 ';
+const WISH = 'C1 C.5 D.5 C.5 b.5 a1 a1 a1 D1 D.5 E.5 D.5 C.5 b1 g1 g1 E1 E.5 F.5 E.5 D.5 C1 a1 g.5 g.5 a1 D1 b1 ', REST = 'a1 E1 E1 D1 C1 b1 a1 g1 a1 b1 C1 D1 ';
+const JOY = "C'1 B.75 A.25 G1.5 F.5 E1 D1 C1.5 G.5 A1.5 A.5 B1.5 B.5 C'1.5 C'.5 C'.5 B.5 A.5 G.5 G.75 F.25 E.5 C'.5 C'.5 B.5 A.5 G.5 G.75 F.25 E.5 E.5 E.5 E.5 E.5 E.25 F.25 G1.5 F.25 E.25 D.5 D.5 D.5 D.25 E.25 F1.5 E.25 D.25 C.5 C'1 A.5 G.75 F.25 E.5 F.5 E1 D1 C2 ";
+const GRA = 'a1 C2 D1 E1.5 F.5 E1 D2 b1 g1.5 a.5 b1 ', GRB = 'G3 G1.5 F#.5 E1 D2 b1 g1.5 a.5 b1 ', ELI = 'E.5 D#.5 E.5 b.5 D.5 C.5 a1.5 c.5 e.5 a.5 b1.5 e.5 g#.5 b.5 C1.5 e.5 E.5 D#.5 E.5 D#.5 E.5 b.5 D.5 C.5 a1.5 c.5 e.5 a.5 b1.5 e.5 C.5 b.5 a1.5 ';
+const TWI = 'C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2 ', NAC = 'C1.5 g.5 C1.5 g.5 C.5 g.5 C.5 E.5 G2 F1.5 D.5 F1.5 D.5 F.5 D.5 b.5 D.5 g2 ', TUR = 'C2 D.5 C.5 b.5 C.5 E2 F.5 E.5 D#.5 E.5 B.5 A.5 G#.5 A.5 B.5 A.5 G#.5 A.5 ';
+const HOP = 'a1 E.5 E.5 D#1 D1 C.5 D.5 C.5 b.5 a2 f1 C.5 C.5 b1 a1 g#.5 a.5 b.5 g#.5 e2 a1 E.5 E.5 D#1 E1 G.5 F.5 E.5 D.5 C2 D.5 F.5 E.5 D.5 C1 b1 a1 e1 a2 ';
 const SONGS = [
   { id: 'jingle', icon: 8, bpm: 120, bar: 4, pickup: 0, per: 4, shift: 0, bells: 1,   // Pierpont, 1857
     notes: 'g1 E1 D1 C1 g3 g.5 g.5 g1 E1 D1 C1 a4 a1 F1 E1 D1 b4 G1 G1 F1 D1 E4 g1 E1 D1 C1 g4 g1 E1 D1 C1 a3 a1 a1 F1 E1 D1 G1 G1 G1 G1 A1 G1 F1 D1 C2 G2 '
@@ -500,8 +954,47 @@ const SONGS = [
   { id: 'deck', icon: 10, bpm: 126, bar: 4, pickup: 0, per: 2, shift: -5, bells: 1,    // Welsh, 16th century
     notes: DECK_A + DECK_A + DECK_B + DECK_B,
     chords: ('C C C C G C G C ' + 'C C C C G C G C ' + 'G G C G Em C D G C C C C F C G C ' + 'G G C G Em C D G C C C C F C G C').trim() },
+  { id: 'ode', icon: 4, bpm: 132, bar: 4, pickup: 0, per: 2, shift: 0, name: ['Ode to Joy', 'Hymne à la joie'],                                  // Beethoven, 1824
+    notes: ODE + 'E1.5 D.5 D2 ' + ODE + 'D1.5 C.5 C2 D1 D1 E1 C1 D1 E.5 F.5 E1 C1 D1 E.5 F.5 E1 D1 C1 D1 g2 ' + ODE + 'D1.5 C.5 C2', chords: 'C C G G C C C G C C G G C C G C G C G C G E Am G C C G G C C G C' },
+  { id: 'wence', icon: 8, bpm: 138, bar: 4, pickup: 0, per: 2, shift: 0, bells: 1, name: ['Good King Wenceslas', 'Le bon roi Venceslas'],     // Piae Cantiones, 1582
+    notes: WEN + WEN + 'G1 F1 E1 D1 E1 D1 C2 a1 g1 a1 b1 C2 C2 g1 g1 a1 b1 C1 C1 D2 G1 F1 E1 D1 C2 F2 C4', chords: 'C C C C F G C C C C C C F G C C C G C C F G C C C G C G C G C F C C' },
+  { id: 'gloria', icon: 5, bpm: 126, bar: 4, pickup: 0, per: 2, shift: 0, name: ['Angels We Have Heard', 'Les anges dans nos campagnes'],     // French, 18th century
+    notes: ANG + ANG + GLO + 'E2 D2 ' + GLO + 'E2 D2 C4', chords: 'C C G C C C G C C C G C C C G C C C F G C C G G C F C G C C F G C C G G C F C G C C' },
+  { id: 'wish', icon: 10, bpm: 152, bar: 3, pickup: 1, per: 3, shift: 0, bells: 1, name: ['We Wish You a Merry Christmas', 'Joyeux Noël à tous'], // English, 16th century
+    notes: 'g1 ' + WISH + 'C2 g1 C1 C1 C1 b2 b1 C1 b1 a1 g2 D1 E1 D1 C1 G1 g1 g.5 g.5 a1 D1 b1 C2 g1 ' + WISH + 'C2', chords: 'C F D G E Am G C C G D G C C G C C F D G E Am G C' },
+  { id: 'joy', icon: 2, bpm: 88, bar: 2, pickup: 0, per: 2, shift: -3, name: ['Joy to the World', 'Joie au monde'],                          // Mason, 1839
+    notes: JOY + JOY, chords: 'C C G C F G C C C C C C C G G F C G C C C G C F G C C C C C C C G G F C G C' },
+  { id: 'faithful', icon: 5, bpm: 116, bar: 4, pickup: 1, per: 2, shift: 0, name: ['O Come, All Ye Faithful', 'Peuple fidèle'],               // Wade, 1751
+    notes: 'C1 C2 g1 C1 D2 g2 E1 D1 E1 F1 E2 D1 C1 C2 b1 a1 b1 C1 D1 E1 b2 a1.5 g.5 g4 G2 F1 E1 F2 E2 D1 E1 C1 D1 b1.5 a.5 g1 C1 C1 b1 C1 D1 C2 g1 E1 E1 D1 E1 F1 E2 D1 E1 F1 E1 D1 C1 b2 C1 F1 E2 D1.5 C.5 C3',
+    chords: 'C C G G C C C G Am D G C G D G G C C F C G C G C C G C C C F C G G Am G C C G C C' },
+  { id: 'hark', icon: 4, bpm: 124, bar: 4, pickup: 0, per: 2, shift: -2, name: ['Hark! The Herald Angels Sing', 'Écoutez le chant des anges'],    // Mendelssohn, 1840
+    notes: 'g1 C1 C1.5 b.5 C1 E1 E1 D1 G1 G1 G1.5 F.5 E1 D1 E2 g1 C1 C1.5 b.5 C1 E1 E1 D1 G1 D1 D1.5 C.5 b1 a1 g2 G1 G1 G1 C1 F1 E1 E1 D1 G1 G1 G1 C1 F1 E1 E1 D1 A1 A1 A1 G1 F1 E1 F2 D1 E.5 F.5 G1.5 C.5 C1 D1 E2 A1.5 A.5 A1 G1 F1 E1 F2 D1 E.5 F.5 G1.5 C.5 C1 D1 C2',
+    chords: 'C C C G C C G C C C C G G G D G C C C G C C C G F F Dm Dm G C G C F F Dm Dm G C G C' },
+  { id: 'godrest', icon: 11, bpm: 140, bar: 4, pickup: 1, per: 2, shift: 0, name: ['God Rest Ye Merry', 'Que Dieu vous garde en joie'],         // English, 16th century
+    notes: 'a1 ' + REST + 'E3 a1 ' + REST + 'E3 E1 F1 D1 E1 F1 G1 A1 E1 D1 C1 a1 b1 C1 D2 C1 D1 E2 F1 E1 E1 D1 C1 b1 a2 C.5 b.5 a1 D2 C1 D1 E1 F1 G1 A1 E1 D1 C1 b1 a3',
+    chords: 'Am Am Am Em F G Em Em Am Am Am Em F G Em Em Dm F G Em Am G G G C C C G Am Am G G C F C G Am Am' },
+  { id: 'greens', icon: 11, bpm: 138, bar: 3, pickup: 1, per: 3, shift: 0, name: ['Greensleeves', 'Greensleeves'],                              // English, 1580
+    notes: GRA + 'C2 a1 a1.5 g#.5 a1 b2 g#1 e2 ' + GRA + 'C1.5 b.5 a1 g#1.5 f#.5 g#1 a6 ' + GRB + 'C2 a1 a1.5 g#.5 a1 b2 g#1 e3 ' + GRB + 'C1.5 b.5 a1 g#1.5 f#.5 g#1 a5',
+    chords: 'Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am Am' },
+  { id: 'bells', icon: 8, bpm: 168, bar: 3, pickup: 0, per: 3, shift: 0, bells: 1, name: ['Carol of the Bells', 'Le carillon'],                  // Leontovych, 1916: grown here from its own four bells
+    notes: 'C1 b.5 C.5 a1 '.repeat(8) + 'E1 D.5 E.5 C1 '.repeat(4) + 'A1 G.5 A.5 F1 '.repeat(2) + 'G1 F.5 G.5 E1 '.repeat(2) + 'E1 D.5 E.5 C1 '.repeat(4) + 'C1 b.5 C.5 a1 '.repeat(5) + 'a3', chords: 'Am G F Em Am G F Em Am G F C F F C C Am G F C Am G F Em Am Am' },
+  { id: 'elise', icon: 1, bpm: 142, bar: 3, pickup: 1, per: 3, shift: 0, name: ['Für Elise', 'La lettre à Élise'],                              // Beethoven, 1810
+    notes: 'E.5 D#.5 ' + ELI + 'b.5 C.5 D.5 E1.5 g.5 F.5 E.5 D1.5 f.5 E.5 D.5 C1.5 e.5 D.5 C.5 b2 E.5 D#.5 ' + ELI + 'e.5 a.5 C.5 A3', chords: 'Am Am E Am Am Am E Am C G Am E Am Am E Am Am Am E Am Am' },
+  { id: 'fifth', icon: 9, bpm: 132, bar: 4, pickup: 1.5, per: 4, shift: 0, name: ['Beethoven’s Fifth', 'La Cinquième de Beethoven'],             // 1808
+    notes: "E.5 E.5 E.5 C2.5 D.5 D.5 D.5 b2.5 E.5 E.5 E.5 C.5 F.5 F.5 F.5 E.5 C'.5 C'.5 C'.5 A2.5 E.5 E.5 E.5 b.5 F.5 F.5 F.5 E.5 D'.5 D'.5 D'.5 B2.5 E'.5 E'.5 D'.5 C'1 E'.5 E'.5 D'.5 C'1 A1 B2 F.5 F.5 F.5 D2.5 g.5 g.5 g.5 C2 D2 g4 "
+      + 'g1 C1 b1 C1 D1 a1 a1 g1 g1 C1 b1 C1 D1 a1 a.5 E.5 E.5 E.5 C2.5 D.5 D.5 D.5 b2.5 E.5 E.5 E.5 A4', chords: 'Am E Am Am E E Am E Dm C G C G C G Am E Am' },
+  { id: 'twinkle', icon: 4, bpm: 126, bar: 4, pickup: 0, per: 2, shift: 0, name: ['Mozart’s Twinkle', 'Ah ! vous dirai-je, maman'],              // Mozart, K. 265
+    notes: TWI + 'G1 G1 F1 F1 E1 E1 D2 G1 G1 F1 F1 E1 E1 D2 ' + TWI + "D.5 C.5 b.5 C.5 A.5 G.5 F#.5 G.5 B.5 A.5 G#.5 A.5 C'.5 B.5 A.5 G.5 G.5 F.5 E.5 F.5 F.5 E.5 D#.5 E.5 E.5 D.5 C#.5 D.5 C2", chords: 'C C F C F C G C C F C G C F C G C C F C F C G C C C F C F C G C' },
+  { id: 'nacht', icon: 9, bpm: 138, bar: 4, pickup: 0, per: 4, shift: 0, name: ['A Little Night Music', 'Petite musique de nuit'],               // Mozart, 1787
+    notes: NAC + 'C1 C1.5 E.5 D.5 C.5 C.5 b.5 b1.5 D.5 F.5 b.5 D.5 C.5 C1.5 E.5 D.5 C.5 C.5 b.5 b1.5 D.5 F.5 b.5 C1 E1 D1 F1 E1 D1 C2 ' + NAC + 'C1.5 g.5 C2', chords: 'C C G G C G C G C C C C G G C' },
+  { id: 'turca', icon: 3, bpm: 148, bar: 4, pickup: 2, per: 4, shift: 0, name: ['Turkish March', 'Marche turque'],                               // Mozart, 1783
+    notes: 'b.5 a.5 g#.5 a.5 ' + TUR + "C'2 A1 C'1 B1 A1 G1 A1 B1 A1 G1 A1 B1 A1 G1 F#1 E2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 E1 F1 G1 G1 A.5 G.5 F.5 E.5 D2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 C1 D1 E1 E1 F.5 E.5 D.5 C.5 b2 b.5 a.5 g#.5 a.5 " + TUR + "C'2 A1 B1 C'1 B1 A1 G#1 A1 E1 F1 D1 C2 b2 a4",
+    chords: 'Am Am Am Am Em Em Em Em C G C G Am E Am E Am Am Am F E Dm E Am' },
+  { id: 'hop', icon: 0, bpm: 132, bar: 4, pickup: 0, per: 4, shift: 0, bells: 1, name: ['Midnight Hop', 'Bal de minuit'],                         // written for this game
+    notes: HOP + "G1 E.5 G.5 C'1 G1 A.5 G.5 F.5 E.5 D2 F1 D.5 F.5 B1 F1 G.5 F.5 E.5 D.5 C2 E.5 E.5 A1 G#1 B1 A.5 B.5 C'.5 B.5 A2 F.5 E.5 D.5 C.5 b1 g#1 a1 E1 A2 " + HOP.trim(), chords: 'Am Am F E Am C Dm Am C G G C E Am E Am Am Am F E Am C Dm Am' },
 ];
-const CHORDS = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], D: [2, 6, 9], Dm: [2, 5, 9], Em: [4, 7, 11] };
+SONGS[0].name = ['Jingle Bells', 'Vive le vent']; SONGS[1].name = ['Silent Night', 'Douce nuit']; SONGS[2].name = ['O Christmas Tree', 'Mon beau sapin']; SONGS[3].name = ['Deck the Halls', 'Décorons la maison'];
+const CHORDS = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], D: [2, 6, 9], Dm: [2, 5, 9], Em: [4, 7, 11], E: [4, 8, 11], Am: [9, 0, 4] };
 const DEGREE = { 0: 0, 1: 0, 2: 1, 3: 1, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6 };
 const LEAD = 4; // beats before the first note
 SONGS.forEach((song, level) => {
@@ -553,10 +1046,10 @@ const sound = (() => {
   }
   const ready = () => ac && ac.state === 'running' && on;
   function ring(node, ...rest) { const all = [node, ...rest]; ringing.add(all); node.onended = () => { ringing.delete(all); for (const n of all) n.disconnect(); }; }
-  function tone(f, gain, len, { type = 'sine', attack = .004, delay = 0, from, vib = 0, echo = 1 } = {}) {
+  function tone(f, gain, len, { type = 'sine', attack = .004, delay = 0, from, glide = .07, vib = 0, echo = 1 } = {}) {
     if (!ready()) return;
     const t = ac.currentTime + .005 + delay, o = ac.createOscillator(), v = ac.createGain(), more = [v];
-    o.type = type; o.frequency.setValueAtTime(from || f, t); if (from) o.frequency.exponentialRampToValueAtTime(f, t + .07);
+    o.type = type; o.frequency.setValueAtTime(from || f, t); if (from) o.frequency.exponentialRampToValueAtTime(f, t + glide);
     v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(gain, t + attack); v.gain.exponentialRampToValueAtTime(.0001, t + len);
     if (vib) { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = 5.6; d.gain.value = f * vib; l.connect(d); d.connect(o.frequency); l.start(t + .12); l.stop(t + len); more.push(l, d); }
     o.connect(v); v.connect(dry); if (echo) v.connect(wet); ring(o, ...more); o.start(t); o.stop(t + len + .05);
@@ -583,6 +1076,10 @@ const sound = (() => {
     grow() { [0, 4, 7, 12, 16, 19].forEach((n, i) => tone(hz(67 + n), .13, .5, { delay: i * .055 })); },
     open() { hiss(.12, .22, 2400); [0, 4, 7, 11, 12, 16, 19, 24].forEach((n, i) => tone(hz(72 + n), .13, .9, { delay: .06 + i * .07 })); },
     hang() { tone(hz(84), .16, .9); tone(hz(91), .1, 1.1, { delay: .07 }); },
+    /* a decoration rings. Alone: one bell. With others of its kind: they start a little apart, beat against each other, and pull into tune */
+    chime(m, n = 1, s = 0, delay = 0) { const f = hz(m); tone(f, .16, 1.1, { delay }); if (s) [12, 19, 24, 31].forEach((q, i) => tone(hz(m + q), .06, 1.4, { delay: delay + .09 * i })); for (let i = 1; i < min(n, 4); i++) { tone(f, .13, 2.6, { from: f * (1 + .035 * i), glide: 1.1, delay: delay + .16 * i, attack: .03 }); tone(hz(m + [7, 12, 16][i - 1]), .07, 2.2, { delay: delay + .7 + .1 * i, attack: .12 }); } },
+    power(m = 60) { [0, 7, 12, 16, 19, 24].forEach((q, i) => { tone(hz(m + q), .12, 2.6, { type: 'triangle', attack: .02, delay: i * .035 }); }); tone(hz(m - 24), .5, 1.6, { from: hz(m - 7), attack: .01, echo: 0 }); hiss(.2, .9, 900); hiss(.12, 1.3, 3600, .08); },
+    full() { [0, 4, 7, 12].forEach((q, i) => tone(hz(76 + q), .09, .7, { delay: i * .07 })); },
     cat() { tone(520, .16, .5, { from: 760, vib: .02, type: 'triangle' }); tone(700, .1, .45, { from: 420, delay: .32, vib: .02, type: 'triangle' }); },
   };
 })();
@@ -593,10 +1090,13 @@ const sound = (() => {
    3. the tab's own history entry, which comes back with the tab;
    4. inside Claude, the player's own private row on the artifact.
    Why the last one: an iPhone empties the storage of a page framed inside another site each time the browser quits. */
-const KEY = 'arilice.v1', VERSION = 2;                        // the key keeps its first name, so older trees are still found
+const KEY = 'arilice.v1', VERSION = 3;                        // the key keeps its first name, so older trees are still found
 const GRADES = 5, gradeFor = n => min(GRADES, floor(1.7 * Math.sqrt(n)));   // the nth present: each one richer than those before
 const looks = () => ({ alice: { hat: 0, hair: 0, skin: 0 }, ariel: { hat: 0, hair: 0, skin: 0 } });
-const fresh = () => ({ v: VERSION, sid: Math.random().toString(36).slice(2, 10), at: 0, lit: {}, done: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null });
+const fresh36 = n => { let t = ''; while (t.length < n) t += Math.random().toString(36).slice(2, 10); return t.slice(0, n); };
+/* A decoration: n its own name, id its kind, x y its place, w whose tree it hangs on, g its grade, s = 1 when it shines, t when it was last moved, of the song that gave it.
+   me: who plays on this phone (alice, ariel, guest, all); key: this phone's own random key, never shown and never sent anywhere but to the shared trees. */
+const fresh = () => ({ v: VERSION, sid: fresh36(8), at: 0, lit: {}, done: {}, best: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null, me: '', key: '', pts: 0, charge: { alice: 0, ariel: 0, duo: 0 }, ring: { alice: 0, ariel: 0, duo: 0 }, over: false });
 let save = fresh();
 
 /* each step turns one version into the next; a save from a later version is kept whole and read for what is known */
@@ -609,25 +1109,32 @@ const UPGRADES = {
     });
     return { ...s, v: 2, plays, orn, gifts };
   },
+  /* every decoration keeps its place, its tree and its grade, and gets a name of its own, always the same one for the same decoration however often this runs */
+  2: s => {
+    const from = o => o.of || (o.id < 12 && SONGS[o.id % 4] ? ['alice', 'ariel', 'duo'][o.id >> 2] + ':' + SONGS[o.id % 4].id : undefined), sid = (s.sid || 'old').replace(/[^a-z0-9]/g, '');
+    const name = o => sid + o.id.toString(36).padStart(2, '0') + (o.of ? o.of.replace(/^(..)\w*:(\w{1,5}).*$/, '$1$2') : ''), tag = o => { const of = from(o); return { ...o, n: name(o), ...(of && { of }) }; };
+    return { ...s, v: 3, orn: (s.orn || []).map(o => ({ ...tag(o), w: o.y > 0 ? 'ariel' : 'alice', t: 0 })), gifts: (s.gifts || []).map(o => ({ ...tag(o), w: o.id === STAR || o.id > 7 ? 'both' : o.who === 'ariel' ? 'ariel' : 'alice' })) };
+  },
 };
 const presentFor = (who, k) => who === 'alice' ? k : who === 'ariel' ? 4 + k : 8 + k, STAR = 12;
 function read(text) {
   let s; try { s = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { return null; }
   if (!s || typeof s !== 'object' || !(s.v >= 1)) return null;
   s = JSON.parse(JSON.stringify(s)); while (UPGRADES[s.v]) s = UPGRADES[s.v](s);
-  const f = fresh(), st = s.style || {}; return { ...f, sid: '', ...s, plays: { ...f.plays, ...s.plays }, style: { alice: { ...f.style.alice, ...st.alice }, ariel: { ...f.style.ariel, ...st.ariel } } };
+  const f = fresh(), st = s.style || {}; return { ...f, sid: '', ...s, plays: { ...f.plays, ...s.plays }, charge: { ...f.charge, ...s.charge }, ring: { ...f.ring, ...s.ring }, style: { alice: { ...f.style.alice, ...st.alice }, ariel: { ...f.style.ariel, ...st.ariel } } };
 }
 
 /* two copies become one: the newer leads, and nothing earned in either is lost */
 const worth = s => s.orn.length * 100 + s.gifts.length * 100 + Object.values(s.lit).join('').split('1').length;
-const same = (a, b) => a.id === b.id && (a.of || '') === (b.of || '');
+const same = (a, b) => a.n === b.n;
 function merge(a, b) {
   if (!a || !b) return a || b;
   const [x, y] = (a.sid === b.sid || worth(a) === worth(b) ? a.at >= b.at : worth(a) > worth(b)) ? [a, b] : [b, a], out = { ...x, lit: { ...x.lit }, done: { ...x.done }, plays: { ...x.plays }, taught: { ...y.taught, ...x.taught }, orn: x.orn.slice(), gifts: x.gifts.slice(), at: max(a.at, b.at) };
   for (const k in y.lit) { const p = x.lit[k] || '', q = y.lit[k]; let s = ''; for (let i = 0; i < max(p.length, q.length); i++) s += p[i] === '1' || q[i] === '1' ? '1' : '0'; out.lit[k] = s; }
-  for (const k in y.done) out.done[k] = max(x.done[k] || 0, y.done[k]);
+  out.best = { ...x.best }; for (const [to, from] of [[out.done, y.done], [out.best, y.best || {}]]) for (const k in from) to[k] = max(to[k] || 0, from[k]);
+  out.pts = max(x.pts || 0, y.pts || 0); out.me = x.me || y.me; out.key = x.key || y.key;
   for (const k in y.plays) out.plays[k] = max(x.plays[k] || 0, y.plays[k]);
-  out.orn = out.orn.map(o => { const q = y.orn.find(q2 => same(q2, o)); return q && q.g > o.g ? { ...o, g: q.g } : o; });      // the newer place, the richer grade
+  out.orn = out.orn.map(o => { const q = y.orn.find(q2 => same(q2, o)); return q ? { ...((q.t || 0) > (o.t || 0) ? q : o), g: max(o.g, q.g) } : o; });      // the newer place, the richer grade
   for (const o of y.orn) if (!out.orn.some(q => same(q, o))) { out.orn.push(o); out.gifts = out.gifts.filter(q => !same(q, o)); }
   for (const o of y.gifts) if (!out.orn.some(q => same(q, o)) && !out.gifts.some(q => same(q, o))) out.gifts.push(o);
   return out;
@@ -721,9 +1228,62 @@ function watch() {
   try { const s = navigator.storage; if (s && s.getDirectory) s.getDirectory().catch(e => { secret = /unknown transient reason/i.test(String(e && e.message)); }); } catch (e) { /* older phone */ }
 }
 
+/* ---------- the shared trees: what each girl hangs, everyone sees ----------
+   This phone's own copy is always written first and is enough to play. The shared copy holds two rows, one per girl: what hangs where, songs
+   finished, points. Anyone may look; only a phone that gave a girl's secret word may add to her row, and nothing is ever taken off it. */
+const STORE = { url: 'https://vfvxfjjlkvobzssavias.supabase.co/rest/v1/rpc/', key: 'sb_publishable_ByGQng9jHfTcpveFncGyaQ_bjqSd4Tn' }, GIRLS = ['alice', 'ariel'];
+const rowOf = d => ({ orn: {}, lit: {}, done: {}, best: {}, plays: {}, pts: {}, ...d }), other = who => who === 'alice' ? 'ariel' : 'alice';
+let shared = { alice: rowOf(), ariel: rowOf() }, line = 'new';  // line: new, yes, no (no answer), off (this copy has no shared trees)
+const mine = () => GIRLS.includes(save.me) ? save.me : '';
+const unpack = d => Object.entries(d.orn || {}).map(([n, o]) => ({ n, id: o.i, x: o.x, y: o.y, w: o.w, g: o.g || 0, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) })).filter(o => ORNAMENTS[o.id]);
+const pack = () => ({ orn: Object.fromEntries(save.orn.map(o => [o.n, { i: o.id, w: o.w, x: o.x, y: o.y, g: o.g, t: o.t || 0, ...(o.s && { s: 1 }), ...(o.of && { of: o.of }) }])), lit: save.lit, done: save.done, best: save.best, plays: save.plays, pts: { [save.sid]: round(save.pts) } });
+const score = who => { const p = { ...shared[who].pts }; if (who === mine()) p[save.sid] = max(p[save.sid] || 0, round(save.pts)); return Object.values(p).reduce((a, b) => a + b, 0); };
+const bestOf = (who, key) => max(shared[who].best[key] || 0, who === mine() ? save.best[key] || 0 : 0);
+/* everything there is to see: this phone's own, then what the girls hung elsewhere */
+let forestOf = null, forestKey = null;
+function forest() {
+  if (forestKey !== shared || !forestOf || forestOf.from !== save.orn || forestOf.count !== save.orn.length) {
+    const seen = new Set(save.orn.map(o => o.n)), rest = []; for (const w of GIRLS) for (const o of unpack(shared[w])) if (!seen.has(o.n)) { seen.add(o.n); rest.push(o); }
+    forestOf = { from: save.orn, count: save.orn.length, rest }; forestKey = shared;
+  }
+  return save.orn.concat(forestOf.rest);
+}
+async function ask(fn, args, ms = 9000) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+  try { const r = await fetch(STORE.url + fn, { method: 'POST', headers: { apikey: STORE.key, 'content-type': 'application/json' }, body: JSON.stringify(args || {}), signal: stop.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: JSON.stringify(args || {}).length < 60000 }); if (!r.ok) throw Error('store ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
+}
+function take(all) {                                          // the shared copy has arrived
+  if (!all || !all.alice || !all.ariel) return; const next = { alice: rowOf(all.alice), ariel: rowOf(all.ariel) }; if (JSON.stringify(next) !== JSON.stringify(shared)) { shared = next; litStamp++; try { localStorage.setItem(KEY + '.all', JSON.stringify(shared)); } catch (e) { /* only a copy */ } }
+  const me = mine(); if (!me) return; const d = shared[me], was = JSON.stringify([save.orn, save.lit, save.done, save.best, save.plays]);   // her own row, played on another phone: it all comes here too
+  const m = merge(save, { ...save, gifts: [], orn: unpack(d), lit: d.lit, done: d.done, best: d.best, plays: { ...save.plays, ...d.plays } });
+  Object.assign(save, { orn: m.orn, lit: m.lit, done: m.done, best: m.best, plays: m.plays }); if (JSON.stringify([save.orn, save.lit, save.done, save.best, save.plays]) !== was) { litStamp++; store(); }
+}
+let busy = false, dirty = false, tries = 0, nextLook = 0, sent = '';
+async function sync(force) {
+  if (line === 'off' || busy) { dirty = dirty || !!force; return; } const me = mine(), text = me ? JSON.stringify(pack()) : '', news = me && text !== sent; if (!force && !news && Date.now() < nextLook) return;
+  busy = true; dirty = false; try {
+    let all = await ask(news ? 'arilice_keep' : 'arilice_look', news ? { who: me, phone: save.key, mine: JSON.parse(text) } : {}); if (all && all.no) { save.me = 'guest'; store(true); all = await ask('arilice_look'); } else if (news) sent = text;
+    line = 'yes'; tries = 0; take(all); if (scene && scene.told) scene.told();
+  } catch (e) { line = 'no'; tries++; }
+  nextLook = Date.now() + (line === 'yes' ? 20000 : min(120000, 4000 * 2 ** min(tries, 6))); busy = false; if (dirty) sync(true);
+}
+async function join(word) {                                   // her word, typed once on each phone
+  if (!save.key) { const b = new Uint8Array(24); crypto.getRandomValues(b); save.key = [...b].map(v => v.toString(16).padStart(2, '0')).join(''); }
+  const r = await ask('arilice_join', { word, phone: save.key }); line = 'yes'; if (!r || !r.role) return r && r.wait ? { wait: r.wait } : {}; const was = save.me;
+  save.me = r.role; if (GIRLS.includes(r.role) && was !== r.role && GIRLS.includes(was)) save.pts = 0; sent = ''; store(true); sync(true); return r;
+}
+function openShare() {
+  if (framed || !window.fetch || !window.crypto) { line = 'off'; return; }
+  try { const a = JSON.parse(localStorage.getItem(KEY + '.all')); if (a && a.alice && a.ariel) shared = { alice: rowOf(a.alice), ariel: rowOf(a.ariel) }; } catch (e) { /* none yet */ }
+  sync(true); const beat = () => { if (!document.hidden) sync(); setTimeout(beat, 2500); }; setTimeout(beat, 2500);
+}
+
 /* ---------- the stage ---------- */
 const canvas = document.getElementById('game'), page = canvas.getContext('2d'); g = page;
 const probe = document.getElementById('safe');
+const SAY = FR ? { who: 'QUI JOUE ?', look: 'JE REGARDE', word: 'Ton mot secret', go: 'C’EST MOI', no: 'Ce n’est pas ce mot.', wait: 'Trop d’essais. Réessaie dans un petit moment.', off: 'Pas de réseau pour le moment.', plays: n => `${n} joue sur son téléphone`, shiny: 'BRILLANT !', power: 'POUVOIR', land: 'PAYS DES MERVEILLES', sea: 'SOUS LA MER', beat: n => `Tu as battu ${n} !`, ring: 'RÉSONANCE' }
+  : { who: 'WHO’S PLAYING?', look: 'JUST LOOKING', word: 'Your secret word', go: 'IT’S ME', no: 'That’s not the word.', wait: 'Too many tries. Try again in a little while.', off: 'No network right now.', plays: n => `${n} plays on her own phone`, shiny: 'SHINY!', power: 'POWER', land: 'WONDERLAND', sea: 'UNDER THE SEA', beat: n => `You beat ${n}!`, ring: 'RESONANCE' };
+const NAMES = { alice: 'Alice', ariel: 'Ariel' }, TINT = { alice: TANGERINE, ariel: MAUVE, duo: MINT };
 const GREETING = FR ? 'Joyeux Noël' : 'Merry Christmas', DUO = FR ? 'À DEUX' : 'TOGETHER', LEVEL = FR ? 'NIVEAU ' : 'LEVEL ', SAVED = FR ? 'ENREGISTRÉ' : 'SAVED';
 const DISPLAY = '"Space Grotesk", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -870,19 +1430,23 @@ function layoutTree() {
 const TIERS = [[.96, 1], [.73, .8], [.5, .58], [.27, .36]];    // how far down each tier ends, how wide
 const envelope = d => tree.half * (.1 + .9 * clamp(d));       // half width at depth d, 0 tip to 1 base
 function bulbAt(side, song, i, n) {
-  const [d, w] = TIERS[song], turns = song === 0 ? 3 : 2, q = i / n * turns, row = floor(q), f = q - row, p = row % 2 ? 1 - f : f;
-  const rise = row * .062 + (song ? 0 : .035), half = tree.half * w * (.94 - row * .13), x = (p * 2 - 1) * half, sag = (1 - Math.pow(p * 2 - 1, 2)) * .028 - .035;
+  const [d, w] = TIERS[song % 4], more = song >> 2, turns = song === 0 ? 3 : 2, q = i / n * turns, row = floor(q), f = q - row, p = row % 2 ? 1 - f : f;
+  const rise = row * .062 + (song ? 0 : .035) + more * .017, half = tree.half * w * (.94 - row * .13), x = (p * 2 - 1) * half, sag = (1 - Math.pow(p * 2 - 1, 2)) * .028 - .035;
   const y = (d - rise + sag) * tree.h; if (side === 'alice') return [tree.x + x, tree.water - tree.h + y];
   const deep = tree.h - y, bank = W * (.33 - .23 * clamp((deep / u - 14) / 52)) + 7 * u;                                  // the snow bank: her strings start where it ends
   return [deep < 66 * u && tree.x - half < bank ? lerp(bank, tree.x + half, p) : tree.x + x, tree.water + deep];
 }
-const count = key => (save.lit[key] || '').split('').filter(c => c === '1').length;
+/* the lights and songs of both girls together, whoever's phone this is */
+const either = (a, b) => { if (!b || a === b) return a; let s = ''; for (let i = 0; i < max(a.length, b.length); i++) s += a[i] === '1' || b[i] === '1' ? '1' : '0'; return s; };
+const litOf = key => GIRLS.reduce((a, w) => either(a, shared[w].lit[key] || ''), save.lit[key] || '');
+const doneBy = (who, id) => [who + ':' + id, who + ':' + id + '!', 'duo:' + id].reduce((a, key) => a + max(save.done[key] || 0, ...GIRLS.map(w => shared[w].done[key] || 0)), 0);
+const count = key => litOf(key).split('').filter(c => c === '1').length;
 const NOEL = SONGS.map(s => s.melody.length);
 function sky() {
   g.fillStyle = vgrad(0, tree.water, css(INK), css(mix(INK, VIOLET, .16)), css(mix(INK, VIOLET, .38))); g.fillRect(-OX, 0, FULL, tree.water + 1);
   g.strokeStyle = css(FG, .035); g.lineWidth = 1; g.beginPath(); for (let x = -OX - (-OX % 32); x < FULL; x += 32) { g.moveTo(x + .5, 0); g.lineTo(x + .5, tree.water); } for (let y = .5; y < tree.water; y += 32) { g.moveTo(-OX, y); g.lineTo(FULL, y); } g.stroke();
   SONGS.forEach((s, k) => {                                   // each duet lights a ribbon in the sky
-    const f = count('duo:' + s.id) / NOEL[k]; if (!f) return; const c = [MINT, AQUA, VIOLET, MAUVE][k], y = top + (72 + k * 26) * u;
+    const f = count('duo:' + s.id) / NOEL[k]; if (!f) return; const c = [MINT, AQUA, VIOLET, MAUVE][k % 4], y = top + (72 + (k % 4) * 26 + (k >> 2) * 9) * u;
     for (let i = 0; i < 26; i++) { const x = -OX + i / 25 * FULL, w = FULL / 25 + 1.5, yy = y + sin(i * .42 + T * .35 + k * 1.7) * 17 * u + sin(i * .17 - T * .2) * 12 * u, a = f * (.2 + .1 * sin(i * .8 + T + k)); g.fillStyle = vgrad(yy - 58 * u, yy + 12 * u, css(c, 0), css(c, a), css(c, 0)); g.fillRect(x - w / 2, yy - 58 * u, w, 70 * u); }
   });
   for (let i = 0; i < 46; i++) shape(css(FG, (.25 + .5 * rand(i + 5)) * (.7 + .3 * sin(T * 1.4 + i * 2))), oval(-OX + rand(i) * FULL, rand(i + 90) * tree.water * .82, .7 + rand(i + 20) * 1.1));
@@ -927,12 +1491,12 @@ function surface() {
   for (let k = 0; k < 2; k++) shape(null, c => { for (let x = W * .62; x <= FULL - OX + 10; x += 9) { const yy = y + 2 + k * 6 * u + sin(x * .055 + T * (1.6 - k * .5) + k) * 2.6 * u; x === W * .62 ? c.moveTo(x, yy) : c.lineTo(x, yy); } }, css(mix(MAUVE, FG, .5), .75 - k * .4), 2.2 - k * .7);
 }
 /* the tree dresses up with every song finished: silver string, then gold, then baubles, then bows */
-const finishes = () => save.plays.alice + save.plays.ariel + save.plays.duo;
+const finishes = () => ['alice', 'ariel', 'duo'].reduce((a, w) => a + max(save.plays[w] || 0, ...GIRLS.map(q => shared[q].plays[w] || 0)), 0);
 const bow = (x, y, k, c) => at(x, y, k, 0, () => { shape(css(mix(c, INK, .18)), q => { q.moveTo(0, 0); q.lineTo(-6, 13); q.lineTo(-1, 10); q.lineTo(0, 2); q.lineTo(1, 10); q.lineTo(6, 13); q.closePath(); }); shape(css(c), q => { q.moveTo(0, 0); q.bezierCurveTo(-5, -9, -14, -8, -12, 0); q.bezierCurveTo(-11, 6, -4, 5, 0, 0); q.bezierCurveTo(5, -9, 14, -8, 12, 0); q.bezierCurveTo(11, 6, 4, 5, 0, 0); }); shape(css(mix(c, FG, .5)), oval(0, 0, 2.8)); });
 function garlands(who) {
   const { x, water, h, half } = tree, y0 = water - h, sea2 = who === 'ariel'; g.save(); if (sea2) { g.translate(0, water * 2); g.scale(1, -1); }
   TIERS.forEach(([d, w], k) => {
-    const c = (save.done[who + ':' + SONGS[k].id] || 0) + (save.done['duo:' + SONGS[k].id] || 0); if (!c) return;
+    const c = SONGS.reduce((a, q, i) => i % 4 === k ? a + doneBy(who, q.id) : a, 0); if (!c) return;
     const yb = y0 + (d - .02) * h - 8 * u, wd = half * w * .8, n = 5 - (k > 1), deep = (11 + 2 * min(c, 4)) * u, p = i => [x + lerp(-wd, wd, i / n), yb + 8 * sin(i / n * PI) * u];
     const metal = c > 1 ? GOLD : mix(MAGNESIUM, FG, .5), lit = sea2 ? [mix(MAUVE, FG, .5), AQUA, FG] : [FIRE, TANGERINE, AQUA];
     for (let i = 0; i < n; i++) {
@@ -952,7 +1516,7 @@ function parcels() {                                          // one more parcel
 let newly = null, litStamp = 0;                                            // bulbs waiting to be switched on
 function bulbs(group) {                                       // no group: strings and bulbs; 0 to 2: one third of the glow
   for (const who of ['alice', 'ariel']) SONGS.forEach((s, k) => {
-    const v = s.melody, lit = save.lit[who + ':' + s.id] || '', n = v.length, turns = k ? 2 : 3, on = i => lit[i] === '1' && !(newly && newly.has(who + k + '.' + i));
+    const v = s.melody, lit = litOf(who + ':' + s.id), n = v.length, turns = k ? 2 : 3; if (k > 3 && !lit.includes('1')) return; const on = i => lit[i] === '1' && !(newly && newly.has(who + k + '.' + i));
     if (group === undefined) { g.lineWidth = 1; g.strokeStyle = css(FG, .16); g.beginPath(); for (let i = 0; i < n; i++) { const p = bulbAt(who, k, i, n); i && floor(i / n * turns) === floor((i - 1) / n * turns) ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); }
     for (let i = 0; i < n; i++) {
       const p = bulbAt(who, k, i, n), c = NOTE_COLOURS[v[i].deg];
@@ -971,15 +1535,36 @@ function layer(name, draw) {
   g.drawImage(l.c, -OX, 0, FULL, H);
 }
 const ornSpot = o => [tree.x + o.x * tree.half, tree.water + o.y * tree.h];
-let rising = null;                                            // a decoration on its way up a grade: { i, k, turned }
+let rising = null;                                            // a decoration on its way up a grade: { n, k, turned }
+/* The fewer a tree holds, the bigger each one hangs, on one smooth curve: a tree with four looks as dressed as a tree with twenty. */
+const sizeOf = c => 1.05 * Math.pow(1 + c, -.22), crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
+/* Resonance. Two decorations of a kind are two bells tuned to the same note: once both hang, on either tree, they pull each other into step
+   (phase locking: the gap between them closes exponentially, faster the more of them there are), swing wider, shine together and hold a standing wave of light between them. */
+const PENTA = [0, 2, 4, 7, 9], pitchOf = id => 67 + PENTA[id % 5] + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
+function circles() { const m = {}; for (const o of forest()) (m[o.id] = m[o.id] || []).push(o); return m; }
 function ornaments() {
-  save.orn.forEach((o, i) => { if (rising && rising.i === i) return; const p = ornSpot(o); ornament(o.id, p[0], p[1], .74 * u, sin(T * 1.5 + i) * .08, o.g); });
-  if (rising && save.orn[rising.i]) { const o = save.orn[rising.i], p = ornSpot(o), k = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * k) * u, .7 * k); ornament(o.id, p[0], p[1], (.74 + 1.1 * k) * u, sin(rising.k * 9) * .16 * k, rising.turned ? o.g : o.g - 1); }
+  const all = forest(), size = crowd(), k = { alice: sizeOf(size.alice) * u, ariel: sizeOf(size.ariel) * u }, sets = circles();
+  for (const id in sets) {
+    const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[id], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * PENTA[id % 5])); L.together = together; L.beat = beat; L.hot = hot;
+    for (let i = 1; i < n; i++) {
+      const a = ornSpot(set[i - 1]), b = ornSpot(set[i]), d = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, waves = 2 + id % 4, amp = (5 + 11 * hot) * u * cos(T * 7) * together; g.lineCap = 'round';
+      for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 26; j++) { const f = j / 26, v = way * sin(f * PI * waves) * amp, x = lerp(a[0], b[0], f) + nx * v, y = lerp(a[1], b[1], f) + ny * v; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c, FG, .5), (.2 + .25 * beat + .5 * hot) * together), (1.4 + 1.8 * hot) * u);
+    }
+    set.forEach(o => { const p = ornSpot(o); shine(c, p[0], p[1], (30 + 16 * beat + 34 * hot) * u, (.16 + .3 * beat + .4 * hot) * together); });
+  }
+  all.forEach((o, i) => {
+    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * PENTA[o.id % 5])) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
+    ornament(o.id, p[0], p[1], k[o.w] * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway, o.g, o.s);
+  });
+  const o = rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
 }
-function place(id, x, y) {                                   // clamp to the branches, on the nearest side
-  let v = (y - tree.water) / tree.h; const both = id > 7, below = both ? v > 0 : id > 3; v = below ? clamp(v, .1, .86) : clamp(v, -.86, -.1);
-  const half = envelope(1 - abs(v)) / tree.half * .86, clear = v > 0 && v * tree.h < 66 * u ? (spots.alice()[0] + 76 * u - tree.x) / tree.half : -half; return { id, x: clamp((x - tree.x) / tree.half, max(-half, clear), half), y: v };   // never behind Alice's button
+function ring(o) { const n = (circles()[o.id] || []).length; rung[o.id] = T; sound.chime(pitchOf(o.id), n, o.s); }
+/* a place on the branches. where: 'alice' above the water, 'ariel' below, 'both' on the side it is let go */
+function place(where, x, y) {
+  let v = (y - tree.water) / tree.h; const below = where === 'both' ? v > 0 : where === 'ariel'; v = below ? clamp(v, .1, .86) : clamp(v, -.86, -.1);
+  const half = envelope(1 - abs(v)) / tree.half * .86, clear = v > 0 && v * tree.h < 66 * u ? (spots.alice()[0] + 76 * u - tree.x) / tree.half : -half; return { x: clamp((x - tree.x) / tree.half, max(-half, clear), half), y: v, w: below ? 'ariel' : 'alice' };   // never behind Alice's button
 }
+const roams = o => o.id === STAR || /^duo:/.test(o.of || '') ? 'both' : o.w;
 const cat64 = () => sprite('cat', 128, 96, () => g.drawImage(mark, -64, -48, 128, 96));   // the house mark, untouched: 4 to 3
 function topper(k = 1, a = 1) {
   const y = tree.water - tree.h - 15 * u, s = 40 * u * k, all = 1 - Math.exp(-finishes() / 7);
@@ -1003,38 +1588,93 @@ function girls(o = {}) {
   shine(MAUVE, b[0], b[1], 105 * u, .34); at(b[0], b[1] + sin(T * 1.3) * 4 * u - hop('ariel'), .74 * u, 0, () => drawAriel({ t: T + 4, look: -.8, mood: o.joy ? 'joy' : '', style: o.style && o.joy === 'ariel' ? o.style : save.style.ariel, seed: .7 }));
 }
 
+/* ---------- presents ---------- */
+const KIN = { alice: [0, 1, 2, 3, 13, 14, 15, 16, 17], ariel: [4, 5, 6, 7, 18, 19, 20, 21, 22], both: [8, 9, 10, 11, 23, 24, 25, 26, 27] }, RARE = { 13: 1, 14: 1, 15: 2, 16: 1, 17: 2, 18: 1, 19: 1, 20: 2, 21: 2, 22: 2, 23: 1, 24: 1, 25: 1, 26: 2, 27: 2 }, SCARCE = [1, .45, .18];
+/* how much a song was worth, 0 to 1: how well it went, times how hard it was. An easy song is worth nothing here, however well it goes. */
+const meritOf = (caught, base) => caught * caught * base / (1 + base);
+const baseOf = (plays, k, over) => (.55 * Math.log2(1 + plays / 3) + .3 * Math.sqrt(k)) * (over ? 1.5 : 1) + (over ? 1.2 : 0);
+/* Shiny ones: about four in a whole playthrough, the handful a Pokémon player meets. A whole playthrough here is ten days of twenty minutes, about
+   120 songs, one in three in the other world. The chance is that handful shared out over all the merit those songs add up to; it is not picked by hand. */
+const WHOLE = { songs: 120, wanted: 4, caught: .85, presents: .6 }, SHINY = WHOLE.wanted / Array.from({ length: WHOLE.songs }, (_, i) => WHOLE.presents * meritOf(WHOLE.caught, baseOf(i, i % SONGS.length, i % 3 === 2))).reduce((a, b) => a + b, 0);
+function pick(who, over, merit, luck = Math.random) {         // which kind is in the box: the rarer ones for the harder songs, new ones before doubles
+  const from = [...(who === 'duo' ? KIN.alice.concat(KIN.ariel) : KIN[over ? other(who) : who]), ...KIN.both], have = {}; for (const o of [...save.orn, ...save.gifts]) have[o.id] = (have[o.id] || 0) + 1;
+  const w = from.map(id => Math.pow(SCARCE[RARE[id] || 0], 1 - .85 * merit) * Math.pow(.55, have[id] || 0)); let r = luck() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < from.length; i++) if ((r -= w[i]) <= 0) return from[i]; return from[from.length - 1];
+}
+
 /* ---------- scenes ---------- */
 let scene = {}, veil = 0, savedAt = -9, owed = false;         // owed: a decoration was hung and the word "saved" is still to come
 const go = s => { scene = s; veil = 1; pressed = null; fingers.clear(); if (s.enter) s.enter(); };
+const mayPlay = who => who === 'duo' || !mine() || mine() === who;
 const hung = () => { owed = true; kept.stamp = -9; store(true); };
 const visit = s => { save.where = s.name === 'songs' ? 'songs:' + s.who : 'home'; store(true); go(s); };
 /* back to exactly where they were: the same song, the same present, the same screen */
 function whereLeft() {
-  const r = save.run, p = save.gifts[0]; if (r && SONGS[r.song] && r.res && r.res.length === (r.who === 'duo' ? 2 : 1)) return Play(r.who, r.song, r);
+  if (!save.me && line !== 'off') return Who();
+  const r = save.run, p = save.gifts[0]; if (r && SONGS[r.song] && r.res && r.res.length === (r.who === 'duo' ? 2 : 1)) return Play(r.who, r.song, r, r.over);
   if (p) return Lights(p.who, p.k, [], { waiting: true });
-  const m = /^songs:(alice|ariel|duo)$/.exec(save.where || ''); return m ? Songs(m[1]) : Home();
+  const m = /^songs:(alice|ariel|duo)$/.exec(save.where || ''); return m && mayPlay(m[1]) ? Songs(m[1]) : Home();
 }
 
+/* who holds this phone: asked once. Each girl gives her own word, so only she plays as herself, on any phone */
+const Who = () => {
+  let asked = '', told = '', wait = false; const box2 = document.getElementById('word'), field = box2.querySelector && box2.querySelector('input'), knob = box2.querySelector && box2.querySelector('button');
+  const shut = () => { box2.hidden = true; if (field) { field.value = ''; field.blur(); } }, open = who => { asked = who; told = ''; box2.hidden = false; if (field) { field.placeholder = SAY.word; field.setAttribute('aria-label', SAY.word); knob.textContent = SAY.go; field.focus(); } };
+  const enter = () => { shut(); sound.grow(); litStamp++; go(whereLeft()); };
+  const self = {
+    name: 'who', get asked() { return asked; }, get told() { return told; }, open,
+    async give(word) { if (wait || !word.trim()) return; wait = true; told = ''; try { const r = await join(word); if (r.role) { if (scene === self) enter(); } else told = r.wait ? SAY.wait : SAY.no; } catch (e) { told = SAY.off; } wait = false; },
+    look() { save.me = 'guest'; store(true); enter(); },
+    draw() {
+      homeScene(); g.fillStyle = css(INK, asked ? .72 : .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + 33 * u, 40 * u);
+      const y = top + (bottom - top) * (asked ? .24 : .44);
+      if (!asked) {
+        g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, W / 2, y - 118 * u);
+        GIRLS.forEach((w, i) => { const x = W * (i ? .72 : .28), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); open(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => open(w)); });
+        pill('look', W / 2, bottom - 70 * u, SAY.look, MAGNESIUM, () => self.look(), 0);
+      } else {
+        shine(TINT[asked], W / 2, y, 110 * u, .5); at(W / 2, y, .8 * u, 0, () => (asked === 'ariel' ? drawAriel : drawAlice)({ t: T, mood: 'joy', style: save.style[asked] })); roundButton('back', 32 * u, top + 32 * u, 22 * u, 'back', () => { asked = told = ''; shut(); });
+        if (told || wait) { g.font = `600 ${15 * u}px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(wait ? MINT : mix(TANGERINE, FG, .4), wait ? .5 + .5 * abs(sin(T * 4)) : 1); g.fillText(wait ? '· · ·' : told, W / 2, H * .38 + 148); }
+      }
+      soundButton();
+    },
+  };
+  return self;
+};
+
+/* the score of each girl, counting up, a crown for whoever leads */
+const shown = { alice: -1, ariel: -1 }, spell = n => String(floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
+function board(y) {
+  const now = { alice: score('alice'), ariel: score('ariel') }, lead = now.alice === now.ariel ? '' : now.alice > now.ariel ? 'alice' : 'ariel';
+  GIRLS.forEach((w, i) => {
+    if (shown[w] < 0 || shown[w] > now[w]) shown[w] = now[w]; const gap = now[w] - shown[w]; if (gap > 0) shown[w] = min(now[w], shown[w] + max(1, gap * .06)); const x = i ? W - 14 * u : 14 * u, c = TINT[w], me = mine() === w, bump = gap > 1 ? 1 + .06 * abs(sin(T * 20)) : 1;
+    g.textAlign = i ? 'right' : 'left'; g.textBaseline = 'middle'; g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(c, FG, .3)); g.fillText(NAMES[w].toUpperCase(), x, y);
+    g.font = `700 ${19 * u * bump}px ${MONO}`; g.fillStyle = css(me ? FG : mix(FG, INK, .25)); g.fillText(spell(shown[w]), x, y + 17 * u);
+    if (lead === w) at(i ? x - g.measureText(spell(shown[w])).width - 14 * u : x + g.measureText(spell(shown[w])).width + 14 * u, y + 16 * u, .62 * u, sin(T * 2) * .08, () => { shine(GOLD, 0, 0, 30, .5); shape(css(GOLD), poly([[-12, 8], [-15, -8], [-7, -1], [0, -13], [7, -1], [15, -8], [12, 8]])); });
+  });
+}
+let whisper = { text: '', t: -9 }; const tell = text => { whisper = { text, t: T }; };
 const Home = () => {
-  let held = -1;
+  let held = '', moved = 0; const own = n => save.orn.find(o => o.n === n);
   return {
     name: 'home',
-    over(p) { let best = -1, near = 22 * u; save.orn.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= near) { near = d; best = i; } }); return best; },
-    down(p) { held = this.over(p); if (held >= 0) sound.tap(); },
-    move(p) { if (held >= 0) { const o = save.orn[held]; Object.assign(o, place(o.id, p.x, p.y)); store(); } },
-    up() { if (held >= 0) { sound.hang(); hung(); held = -1; } },
-    get held() { return held; },
+    over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; },
+    down(p) { const o = forest()[this.over(p)]; moved = 0; held = o ? o.n : ''; if (o) ring(o); },
+    move(p) { const o = held && own(held); if (o) { Object.assign(o, place(roams(o), p.x, p.y), { t: Date.now() }); moved++; store(); } },
+    up() { const o = held && own(held); if (o && moved) { sound.hang(); hung(); sync(true); } held = ''; },
+    get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
-      homeScene(); title('Arilice', top + 33 * u, 40 * u); girls();
-      const a = spots.alice(), b = spots.ariel();
-      hit(a[0], a[1], 110 * u, 150 * u, () => { sound.tap(); visit(Songs('alice')); }, 'alice'); hit(b[0], b[1], 110 * u, 170 * u, () => { sound.tap(); visit(Songs('ariel')); }, 'ariel');
-      pill('alice', a[0] + 6 * u, tree.water + 27 * u, 'ALICE', TANGERINE, () => visit(Songs('alice')));
-      pill('ariel', b[0] - 6 * u, min(b[1] + 96 * u, bottom - 30 * u), 'ARIEL', MAUVE, () => visit(Songs('ariel')));
+      homeScene(); title('Arilice', top + 33 * u, 40 * u); girls(); if (line !== 'off') board(top + 70 * u);
+      const a = spots.alice(), b = spots.ariel(), visitTo = w => () => { sound.tap(); if (mayPlay(w)) visit(Songs(w)); else { tell(SAY.plays(NAMES[w])); forest().forEach(o => { if (o.w === w) rung[o.id] = T; }); sound.chime(w === 'alice' ? 67 : 72, 3); } };
+      hit(a[0], a[1], 110 * u, 150 * u, visitTo('alice'), 'alice'); hit(b[0], b[1], 110 * u, 170 * u, visitTo('ariel'), 'ariel');
+      pill('alice', a[0] + 6 * u, tree.water + 27 * u, 'ALICE', mayPlay('alice') ? TANGERINE : mix(TANGERINE, INK, .45), visitTo('alice'), mayPlay('alice') ? 1 : 0);
+      pill('ariel', b[0] - 6 * u, min(b[1] + 96 * u, bottom - 30 * u), 'ARIEL', mayPlay('ariel') ? MAUVE : mix(MAUVE, INK, .45), visitTo('ariel'), mayPlay('ariel') ? 1 : 0);
       const dx = 62 * u, dy = bottom - 78 * u; hit(dx, dy, 110 * u, 120 * u, () => { sound.tap(); visit(Songs('duo')); }, 'duo');
       at(dx, dy, pressed === 'duo' ? .93 : 1, 0, () => twoFaces(0, 0, 40 * u));
       pill('duo', dx, dy + 44 * u, DUO, MINT, () => visit(Songs('duo')), 0);
-      g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2); g.fillStyle = css(MUTED, 1 - told); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
-      if (told) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
+      if (!mine() && line !== 'off') roundButton('whose', W - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => { save.me = ''; store(true); go(Who()); });
+      g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2), said = clamp((3.4 - (T - whisper.t)) * 2); g.fillStyle = css(MUTED, 1 - max(told, said)); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
+      if (said) { g.font = `600 ${14 * u}px ${DISPLAY}`; g.textAlign = 'center'; const w = g.measureText(whisper.text).width + 28 * u; shape(css(INK, .86 * said), box(W / 2 - w / 2, tree.water - 17 * u, w, 34 * u, 17 * u), css(MINT, said), 1.5); g.textBaseline = 'middle'; g.fillStyle = css(FG, said); g.fillText(whisper.text, W / 2, tree.water + 1); }
+      if (told && !said) { g.font = `700 ${10.5 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
       soundButton();
     },
   };
@@ -1048,66 +1688,87 @@ function twoFaces(x, y, r) {
   shape(null, oval(x, y, r), css(MINT), 3 * u);
 }
 
-const Songs = who => ({
-  name: 'songs', who,
-  draw() {
-    const duo = who === 'duo', c = duo ? MINT : who === 'alice' ? TANGERINE : MAUVE;
-    if (duo) { wonder(0, H / 2, T * 40); sea(H / 2, H, T * 40); } else (who === 'alice' ? wonder : sea)(0, H, T * 46);
+const PAGES = Math.ceil(SONGS.length / 4); let leaf = { alice: 0, ariel: 0, duo: 0 };
+const crossed = who => who !== 'duo' && !!save.over;          // in the other girl's world
+const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q = clamp(leaf[who] + d, 0, PAGES - 1); if (q !== leaf[who]) { slide = q > leaf[who] ? 1 : -1; leaf[who] = q; sound.tap(); } }; return {
+  name: 'songs', who, turnTo, get page() { return leaf[who]; },
+  down(p) { from = p; }, up(p) { if (from && abs(p.x - from.x) > 40 * u) turnTo(p.x < from.x ? 1 : -1); from = null; },
+  draw(dt) {
+    slide *= Math.exp(-dt * 11); const over = crossed(who), duo = who === 'duo', c = duo ? MINT : who === 'alice' ? TANGERINE : MAUVE;
+    if (duo) { wonder(0, H / 2, T * 40); sea(H / 2, H, T * 40); } else { const land = (who === 'alice') !== over, lvl = levelOf(who); if (land) { wonder(0, H, T * 46); wonderMore(0, H, T * 46, lvl); } else { sea(0, H, T * 46); seaMore(0, H, T * 46, lvl); } }
     const rows = 2, gap = 11 * u, h = min(132 * u, (bottom - top) * .215), y0 = bottom - 14 * u - rows * h - gap, w = (W - 32 * u - gap) / 2, cy = lerp(top + 40 * u, y0, .52), k = min(1.28 * u, (y0 - top - 40 * u) / 196);
     if (duo) { [[W * .3, 'alice', drawAlice], [W * .7, 'ariel', drawAriel]].forEach(([x, n, f]) => { shine(n === 'alice' ? TANGERINE : MAUVE, x, cy, 120 * u, .4); at(x, cy + sin(T * 1.6 + x) * 5, k * .92, 0, () => f({ t: T, style: save.style[n], look: n === 'alice' ? .8 : -.8, mood: 'joy' })); }); }
     else {
-      shine(c, W * .44, cy, 160 * u, .42); at(W * .44, cy + sin(T * 1.6) * 5, k, 0, () => (who === 'alice' ? drawAlice : drawAriel)({ t: T, fall: who === 'alice' ? .55 + .2 * sin(T * 1.6) : 0, style: save.style[who] }));
-      const st = save.style[who], hats = 1 + min(4, SONGS.filter(s => save.done[who + ':' + s.id]).length), bx = W - 40 * u, step = min(66 * u, (y0 - top - 70 * u) / 3), by = top + 92 * u;
+      shine(c, W * .44, cy, 160 * u, .42); at(W * .44, cy + sin(T * 1.6) * 5, k, 0, () => { (who === 'alice' ? drawAlice : drawAriel)({ t: T, fall: who === 'alice' ? .55 + .2 * sin(T * 1.6) : 0, style: save.style[who] }); if (over) crossing(who); });
+      const st = save.style[who], hats = 1 + (save.me === 'all' ? 4 : min(4, SONGS.filter(s => save.done[who + ':' + s.id]).length)), bx = W - 40 * u, step = min(66 * u, (y0 - top - 70 * u) / 3), by = top + 92 * u;
       const dress = (key, n) => () => { st[key] = (st[key] + 1) % n; store(true); burst(W * .44, cy - 50 * k, c, 10); };
       if (hats > 1) roundButton('hat', bx, by, 26 * u, () => at(-2, 48, .52, 0, () => hat('santa', 0)), dress('hat', hats), { colour: c });
       roundButton('hair', bx, by + step, 26 * u, () => { shape(css(FG, .3), oval(0, 3, 8.5, 9)); shape(css(HAIRS[who][st.hair]), c2 => { c2.moveTo(-9, 11); c2.bezierCurveTo(-15, -14, 15, -14, 9, 11); c2.quadraticCurveTo(12, -3, 0, -3); c2.quadraticCurveTo(-12, -3, -9, 11); }, css(FG, .7), 1.4); }, dress('hair', 4), { colour: c });
       roundButton('skin', bx, by + step * 2, 26 * u, () => { shape(css(SKINS[st.skin]), oval(0, 0, 11), css(FG, .7), 1.4); shape(null, c2 => { c2.arc(0, 1, 5, .4, PI - .4); }, css(INK), 1.8); [-3.6, 3.6].forEach(x => shape(css(INK), oval(x, -2.6, 1.3))); }, dress('skin', 4), { colour: c });
     }
     SONGS.forEach((s, i) => {
-      const x = 16 * u + (i % 2) * (w + gap), y = y0 + (i >> 1) * (h + gap), id = 's' + i, key = who + ':' + s.id, lit = save.lit[key] || ''; hit(x + w / 2, y + h / 2, w, h, () => { sound.tap(); go(Play(who, i)); }, id);
+      if (i >> 2 !== leaf[who]) return; const j4 = i % 4, x = 16 * u + (j4 % 2) * (w + gap) + slide * W, y = y0 + (j4 >> 1) * (h + gap), id = 's' + i, key = who + ':' + s.id, lit = save.lit[key] || ''; if (abs(slide) < .3) hit(x + w / 2, y + h / 2, w, h, () => { sound.tap(); go(Play(who, i, null, over)); }, id);
       at(x + w / 2, y + h / 2, pressed === id ? .95 : 1, 0, () => {
-        shape(css(mix(INK, c, .1), .9), box(-w / 2, -h / 2, w, h, 18 * u), css(c, .5), 1.5);
-        const own = save.orn.find(o => o.id === presentFor(who, i)); ornament(own ? own.id : s.icon, -w / 2 + 34 * u, -h / 2 + 34 * u, (own ? .8 : .92) * u, sin(T * 1.4 + i) * .1, own ? own.g : 1);
-        for (let q = 0; q <= i; q++) at(-w / 2 + (66 + q * 14) * u, -h / 2 + 22 * u, .2 * u, 0, () => stamp(sprite('orn11', 64, 64, ORNAMENTS[11]), 0, 0, 1.1));
-        at(w / 2 - 27 * u, -h / 2 + 30 * u, .78 * u, 0, () => { shape(css(c), oval(0, 0, 20)); at(1, 0, .8, 0, () => shape(css(INK), ICONS.play, css(INK), 3)); });
+        shape(css(mix(INK, c, .1), .9), box(-w / 2, -h / 2, w, h, 18 * u), css(over ? TINT[other(who)] : c, over ? .9 : .5), over ? 2.4 : 1.5);
+        const own = save.orn.find(o => o.of === key + (over ? '!' : '') && o.id !== STAR); ornament(own ? own.id : s.icon, -w / 2 + 30 * u, -h / 2 + 30 * u, (own ? .7 : .8) * u, sin(T * 1.4 + i) * .1, own ? own.g : 1, own && own.s);
+        at(w / 2 - 25 * u, -h / 2 + 27 * u, .7 * u, 0, () => { shape(css(c), oval(0, 0, 20)); at(1, 0, .8, 0, () => shape(css(INK), ICONS.play, css(INK), 3)); });
+        const best = save.best[key + (over ? '!' : '')]; if (best) { g.font = `700 ${11 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(mix(c, FG, .45)); g.fillText(spell(best), 4 * u, -h / 2 + 27 * u); }
+        // its name, as large as it fits
+        const name = s.name[FR ? 1 : 0]; let size = 14.5 * u; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${size}px ${DISPLAY}`; size *= min(1, (w - 18 * u) / g.measureText(name).width); g.font = `600 ${size}px ${DISPLAY}`; g.fillStyle = css(FG); g.fillText(name, 0, -h / 2 + 60 * u);
         // the tune itself, drawn: left to right is time, up is pitch; caught notes are in colour
-        const v = s.melody, gx = w - 26 * u, gh = h * .36, yb = h / 2 - 15 * u; g.lineWidth = 1.2; g.strokeStyle = css(FG, .14); g.beginPath(); v.forEach((n, j) => { const px = -gx / 2 + (n.t - LEAD) / (s.end - LEAD) * gx, py = yb - n.p * gh; j ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
-        v.forEach((n, j) => { const px = -gx / 2 + (n.t - LEAD) / (s.end - LEAD) * gx, py = yb - n.p * gh, on = lit[j] === '1'; shape(on ? css(mix(NOTE_COLOURS[n.deg], FG, .2)) : css(FG, .34), oval(px, py, (on ? 2.5 : 1.5) * u)); });
+        const v = s.melody, gx = w - 26 * u, gh = h * .28, yb = h / 2 - 13 * u; g.lineWidth = 1.2; g.strokeStyle = css(FG, .14); g.beginPath(); v.forEach((n, j) => { const px = -gx / 2 + (n.t - LEAD) / (s.end - LEAD) * gx, py = yb - n.p * gh; j ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+        v.forEach((n, j) => { const px = -gx / 2 + (n.t - LEAD) / (s.end - LEAD) * gx, py = yb - n.p * gh, on = lit[j] === '1'; shape(on ? css(mix(NOTE_COLOURS[n.deg], FG, .2)) : css(FG, .34), oval(px, py, (on ? 2.3 : 1.3) * u)); });
       });
     });
-    g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(mix(c, FG, .35)); g.fillText(LEVEL + (save.plays[who] + 1), W / 2, top + 33 * u);
+    // which page, and the way to the next
+    const py = y0 - 20 * u; for (let q = 0; q < PAGES; q++) shape(css(q === leaf[who] ? c : FG, q === leaf[who] ? 1 : .3), oval(W / 2 + (q - (PAGES - 1) / 2) * 16 * u, py, (q === leaf[who] ? 4.6 : 3.2) * u));
+    for (const d of [-1, 1]) if (leaf[who] + d >= 0 && leaf[who] + d < PAGES) roundButton(d < 0 ? 'less' : 'more', W / 2 + d * 74 * u, py, 17 * u, () => { g.lineCap = g.lineJoin = 'round'; shape(null, c2 => { c2.moveTo(-d * 4, -8); c2.lineTo(d * 5, 0); c2.lineTo(-d * 4, 8); }, css(FG), 3.4); }, () => turnTo(d), { colour: c });
+    g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(mix(c, FG, .35)); g.fillText(LEVEL + (save.plays[who] + 1), W / 2, top + 26 * u);
+    if (!duo) {                                               // her own world, or the other girl's: far harder, and the best presents come from there
+      const tw = 96 * u, ty = top + 56 * u; [[false, who], [true, other(who)]].forEach(([o2, w2], i) => { const x = W / 2 + (i ? 1 : -1) * tw / 2, on = over === o2, id = o2 ? 'theirs' : 'ours', label = w2 === 'alice' ? SAY.land : SAY.sea; hit(x, ty, tw, 40 * u, () => { save.over = o2; store(true); sound.tap(); burst(x, ty, TINT[w2], 8); }, id); shape(css(on ? TINT[w2] : INK, on ? 1 : .6), box(x - tw / 2 + 2, ty - 14 * u, tw - 4, 28 * u, 14 * u), css(TINT[w2]), 1.5); let fs = 10 * u; g.font = `700 ${fs}px ${MONO}`; fs *= min(1, (tw - 16 * u) / g.measureText(label).width); g.font = `700 ${fs}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(on ? INK : TINT[w2]); g.fillText(label, x, ty + .5); });
+      if (over) for (let i = 0; i < 3; i++) shape(css(GOLD), star(W / 2 + (i - 1) * 15 * u, ty + 27 * u, 6 * u, 2.6 * u, 5, sin(T * 3 + i) * .2));
+    }
     roundButton('back', 32 * u, top + 32 * u, 22 * u, 'back', () => visit(Home())); soundButton();
   },
-});
+}; };
+const levelOf = who => 2 * Math.log2(1 + (save.plays[who] || 0));       // how rich the scenery is: every song finished adds to it, a little less each time
 
 /* ---------- playing ---------- */
-const Play = (who, songIndex, saved) => {
-  const song = SONGS[songIndex], duo = who === 'duo';
+const Play = (who, songIndex, saved, over = false) => {
+  const song = SONGS[songIndex], duo = who === 'duo', land = duo || (who === 'alice') !== !!over, songKey = who + ':' + song.id + (over ? '!' : ''), lvl = levelOf(who), rival = mine() ? other(mine()) : '';
   const lane = (girl, notes, dir) => ({ girl, notes, dir, res: notes.map(() => 0), i: 0, x: .5, to: .5, lean: 0, power: -9, joy: 0, oops: 0, bump: 0, moved: 0 });
   const lanes = duo ? [lane('alice', song.melody, 1), lane('ariel', song.harmony, -1)] : [lane(who, song.melody, who === 'alice' ? 1 : -1)];
   /* harder and harder, and never lost. `base` climbs with every song this player has finished and with the carol itself, always a
      little more and never up to a wall. During the song `heat` rises with the song and with each catch in a row, and sinks when notes
      get away, so there is always a next step up and never a wall. Heat makes the carol run faster, the catch narrower, the leaps wider,
      the notes sway and the grumpy ones crowd in. */
-  const plays = save.plays[who] || 0, base = .55 * Math.log2(1 + plays / 3) + songIndex * .16;
-  const run = { t: 0, beat: -1, hold: 0, paused: false, ended: 0, stamp: 0, heat: base, streak: 0, miss: 0 };
+  const plays = save.plays[who] || 0, base = baseOf(plays, songIndex, over), pays = over ? 3 * (1 + base) / (1 + baseOf(plays, songIndex, false)) : 1;   // the other world: triple, times how much harder it is
+ 
+  const run = { t: 0, beat: -1, hold: 0, paused: false, ended: 0, stamp: 0, heat: base, streak: 0, miss: 0, score: 0, last: 0, mighty: -9, used: 0, burst: -9 };
   const goal = () => (base + .55 * clamp((run.t - LEAD) / (song.end - LEAD)) + .35 * (1 - Math.exp(-run.streak / 24))) * (1 - .55 * run.miss);
   const pace = () => 1 + .3 * run.heat;                       // times the carol's own tempo
   const spot = n => clamp(.5 + (n.p - .5) * (1 - .24 * Math.exp(-1.4 * run.heat)) + sin(run.t * 1.1 + n.t * .9) * .07 * run.heat * run.heat / (1 + run.heat), -.04, 1.04);
   const bumps = []; if (!duo) {
-    const gap = 3 + 3 / (base + .001), v = lanes[0].notes; let next = LEAD + 8;
+    const gap = (3 + 3 / (base + .001)) / (over ? 2 : 1), v = lanes[0].notes; let next = LEAD + 8;
     v.forEach((n, i) => { const q = v[i + 1]; if (!q || n.d < 1 || n.t < next) return; next = n.t + gap; bumps.push(n.d >= 1.5 ? { t: n.t + n.d * .5, p: (n.p + q.p) / 2 } : { t: q.t, p: q.p + (q.p > .5 ? -.32 : .32) }); });   // in the way on a long note, beside the path on a short one
   }
   const drift = b => b.p + sin(run.t * .8 + b.t * 2) * .05 * run.heat;
-  if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; if (saved.power) l.power = saved.power[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
+  const current = () => over ? .16 * (1 - Math.exp(-run.heat / 2)) * sin(run.t * .37) + .06 * sin(run.t * .91) : 0;   // the other world pulls sideways: she has to lean against it
+  /* the power: it fills with every catch, more for a fast one and more in a long run of them, so only playing well fills it. A full charge is
+     what a whole page of songs brings (four, of average length), caught without a single miss, at the level she is at now. */
+  const gain = streak => pace() * (1 - Math.exp(-streak / 24)), notes = SONGS.reduce((a, q) => a + q.melody.length, 0) / SONGS.length * lanes.length;
+  const need = (() => { let e = 0; for (let i = 1; i <= notes; i++) e += (1 + .3 * (base + .55 * i / notes + .35 * (1 - Math.exp(-i / 24)))) * (1 - Math.exp(-i / 24)); return e * 4; })();
+  const mighty = () => run.t < run.mighty, ready = () => save.me === 'all' || (save.charge[who] || 0) >= 1;
+  const unleash = () => { if (!ready() || mighty() || run.paused || run.ended) return; save.charge[who] = 0; run.mighty = run.t + 16; run.used++; run.burst = T; sound.power(48 + song.chordAt(max(run.t, LEAD))[0] + song.shift + 12); burst(X(lanes[0].x), home(lanes[0]), TINT[who], 40, 2); keep(); };
+  if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.score = saved.score || 0; run.mighty = saved.mighty || -9; run.used = saved.used || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; if (saved.power) l.power = saved.power[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
   const margin = () => 58 * u, X = p => lerp(margin(), W - margin(), p), P = x => clamp((x - margin()) / (W - margin() * 2), -.06, 1.06);
   const home = l => duo ? (l.dir > 0 ? top + 92 * u : bottom - 92 * u) : l.dir > 0 ? top + (bottom - top) * .3 : bottom - (bottom - top) * .27;
   const speed = l => duo ? (H / 2 - 92 * u) / 2.1 : (l.dir > 0 ? H - home(l) : home(l)) / 2.7;       // px per second
-  const range = l => (run.t < l.power ? 150 : 41 / (1 + .6 * run.heat)) * u;
-  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), power: lanes.map(l => l.power), heat: run.heat, streak: run.streak, miss: run.miss }; store(); };
+  const range = l => mighty() ? W * 2 : (run.t < l.power ? 150 : 41 / (1 + .6 * run.heat)) * u;
+  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), power: lanes.map(l => l.power), heat: run.heat, streak: run.streak, miss: run.miss, score: run.score, mighty: run.mighty, used: run.used, over: !!over }; store(); };
   const pause = () => { if (run.paused || run.ended) return; run.paused = true; keep(); };
   const resume = () => { run.paused = false; run.hold = 1.5; run.t = max(0, run.t - 1.5); run.beat = floor(run.t); };
-  function sing(l, n) { (l.girl === 'alice' ? sound.alice : sound.ariel)(n.m, duo && l.girl === 'ariel' ? .8 : 1); }
+  function sing(l, n) { (l.girl === 'alice' ? sound.alice : sound.ariel)(n.m, duo && l.girl === 'ariel' ? .8 : 1); if (mighty()) { sound.ariel(n.m + 12, .3); sound.alice(n.m + 7, .22); sound.bass(n.m - 24); } }
   function step(dt) {
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
     run.heat += (goal() - run.heat) * (1 - Math.exp(-dt / 1.5)); run.t += dt * pace() / song.spb; const beat = floor(run.t); let news = false;
@@ -1117,31 +1778,43 @@ const Play = (who, songIndex, saved) => {
       else if (beat < song.end) { if (inBar === 0) sound.bass(48 + c[0] + song.shift + (c[0] + song.shift < 4 ? 12 : 0)); else sound.chord(c.map(p => 60 + (p + song.shift + 24) % 12)); if (song.bells) sound.bells(inBar % 2 ? .6 : 1); }
     }
     lanes.forEach(l => {
-      const k = 1 - Math.exp(-dt * 17), before = l.x; l.x += (l.to - l.x) * k; l.lean = lerp(l.lean, clamp((l.x - before) / max(dt, .001) * .5, -.5, .5), .2); l.joy -= dt; l.oops -= dt;
+      const k = 1 - Math.exp(-dt * 17), before = l.x; l.x += (clamp(l.to + current(), -.04, 1.04) - l.x) * k; l.lean = lerp(l.lean, clamp((l.x - before) / max(dt, .001) * .5, -.5, .5), .2); l.joy -= dt; l.oops -= dt;
       const late = .15 / (1 + .5 * run.heat) * pace() / song.spb;                            // a little forgiveness
       for (let i = l.i; i < l.notes.length; i++) {
         const n = l.notes[i]; if (n.t > run.t) break; if (l.res[i]) { if (i === l.i) l.i++; continue; }
         if (abs(X(spot(n)) - X(l.x)) < range(l) && l.oops < .25) {
-          l.res[i] = 1; news = true; run.streak++; run.miss *= .88; sing(l, n); l.joy = .4; burst(X(spot(n)), home(l), NOTE_COLOURS[n.deg], n.gift ? 22 : 8); if (i === l.i) l.i++;
+          l.res[i] = 1; news = true; run.streak++; run.miss *= .88; sing(l, n); run.last = round(10 * pace() * (1 + 2 * (1 - Math.exp(-run.streak / 24))) * pays); run.score += run.last; if (mine()) save.pts += run.last;
+          if (!mighty()) { const had = save.charge[who] || 0; save.charge[who] = min(1, had + gain(run.streak) / need); if (had < 1 && save.charge[who] >= 1) { sound.full(); burst(W - 40 * u, powerY(), GOLD, 24); } } l.joy = .4; burst(X(spot(n)), home(l), NOTE_COLOURS[n.deg], n.gift ? 22 : 8); if (i === l.i) l.i++;
           if (n.gift) { l.power = run.t + 8 / (1 + .3 * run.heat); sound.grow(); }
         } else if (run.t > n.t + late) { l.res[i] = 2; news = true; run.streak >>= 1; run.miss += (1 - run.miss) * .12; if (i === l.i) l.i++; }
       }
-      if (!duo) { const b = bumps[l.bump]; if (b && run.t >= b.t) { l.bump++; if (run.t >= l.power && abs(X(drift(b)) - X(l.x)) < 40 * u) { l.oops = .7; l.to = clamp(l.to + (l.x < drift(b) ? -.16 : .16)); sound.boing(); burst(X(drift(b)), home(l), FG, 6); } } }
+      if (!duo) { const b = bumps[l.bump]; if (b && run.t >= b.t) { l.bump++; if (run.t >= l.power && !mighty() && abs(X(drift(b)) - X(l.x)) < 40 * u) { l.oops = .7; l.to = clamp(l.to + (l.x < drift(b) ? -.16 : .16)); sound.boing(); burst(X(drift(b)), home(l), FG, 6); } } }
     });
     run.stamp += dt; if (news || run.stamp > 1) { run.stamp = 0; keep(); }
     if (run.t > song.end + 1 && !run.ended) finish();
   }
   function finish() {
     run.ended = 1; litStamp++; const fresh2 = [], add = (key, res, side) => { const old = save.lit[key] || ''; let s = ''; res.forEach((r, i) => { const on = r === 1 || old[i] === '1'; if (side && on && old[i] !== '1') fresh2.push(side + songIndex + '.' + i); s += on ? '1' : '0'; }); save.lit[key] = s; };
-    const key = who + ':' + song.id, id = presentFor(who, songIndex), mine = o => o.id === id, richer = () => gradeFor(save.orn.length + save.gifts.length), before = save.orn.findIndex(mine);
-    save.done[key] = (save.done[key] || 0) + 1; save.plays[who]++; save.run = null; save.where = 'home';
+    const key = who + ':' + song.id, first = !save.done[songKey], total = lanes.reduce((a, l) => a + l.res.length, 0), caught = lanes.reduce((a, l) => a + l.res.filter(r => r === 1).length, 0) / total, merit = meritOf(caught, base), mineOf = o => o.of === songKey && o.id !== STAR;
+    const grade = () => min(GRADES, gradeFor(save.orn.length + save.gifts.length) + (over ? 1 : 0) + (run.used ? 1 : 0)), shine2 = () => Math.random() < SHINY * merit ? 1 : 0;
+    const wrap2 = (id, more = {}) => { const s1 = shine2(); save.gifts.push({ n: fresh36(10), id, who, k: songIndex, g: grade(), of: songKey, w: duo || id === STAR ? 'both' : who, ...(s1 && { s: 1 }), ...more }); };
+    const beaten = rival && who !== 'duo' && run.score > bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) && bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) > 0;
+    save.done[songKey] = (save.done[songKey] || 0) + 1; save.best[songKey] = max(save.best[songKey] || 0, run.score); save.plays[who]++; save.run = null; save.where = 'home';
     lanes.forEach(l => add(l.girl + ':' + song.id, l.res, l.girl)); if (duo) add(key, lanes[0].res.map((r, i) => r === 1 || lanes[1].res[i] === 1 ? 1 : 2));
-    const all = lanes.every(l => l.res.every(r => r === 1)); let risen = -1;
-    // the first time, a decoration to hang; each time after, that same decoration comes back richer, in its own place
-    if (before >= 0) { if (save.orn[before].g < GRADES) { save.orn[before].g++; risen = before; } }
-    else if (!save.gifts.some(mine)) save.gifts.push({ id, who, k: songIndex, g: richer(), hat: duo ? 0 : min(4, SONGS.filter(q => save.done[who + ':' + q.id]).length) });
-    if (all && ![...save.orn, ...save.gifts].some(o => o.id === STAR && o.of === key)) save.gifts.push({ id: STAR, of: key, who, k: songIndex, g: richer() });   // every note caught: a gold star as well
-    store(true); go(Lights(who, songIndex, fresh2, { all, risen }));
+    const all = caught === 1; let risen = '';
+    /* the first time through a song there is a present for it. After that the same decoration comes back richer, in its own place, and playing well fills
+       the ring that brings a new one: sooner for a hard song, and from the other world the other girl's own kinds */
+    const had = save.orn.find(mineOf); if (!first && had && had.g < GRADES) { had.g++; risen = had.n; }
+    save.ring[who] = (save.ring[who] || 0) + (first ? 0 : .2 + .25 * caught * caught + .3 * merit + (run.used ? .15 : 0)); const full2 = save.ring[who] >= 1; if (full2) save.ring[who] -= 1;
+    if (first || full2) wrap2(first && !over && songIndex < 4 ? presentFor(who, songIndex) : pick(who, over, merit), { hat: duo || !first ? 0 : min(4, SONGS.filter(q => save.done[who + ':' + q.id]).length) });
+    if (all && ![...save.orn, ...save.gifts].some(o => o.id === STAR && o.of === songKey)) wrap2(STAR);   // every note caught: a gold star as well
+    store(true); sync(true); go(Lights(who, songIndex, fresh2, { all, risen, beaten: beaten ? rival : '' }));
+  }
+  const powerY = () => duo ? H / 2 - 52 * u : lanes[0].dir > 0 ? bottom - 46 * u : top + 96 * u;
+  function powerButton() {
+    const f = clamp(save.me === 'all' ? 1 : save.charge[who] || 0), x = W - 40 * u, y = powerY(), r = 27 * u, on = ready(), c = TINT[who]; if (mighty()) return;
+    if (on) { shine(GOLD, x, y, r * (2.6 + .5 * sin(T * 6)), .7); hit(x, y, r * 2.6, r * 2.6, unleash, 'power'); }
+    at(x, y, on ? 1 + .07 * sin(T * 6) : .86, 0, () => { shape(css(INK, .72), oval(0, 0, r), css(FG, .2), 3 * u); g.lineCap = 'round'; if (f > .005) shape(null, c2 => c2.arc(0, 0, r, -PI / 2, -PI / 2 + TAU * f), css(on ? GOLD : c), 4.4 * u); g.globalAlpha = on ? 1 : .25 + .4 * f; shape(css(on ? GOLD : FG), poly([[4, -17], [-10, 3], [-1, 3], [-5, 17], [10, -4], [1, -4]].map(p => [p[0] * u, p[1] * u]))); g.globalAlpha = 1; });
   }
   function drawLane(l) {
     const y = home(l), v = speed(l) * song.spb, half = duo ? H / 2 : l.dir > 0 ? H + 40 : -40, Y = t => y + l.dir * (t - run.t) * v, powered = run.t < l.power;
@@ -1149,37 +1822,40 @@ const Play = (who, songIndex, saved) => {
     const from = max(0, l.i - 1), seen = []; for (let i = from; i < l.notes.length; i++) { const n = l.notes[i], yy = Y(n.t); seen.push([X(spot(n)), yy, n, i]); if (l.dir > 0 ? yy > half + 60 : yy < half - 60) break; }
     g.save(); if (duo) { g.beginPath(); g.rect(0, l.dir > 0 ? 0 : H / 2, W, H / 2); g.clip(); }
     g.setLineDash([2, 9 * u]); g.lineCap = 'round'; shape(null, c => seen.forEach((p, i) => { if (!i) c.moveTo(p[0], p[1]); else { const q = seen[i - 1], m = (q[1] + p[1]) / 2; c.bezierCurveTo(q[0], m, p[0], m, p[0], p[1]); } }), css(l.girl === 'alice' ? mix(TANGERINE, FG, .4) : mix(MAUVE, FG, .4), .5), 3 * u); g.setLineDash([]);
-    if (!duo) bumps.forEach((b, i) => { if (i < l.bump - 1) return; const yy = Y(b.t); if (yy > -50 && yy < H + 50) grumpy(l.girl, X(drift(b)), yy, u * (powered ? .8 : 1)); });
+    if (!duo) bumps.forEach((b, i) => { if (i < l.bump - 1) return; const yy = Y(b.t); if (yy > -50 && yy < H + 50) grumpy(land === (l.girl === 'alice') || duo ? l.girl : other(l.girl), X(drift(b)), yy, u * (powered ? .8 : 1)); });
     seen.slice().reverse().forEach(([x, yy, n, i]) => {
-      const r = l.res[i]; if (r === 1) return; const gone = r === 2 ? clamp(1 - abs(yy - y) / (90 * u)) * .5 : 1, near = clamp(1 - abs(yy - y) / (170 * u)), px = powered && !r ? lerp(x, X(l.x), near * .7) : x, big = (n.d >= 2 ? 1.02 : n.d < 1 ? .74 : .88) * u, c = NOTE_COLOURS[n.deg];
+      const r = l.res[i]; if (r === 1) return; const gone = r === 2 ? clamp(1 - abs(yy - y) / (90 * u)) * .5 : 1, near = clamp(1 - abs(yy - y) / (170 * u)), px = (powered || mighty()) && !r ? lerp(x, X(l.x), mighty() ? ease(clamp(1.25 - abs(yy - y) / (260 * u))) : near * .7) : x, big = (n.d >= 2 ? 1.02 : n.d < 1 ? .74 : .88) * u, c = NOTE_COLOURS[n.deg];
       shine(c, px, yy, (n.gift ? 58 : 36) * u, .75 * gone); if (n.gift) at(px, yy, 1, T * .8, () => shape(css(FG, .22 * gone), star(0, 0, 40 * u, 17 * u, 8)));
-      thing(n.gift ? (l.girl === 'alice' ? 'cake' : 'conch') : l.girl === 'alice' ? 'clementine' : 'pearl', px, yy, n.gift ? 1.12 * u : big, gone);
+      thing(n.gift ? (l.girl === 'alice' ? 'cake' : 'conch') : (duo ? l.girl === 'alice' : land) ? 'clementine' : 'pearl', px, yy, n.gift ? 1.12 * u : big, gone);
     });
     // the girl
     const x = X(l.x), glad = l.joy > 0, k = u * (duo ? .56 : .66) * (powered ? 1 + .42 * ease(clamp((l.power - run.t) * 1.5)) * (l.girl === 'alice' ? 1 : .35) : 1), spin = l.oops > 0 ? sin(l.oops * 26) * .3 : 0;
     shine(l.girl === 'alice' ? TANGERINE : MAUVE, x, y, (powered ? 150 : 92) * u, powered ? .6 : .38);
     for (let q = 0, n = min(12, run.streak / 2 | 0); q < n; q++) { const f = (T * .8 + q * .381) % 1; shape(css(NOTE_COLOURS[q % 7], (1 - f) * .85), star(x + sin(q * 2.4 + f * 3) * 34 * u, y - l.dir * (26 + 96 * f) * u, (6.5 - 4 * f) * u, (2.6 - 1.6 * f) * u, 4, T + q)); }   // a tail of stars that grows with every catch in a row
     if (powered && l.girl === 'ariel') for (let q = 0; q < 3; q++) { const f = (T * .9 + q / 3) % 1; shape(null, oval(x, y, (30 + 120 * f) * u), css(mix(MAUVE, FG, .4), (1 - f) * .6), 2.5 * u); }
+    if (mighty()) { const left = clamp(run.mighty - run.t), age = T - run.burst; (l.girl === 'alice' ? powerAlice : powerAriel)(x, y, u * (.6 + .4 * left), age > 60 ? 8 : age, duo ? (l.dir > 0 ? 0 : H / 2) : 0, duo && l.dir > 0 ? H / 2 : H); }
     const mood = l.oops > 0 ? 'oops' : powered && l.girl === 'ariel' ? 'sing' : glad ? 'joy' : '';
-    at(x, y + sin(T * 2.4) * 3 * u, k, (duo && l.dir > 0 ? PI : 0) + l.lean * .5 * (duo && l.dir > 0 ? -1 : 1) + spin, () => l.girl === 'alice' ? drawAlice({ t: T, fall: duo ? .15 : 1, mood, gaze: duo ? -1 : 1, look: l.lean * 2, style: save.style.alice }) : drawAriel({ t: T * 1.25, mood, gaze: -1, look: l.lean * 2, bend: -l.lean * 1.4, style: save.style.ariel }));
+    at(x, y + sin(T * 2.4) * 3 * u, k, (duo && l.dir > 0 ? PI : 0) + l.lean * .5 * (duo && l.dir > 0 ? -1 : 1) + spin, () => l.girl === 'alice' ? drawAlice({ t: T, fall: duo ? .15 : 1, mood, gaze: duo ? -1 : 1, look: l.lean * 2, style: save.style.alice }) : drawAriel({ t: T * 1.25, mood, gaze: -1, look: l.lean * 2, bend: -l.lean * 1.4, style: save.style.ariel })); if (over) at(x, y + sin(T * 2.4) * 3 * u, k, l.lean * .5 + spin, () => crossing(l.girl));
     g.restore();
     if (l.moved < 1 && !run.paused) { const hx = W / 2 + sin(T * 2.2) * W * .26, hy = duo ? (l.dir > 0 ? H * .3 : H * .7) : H * .8; g.lineCap = g.lineJoin = 'round'; shape(null, c => { c.moveTo(W * .2, hy + 4); c.lineTo(W * .8, hy + 4); [[.2, 1], [.8, -1]].forEach(([p, s]) => { c.moveTo(W * p + s * 11, hy - 6); c.lineTo(W * p, hy + 4); c.lineTo(W * p + s * 11, hy + 14); }); }, css(FG, .55), 3.4); at(hx, hy, u, duo && l.dir > 0 ? PI : 0, () => hand(0, 0)); }
   }
   const steer = (p, f) => { const l = duo ? lanes[(f ? f.top : p.y < H / 2) ? 0 : 1] : lanes[0], to = P(p.x); l.moved += abs(to - l.to) * 2.4; l.to = to; };
   return {
     name: 'play', who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace,
+    unleash, get ready() { return ready(); }, get mighty() { return mighty(); }, need, songKey, across: !!over, current,
     down: p => { if (!run.paused) steer(p); }, move: (p, f) => { if (!run.paused) steer(p, f); },
     enter() { if (!saved) { save.where = 'songs:' + who; keep(); } },
     draw(dt) {
       if (!run.paused) step(dt); if (scene.run !== run) return;
       const s = run.t * song.spb * speed(lanes[0]);
-      if (duo) { wonder(0, H / 2, s); sea(H / 2, H, s); } else (lanes[0].dir > 0 ? wonder : sea)(0, H, s);
+      if (duo) { wonder(0, H / 2, s); wonderMore(0, H / 2, s, lvl); sea(H / 2, H, s); seaMore(H / 2, H, s, lvl); } else if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); }
       if (duo) { shine(FG, W / 2, H / 2, W * .7, .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = 0; x <= W; x += 8) { const y = H / 2 + (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); }
-      lanes.forEach(drawLane); drawBits(dt);
+      lanes.forEach(drawLane); drawBits(dt); const boom = (T - run.burst) / 1.1; if (boom < 1) shockwave(X(lanes[0].x), home(lanes[0]), boom); powerButton();
       // the song so far: every note is a tick on the line, caught ones in colour
       const x0 = 66 * u, x1 = W - 66 * u, py = duo ? H / 2 : top + 32 * u, f = clamp((run.t - LEAD) / (song.end - LEAD)); if (!duo) shape(css(INK, .5), box(x0 - 10 * u, py - 13 * u, x1 - x0 + 20 * u, 26 * u, 13 * u));
       lanes.forEach((l, k) => l.notes.forEach((n, i) => { const x = lerp(x0, x1, (n.t - LEAD) / (song.end - LEAD)), y = py + (duo ? (k ? 9 : -9) * u : 0); shape(l.res[i] === 1 ? css(mix(NOTE_COLOURS[n.deg], FG, .2)) : css(FG, .24), oval(x, y, (l.res[i] === 1 ? 2.6 : 1.4) * u)); }));
       ornament(duo ? 9 : who === 'alice' ? 3 : 6, lerp(x0, x1, f), py, .5 * u, sin(T * 6) * .15);
+      if (line !== 'off' && !duo) { g.font = `700 ${15 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const sy = top + 60 * u, their = rival ? bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) : 0; shape(css(INK, .5), box(W / 2 - 62 * u, sy - 12 * u, 124 * u, 24 * u, 12 * u)); g.fillStyle = css(their && run.score > their ? GOLD : FG); g.fillText(spell(run.score), W / 2, sy + .5); if (their) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(TINT[rival], FG, .3)); g.fillText(NAMES[rival].toUpperCase() + ' ' + spell(their), W / 2, sy + 22 * u); } }
       if (run.hold > 0) for (let i = 0; i < Math.ceil(run.hold / .5); i++) shape(css(MINT), oval(W / 2 + (i - 1) * 30 * u, H * .5, 9 * u));
       if (run.paused) {
         g.fillStyle = css(INK, .62); g.fillRect(-OX, 0, FULL, H); roundButton('resume', W / 2, H * .47, 54 * u, 'play', resume, { solid: true, k: .9 });
@@ -1190,9 +1866,9 @@ const Play = (who, songIndex, saved) => {
 };
 
 /* ---------- the tree lights up, then a present ---------- */
-const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {}) => {
+const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten = '' } = {}) => {
   let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, pos = null, cat = 0; newly = new Set(list); litStamp++;
-  if (risen >= 0) rising = { i: risen, k: 0, turned: false };
+  if (risen) rising = { n: risen, k: 0, turned: false };
   const span = clamp(list.length * .035, .6, 3.2), now = () => save.gifts[0];
   const next = () => { state = now() ? 'gift' : 'end'; t0 = T; open = 0; };
   return {
@@ -1200,21 +1876,21 @@ const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {})
     down(p) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang' && hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; },
     move(p) { if (held) pos = [p.x, p.y - 26 * u]; },
     up() {
-      if (!held) return; held = false; if (!now()) return; const q = save.gifts.shift(), o = { ...place(q.id, pos[0], pos[1]), g: q.g }; if (q.of) o.of = q.of;
-      save.orn.push(o); hung(); const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
+      if (!held) return; held = false; if (!now()) return; const q = save.gifts.shift(), o = { n: q.n, id: q.id, ...place(q.w || 'both', pos[0], pos[1]), g: q.g, t: Date.now(), ...(q.of && { of: q.of }), ...(q.s && { s: 1 }) };
+      save.orn.push(o); hung(); sync(true); if (circles()[o.id].length > 1) { ring(o); tell(SAY.ring); } const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
     },
     draw(dt) {
       let age = T - t0; homeScene(); girls({ joy: who });
       if (state === 'lights') {
         const want = floor(clamp((age - .5) / span) * list.length);
-        while (shown < want) { const key = list[shown++], m = /^(\w+?)(\d)\.(\d+)$/.exec(key), n = SONGS[+m[2]].melody[+m[3]], p = bulbAt(m[1], +m[2], +m[3], NOEL[+m[2]]); newly.delete(key); shine(FG, p[0], p[1], 16 * u); if (shown % 3 === 1) sound.alice(n.m + 12, .32); if (shown % 4 === 0) burst(p[0], p[1], NOTE_COLOURS[n.deg], 2, .5); }
+        while (shown < want) { const key = list[shown++], m = /^([a-z]+)(\d+)\.(\d+)$/.exec(key), n = SONGS[+m[2]].melody[+m[3]], p = bulbAt(m[1], +m[2], +m[3], NOEL[+m[2]]); newly.delete(key); shine(FG, p[0], p[1], 16 * u); if (shown % 3 === 1) sound.alice(n.m + 12, .32); if (shown % 4 === 0) burst(p[0], p[1], NOTE_COLOURS[n.deg], 2, .5); }
         title(GREETING, top + 33 * u, 32 * u, clamp(age * 2));
-        g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, clamp(age * 2 - 1)); g.fillText(LEVEL + (save.plays[who] + 1), W / 2, top + 62 * u);
+        g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, clamp(age * 2 - 1)); g.fillText(beaten ? SAY.beat(NAMES[beaten]) : LEVEL + (save.plays[who] + 1), W / 2, top + 62 * u);
         if (age > span + 1.1) { newly = null; if (all && !cat) { cat = T; sound.cat(); } if (!cat || T - cat > 2.6) { cat = 0; if (rising) { state = 'rise'; t0 = T; sound.grow(); } else next(); } }
         if (state !== 'lights') age = T - t0;
       }
       if (state === 'rise') {                                 // the decoration from this song comes back richer
-        if (!rising || !save.orn[rising.i]) { rising = null; next(); return; } rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(save.orn[rising.i]); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); age = 0; }
+        const up2 = rising && save.orn.find(o => o.n === rising.n); if (!up2) { rising = null; next(); return; } rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(up2); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); age = 0; }
       }
       if (cat) {                                              // a perfect song: the cat appears, whiskers first
         const a = T - cat, s = 190 * u, x = W / 2, y = H * .42, whisk = clamp(a * 2.2) * clamp((2.5 - a) * 4), face2 = clamp((a - .55) * 2) * clamp((2.1 - a) * 4); g.fillStyle = css(INK, .55 * whisk); g.fillRect(-OX, 0, FULL, H); shine(FG, x, y, s * 1.1, .3 * face2);
@@ -1229,15 +1905,15 @@ const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {})
         shine(sea2 ? MAUVE : TANGERINE, W / 2, gy, 190 * u, .5); at(W / 2, lerp(-120, gy, drop), 1.35 * u * (1 + .04 * sin(T * 6)), state === 'gift' ? sin(T * 9) * .04 : 0, () => gift(q.id === STAR ? mix(GOLD, INK, .1) : q.who === 'alice' ? TANGERINE : sea2 ? VIOLET : mix(MINT, INK, .15), q.id === STAR ? FIRE : rich > .5 ? GOLD : q.who === 'alice' ? FG : sea2 ? MAUVE : FIRE, open));
         if (state === 'gift' && age > 1.2) hand(W / 2 + 24 * u, gy + (30 + 8 * sin(T * 5)) * u, u * 1.1);
         if (state === 'open') {
-          const r = ease(clamp(open * 1.3 - .3)); ornament(q.id, W / 2, gy - 60 * u * r, r * 2 * u, sin(T * 3) * .1, q.g);
+          const r = ease(clamp(open * 1.3 - .3)); ornament(q.id, W / 2, gy - 60 * u * r, r * 2 * u, sin(T * 3) * .1, q.g, q.s); if (q.s) { if (!q.told) { q.told = 1; sound.chime(pitchOf(q.id), 1, 1, .5); burst(W / 2, gy - 60 * u, MINT, 40, 2); } title(SAY.shiny, gy - 190 * u, 34 * u, r); }
           if (q.hat) { const s = spots[q.who](), f = ease(clamp(open * 1.5 - .5)); at(lerp(W / 2, s[0], f), lerp(gy, s[1], f), lerp(1.3, .74, f) * u, (1 - f) * 4, () => hat(HATS[q.hat], T)); if (open >= 1) { save.style[q.who].hat = q.hat; q.hat = 0; burst(s[0], s[1] - 60 * u, FG, 14); sound.hang(); } }
           if (open >= 1) { pos = [W / 2, gy - 60 * u]; state = 'hang'; t0 = T; store(true); }
         }
       }
       if (state === 'hang') {
-        const id = q.id, ty = id > 7 ? tree.water - tree.h * .4 : id > 3 ? tree.water + tree.h * .4 : tree.water - tree.h * .4, f = (T * .55) % 1;
-        shine(FG, tree.x, ty, tree.h * .5 * (1 + .06 * sin(T * 4)), .2); shine(FG, pos[0], pos[1], 74 * u, .55); ornament(id, pos[0], pos[1], (held ? 1.25 : 1.9 + .08 * sin(T * 5)) * u, sin(T * 3) * .1, q.g);
-        if (!held) hand(W / 2 + 10 * u, lerp(pos[1] + 16 * u, ty + (id > 3 && id < 8 ? 60 : -30) * u, ease(clamp(f * 1.5))), u);
+        const id = q.id, low = q.w === 'ariel', ty = tree.water + (low ? .4 : -.4) * tree.h, f = (T * .55) % 1;
+        shine(FG, tree.x, ty, tree.h * .5 * (1 + .06 * sin(T * 4)), .2); shine(FG, pos[0], pos[1], 74 * u, .55); ornament(id, pos[0], pos[1], (held ? 1.25 : 1.9 + .08 * sin(T * 5)) * u, sin(T * 3) * .1, q.g, q.s);
+        if (!held) hand(W / 2 + 10 * u, lerp(pos[1] + 16 * u, ty + (low ? 60 : -30) * u, ease(clamp(f * 1.5))), u);
       }
       if (state === 'hung' && age > 1.1) next();
       if (state === 'end' && age > .5) { newly = rising = null; go(Home()); }
@@ -1276,9 +1952,9 @@ const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && 
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
   fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); settle(); };
-  recall(extra, arrive).then(open); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
+  recall(extra, arrive).then(() => { openShare(); open(); }); watch(); const box2 = document.getElementById('word'); if (box2.addEventListener) box2.addEventListener('submit', e => { e.preventDefault(); if (scene.give) scene.give(box2.querySelector('input').value); }); addEventListener('storage', e => { if (e.key === KEY) again(); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else again(); }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { sleep(); sync(true); } else { again(); sync(true); } }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
   canvas.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   canvas.addEventListener('touchend', () => sound.wake()); addEventListener('click', () => sound.wake());
   document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (x < 28 || x > window.innerWidth - 28) e.preventDefault(); }, { passive: false });   // no swipe-back in the middle of a song

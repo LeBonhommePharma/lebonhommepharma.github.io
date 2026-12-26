@@ -18,6 +18,6 @@ final class SoundTest: XCTestCase {
   }
   func testSound() {
     continueAfterFailure = true; safari.launch(); sleep(3); for b in ["Continue", "Not Now", "Skip"] where safari.buttons[b].exists { safari.buttons[b].tap(); sleep(1) }
-    go(8098, "live"); go(8099, "new")
+    go(8099, "warmup"); go(8098, "live")
   }
 }

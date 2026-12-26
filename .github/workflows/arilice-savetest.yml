@@ -6,7 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
+  line:
+    if: contains(github.event.head_commit.message, 'line')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node arilice-savetest/line.mjs https://vfvxfjjlkvobzssavias.supabase.co sb_publishable_ByGQng9jHfTcpveFncGyaQ_bjqSd4Tn
   sound:
+    if: contains(github.event.head_commit.message, 'sound')
     strategy:
       fail-fast: false
       matrix:
