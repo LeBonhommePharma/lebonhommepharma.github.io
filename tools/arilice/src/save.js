@@ -23,19 +23,29 @@ const UPGRADES = {
     });
     return { ...s, v: 2, plays, orn, gifts };
   },
-  /* every decoration keeps its place, its tree and its grade, and gets a name of its own, always the same one for the same decoration however often this runs */
-  2: s => {
-    const from = o => o.of || (o.id < 12 && SONGS[o.id % 4] ? ['alice', 'ariel', 'duo'][o.id >> 2] + ':' + SONGS[o.id % 4].id : undefined), sid = (s.sid || 'old').replace(/[^a-z0-9]/g, '');
-    const name = o => sid + o.id.toString(36).padStart(2, '0') + (o.of ? o.of.replace(/^(..)\w*:(\w{1,5}).*$/, '$1$2') : ''), tag = o => { const of = from(o); return { ...o, n: name(o), ...(of && { of }) }; };
-    return { ...s, v: 3, orn: (s.orn || []).map(o => ({ ...tag(o), w: o.y > 0 ? 'ariel' : 'alice', t: 0 })), gifts: (s.gifts || []).map(o => ({ ...tag(o), w: o.id === STAR || o.id > 7 ? 'both' : o.who === 'ariel' ? 'ariel' : 'alice' })) };
-  },
+  2: s => named({ ...s, v: 3, orn: s.orn || [], gifts: s.gifts || [] }),          // every decoration keeps its place, its tree and its grade, and gets a name of its own
 };
 const presentFor = (who, k) => who === 'alice' ? k : who === 'ariel' ? 4 + k : 8 + k, STAR = 12;
+/* A decoration without a name comes from the page as it was before, or from a tab that still has that page open. It gets one that is always the same for the same decoration, however often this runs. Of two that are alike the second
+   gets a name of its own, so neither is taken for the other. */
+function named(s) {
+  const bare = o => !o.n; if (s.v !== VERSION || !s.orn.some(bare) && !s.gifts.some(bare)) return s; const sid = (s.sid || 'old').replace(/[^a-z0-9]/g, '').slice(0, 8), count = {};
+  const tag = o => {
+    const of = o.of || (o.id < 12 && SONGS[o.id % 4] ? ['alice', 'ariel', 'duo'][o.id >> 2] + ':' + SONGS[o.id % 4].id : undefined), n = sid + o.id.toString(36).replace(/[^a-z0-9]/g, '').slice(0, 3).padStart(2, '0') + (o.of ? o.of.replace(/^(..)\w*:(\w{1,5}).*$/, '$1$2') : ''), i = count[n] = (count[n] || 0) + 1;
+    return { ...o, n: i > 1 ? n + 'x' + i.toString(36) : n, ...(of && { of }) };
+  };
+  return { ...s, orn: s.orn.map(o => o.n ? o : { ...tag(o), w: o.w || (o.y > 0 ? 'ariel' : 'alice'), t: o.t || 0 }), gifts: s.gifts.map(o => o.n ? o : { ...tag(o), w: o.w || (o.id === STAR || o.id > 7 ? 'both' : o.who === 'ariel' ? 'ariel' : 'alice') }) };
+}
+/* the same one twice, once with the name it had and once under the name it was just given back: put together like any two copies */
+function once(s) {
+  const seen = new Set(), first = {}, rest = {}; for (const k of ['orn', 'gifts']) { first[k] = []; rest[k] = []; for (const o of s[k]) { (seen.has(o.n) ? rest : first)[k].push(o); seen.add(o.n); } }
+  return rest.orn.length || rest.gifts.length ? merge({ ...s, ...first }, { ...s, ...rest }) : s;
+}
 function read(text) {
   let s; try { s = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { return null; }
   if (!s || typeof s !== 'object' || !(s.v >= 1)) return null;
   s = JSON.parse(JSON.stringify(s)); while (UPGRADES[s.v]) s = UPGRADES[s.v](s);
-  const f = fresh(), st = s.style || {}; return { ...f, sid: '', ...s, plays: { ...f.plays, ...s.plays }, charge: { ...f.charge, ...s.charge }, ring: { ...f.ring, ...s.ring }, style: { alice: { ...f.style.alice, ...st.alice }, ariel: { ...f.style.ariel, ...st.ariel } } };
+  const f = fresh(), st = s.style || {}; return once(named({ ...f, sid: '', ...s, plays: { ...f.plays, ...s.plays }, charge: { ...f.charge, ...s.charge }, ring: { ...f.ring, ...s.ring }, style: { alice: { ...f.style.alice, ...st.alice }, ariel: { ...f.style.ariel, ...st.ariel } } }));
 }
 
 /* two copies become one: the newer leads, and nothing earned in either is lost */
@@ -72,7 +82,7 @@ let toBase = null, toClaude = null, toTab = null;
 let written = '', seen = ''; const body = () => JSON.stringify({ ...save, at: 0 }), won = s => JSON.stringify([s.orn, s.gifts, s.lit, s.done, s.plays]);
 /* What lies in the quick storage may have come from another tab since this one last looked. It is taken in before anything is written over it, so nothing that either tab holds can be lost, whatever their clocks say. */
 function takeIn() {
-  let t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (e) { return false; } if (!t || t === seen) return false; seen = t; const s = read(t); if (!s || s.sid !== save.sid) return false;
+  let t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (e) { return false; } if (!t || t === seen) return false; seen = t; const s = read(t); if (!s) return false;
   const was = won(save), m = merge({ ...save, at: max(save.at, s.at) + 1 }, s); m.at = max(save.at, s.at); save = m; if (won(m) !== won(s)) written = ''; if (won(m) !== was) litStamp++; return written === '';
 }
 function store(now = false) {                                 // call it after every change

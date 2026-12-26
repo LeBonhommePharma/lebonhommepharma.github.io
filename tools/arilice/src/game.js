@@ -426,7 +426,7 @@ const Home = () => {
     name: 'home',
     over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; },
     down(p) { const o = forest()[this.over(p)]; moved = 0; held = o ? o.n : ''; if (o) ring(o); },
-    move(p) { const o = held && own(held); if (o) { Object.assign(o, place(roams(o), p.x, p.y), { t: Date.now() }); moved++; store(); } },
+    move(p) { const o = held && own(held); if (o) { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); moved++; store(); } },
     up() { const o = held && own(held); if (o && moved) { sound.hang(); hung(); sync(true); } held = ''; },
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
@@ -775,10 +775,10 @@ function arrive(s, heal = true) {
   if (scene.name === 'waking' || scene.name === 'join' || scene.name === 'invite' || scene.link) return; if (heal || both) settle(); if (sum() === was) return;
   litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
-const again = () => { try { const t = localStorage.getItem(KEY), s = t !== seen && read(t); if (s && s.sid === save.sid) { seen = t; arrive(s, false); } } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
+const again = () => { try { const t = localStorage.getItem(KEY), s = t !== seen && read(t); if (s) { seen = t; arrive(s, false); } } catch (e) { /* blocked */ } };   // played in another tab meanwhile, also in one that began a tree of its own
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) { if (had.sid === save.sid) save = merge(save, had); written = body(); save.at = max(Date.now(), save.at + 1); } settle(); };
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) { save = merge(save, had); written = body(); save.at = max(Date.now(), save.at + 1); } settle(); };
   called = readInvite(window.location && window.location.hash); try { if (called && localStorage.getItem(KEY + '.mine') === called.token) called = null; } catch (e) { /* blocked */ } address('');   // her own invite, opened again on the phone that made it, is no invite
   recall(extra, arrive).then(() => { openShare(); open(); }); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   const turned = () => { if (canvas.width !== round(window.innerWidth * canvas.scale) || canvas.height !== round(window.innerHeight * canvas.scale)) { fit(); tick(0); } };   // drawn again at once: a resized canvas is blank
