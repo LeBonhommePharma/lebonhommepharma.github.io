@@ -2,7 +2,7 @@
    answer plays alone at once; every new game makes a new invite and kills the one before; no queue, no waiting, nobody lands in a past game; quick, smooth and live.
    node test/pair.mjs join|alone|stale|race|drop|half|live */
 import { boot, phone, cloud, air, pace2 } from './env.mjs'; import { player } from './bot.mjs'; import assert from 'node:assert/strict'; const part = process.argv[2], ok = (...a) => console.log('ok', ...a), quick = { speed: 1600, lag: .02 };
-const as = async (sky, line, who, o = {}) => { const e = await boot({ nodraw: true, sky, line, settle: 15, ...o }); e.frames(2); if (e.api.scene.name === 'who') { e.press('im-' + who); e.frames(2); e.form.type(sky.words[who]); await e.sleep(25); e.frames(2); } return e; };
+const as = async (sky, line, who, o = {}) => { const e = await boot({ nodraw: true, sky, line, settle: 15, ...o }); e.frames(2); if (e.api.scene.name === 'who') { e.press('im-' + who); e.frames(2); await e.sleep(25); e.frames(2); } return e; };
 const invite = (e, k = 0) => { e.api.go(e.api.Home()); e.frames(2); e.press('duo'); e.frames(2); e.press('s' + k); e.frames(2); assert.equal(e.api.scene.name, 'invite', 'choosing a song together makes an invite'); assert.match(e.hash(), /^#j=[A-Za-z0-9_-]{20,}$/, 'the page’s own address carries it, so touching the phones shares it'); return e.hash(); };
 const wake = async (...e) => { for (const p of e) await p.sleep(2); };
 const settle = async (line, phones, n = 120) => { for (let i = 0; i < n; i += 10) { pace2(line, phones, 10); await wake(...phones); } };

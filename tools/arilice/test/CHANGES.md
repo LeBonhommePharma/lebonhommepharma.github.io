@@ -17,8 +17,12 @@ A test is written before the code it checks, and never bent to let the code pass
 - `logic.mjs`, "turning the phone": it used to demand that the song stops when the phone is turned. The ask is now the opposite: the game goes on as if nothing had happened. The line now demands the same song, still running, nothing lost, and that pause and resume still work.
 - `new.mjs`, part `gifts`: 28 kinds of decoration became 33 (two places), because five that are won only together were asked for later. The line before it still demands that exactly 27 kinds come from ordinary presents.
 
+- The secret word. Asked for at first, then removed: "Fuck the secret word login let's do everything without it as I think about it it is redundantly not needed". Everything that tested it is deleted, not weakened: the wrong word, capitals and dots, guessing getting slower, the master word, her word bringing her tree to a second phone (all in `new.mjs`), the half-typed word when the phone is turned (`turn.mjs`), and the login in `store.sh`. Where a test only used the word to get in (`new`, `board`, `pair`, `voice`), it now taps the girl's picture, as she will. The stand-in store in `env.mjs` follows the new tables.
+- In its place, `new.mjs`, parts `who` and `mine`, written before the code: one tap and nothing to type; a phone writes to the one row its own key made; and nobody can take her name, or her tree, from her.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
 - `roster.mjs`: the 28 kinds from before, by name and by number, are all still there; and a girl alone, in the hardest world with a next to perfect run, never wins one of the five.
 - `pair.mjs`, part `half`: a phone that locks while it waits, and one that locks in the middle of a song, each leaving a dead line behind. The invite still works, once, and the lines alive and half alive are never more than three.
+- `tabs.mjs`: the game open in two tabs, starting from a tree the live page itself saved. All six decorations are there whichever tab is closed first; two copies put together at the start count as news; and "saved" is said only for the tree that is really there. Seen failing on the version of pull request 102 that had the fault, and passing after its repair.
