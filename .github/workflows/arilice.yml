@@ -40,6 +40,9 @@ jobs:
           cmp tools/arilice/dist/site/arilice/index.html arilice/index.html
       - name: Fetch the page that is online now
         run: curl -fsS --retry 5 --retry-all-errors -o "$RUNNER_TEMP/live.html" https://thebonhomme.com/arilice/
+      - name: Get the drawing library one test measures light with
+        working-directory: tools/arilice
+        run: npm install --no-save --no-package-lock --no-audit --no-fund @napi-rs/canvas@0.1.100
       - name: Every test, on this page
         run: LIVE="$RUNNER_TEMP/live.html" node tools/arilice/test/all.mjs
 
