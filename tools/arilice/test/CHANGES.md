@@ -10,6 +10,8 @@ A test is written before the code it checks, and never bent to let the code pass
 - `env.mjs`: the stand-in browser can now take back a listener (`removeEventListener`), as every browser can.
 - `env.mjs`: the stand-in browser now also tells the page about the notch at the sides, which a phone on its side has.
 
+- `env.mjs`: a browser that is killed closes its open lines. It left them open, so the check "at most 3 lines" in `pair.mjs` counted three dead browsers. Only a killed one does so: a phone that locks or loses its network leaves its line half open for a minute, and `pair.mjs half` holds the game to the same three lines in that case. The check is unchanged, and seen failing on a game that really stacks lines.
+
 ## What was asked for changed, so the check follows it
 
 - `logic.mjs`, "turning the phone": it used to demand that the song stops when the phone is turned. The ask is now the opposite: the game goes on as if nothing had happened. The line now demands the same song, still running, nothing lost, and that pause and resume still work.
@@ -19,3 +21,4 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
 - `roster.mjs`: the 28 kinds from before, by name and by number, are all still there; and a girl alone, in the hardest world with a next to perfect run, never wins one of the five.
+- `pair.mjs`, part `half`: a phone that locks while it waits, and one that locks in the middle of a song, each leaving a dead line behind. The invite still works, once, and the lines alive and half alive are never more than three.
