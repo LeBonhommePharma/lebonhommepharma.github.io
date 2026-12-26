@@ -40,6 +40,7 @@ A test is written before the code it checks, and never bent to let the code pass
 - `voice.mjs`, part `dodge`: the second song, played by it, silent and sung. All 46 notes caught, none of the five grumpy ones bumped into; each note is worth 1.50 times as much sung, beside a grumpy one and across the one at beat 67.75 too. 1205 points silent, 2075 sung, 1991 sung by the player who doesn't dodge. Seen failing where humming pays nothing, and where the bonus is halved while one of them goes by.
 - `voice.mjs`, part `live`: the same from the microphone on, through the page's own sound graph and measure, with nobody setting the number by hand. Seen failing where humming pays nothing, and where the page stops listening beside a grumpy one.
 - `new.mjs`, part `clear`: every one of the 20 songs can be played without a miss and without running into anyone, 171 grumpy ones in all. Seen failing where a grumpy one stands on a note.
+- `new.mjs`, part `apart`: no button lies on another, with every button on the screen at once (microphone, leaning, her power full, two phones, one phone), at 11 sizes upright and on its side. Seen failing on the page before it: the new microphone button lay on Ariel's power.
 - `tilt.mjs`, part `first`: a page that opens straight into a song, from an invite or after a kill, asks the phone at her first touch, only if she had chosen to lean it, and once. Seen failing before the page did.
 - `store.mjs`: the built page itself plays against the real database file, each call made by name as the hosted API makes it.
 
