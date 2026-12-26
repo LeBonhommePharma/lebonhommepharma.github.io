@@ -634,11 +634,14 @@ const framed = (() => { try { return window.top !== window; } catch (e) { return
 const kept = { here: false, base: false, claude: '', stamp: -9 };   // which places have confirmed that they hold the tree
 let toBase = null, toClaude = null, toTab = null;
 
+let written = '';
 function store(now = false) {                                 // call it after every change
-  save.at = max(Date.now(), save.at + 1); const text = JSON.stringify(save);
+  const body = JSON.stringify({ ...save, at: 0 }); if (body !== written) { written = body; save.at = max(Date.now(), save.at + 1); }   // the time of the change, not of the writing
+  const text = JSON.stringify(save);
   try { localStorage.setItem(KEY, text); kept.here = localStorage.getItem(KEY) === text; } catch (e) { kept.here = false; }
   if (toBase) toBase.put(text, now); if (toTab) toTab.put(text, false); if (toClaude) toClaude.put(text, now);
 }
+const settle = () => { const text = JSON.stringify(save); try { localStorage.setItem(KEY, text); } catch (e) { /* the notice says so */ } if (toBase) toBase.put(text, true); };   // both copies here agree again
 const flush = () => { store(true); if (toTab) toTab.put(JSON.stringify(save), true); };
 
 const later = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
@@ -668,7 +671,8 @@ async function openClaude(found) {                            // the player's ow
 }
 const tab = () => { try { return !framed && window.history && window.history; } catch (e) { return null; } };
 
-/* what is known at once, then what takes a moment; `arrive` is called with each copy that turns up late */
+/* What is known at once, then what takes a moment; `arrive` is called with each copy that turns up. A browser that is killed may not have
+   put its quick storage on disk yet (Chrome takes some seconds), so the database is always asked before the tree is shown. */
 function recall(extra, arrive) {
   const h = tab(); let here = null; try { here = read(localStorage.getItem(KEY)); } catch (e) { /* blocked: the notice says so */ }
   try { const k = KEY + '.try'; localStorage.setItem(k, '1'); kept.here = localStorage.getItem(k) === '1'; localStorage.removeItem(k); } catch (e) { kept.here = false; }
@@ -676,7 +680,7 @@ function recall(extra, arrive) {
   if (h) toTab = mirror(text => h.replaceState({ ...h.state, arilice: text }, ''), 1200);
   const base = Promise.resolve().then(openBase).then(s => { if (s) arrive(s); }, () => {});
   let claude = null; if (framed && window.claude && window.claude.use) claude = new Promise(done => openClaude(s => { if (s) arrive(s); done(); }).then(() => { if (kept.claude === 'none') done(); }, () => { kept.claude = 'no'; done(); }));
-  return here ? null : Promise.race([Promise.all([base, claude]), later(claude ? 5000 : 900)]);   // nothing here: look in the other places before showing a bare tree
+  return Promise.race([Promise.all([base, here ? null : claude]), later(!here && claude ? 5000 : 1500)]);   // nothing here: ask Claude too before showing a bare tree
 }
 
 /* say so plainly when the tree cannot be kept */
@@ -727,7 +731,7 @@ const hit = (x, y, w, h, fn, id) => hits.push({ x: x - w / 2, y: y - h / 2, w, h
 const find = p => { for (let i = hits.length - 1; i >= 0; i--) { const b = hits[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b; } return null; };
 const where = e => ({ x: e.clientX - OX, y: e.clientY });
 function down(e) {
-  e.preventDefault(); const p = where(e), b = scene.over && scene.over(p) >= 0 ? null : find(p);   // a decoration comes before the button behind it
+  touched = true; e.preventDefault(); const p = where(e), b = scene.over && scene.over(p) >= 0 ? null : find(p);   // a decoration comes before the button behind it
   fingers.set(e.pointerId, { ...p, x0: p.x, y0: p.y, top: p.y < H / 2, on: b });
   if (b) pressed = b.id; else if (scene.down) scene.down(p, e.pointerId);
 }
@@ -1180,10 +1184,10 @@ const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {})
   const next = () => { state = now() ? 'gift' : 'end'; t0 = T; open = 0; };
   return {
     name: 'lights', get state() { return state; }, get present() { return now(); },
-    down(p) { if (state === 'gift') { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang' && hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; },
+    down(p) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang' && hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; },
     move(p) { if (held) pos = [p.x, p.y - 26 * u]; },
     up() {
-      if (!held) return; held = false; const q = save.gifts.shift(), o = { ...place(q.id, pos[0], pos[1]), g: q.g }; if (q.of) o.of = q.of;
+      if (!held) return; held = false; if (!now()) return; const q = save.gifts.shift(), o = { ...place(q.id, pos[0], pos[1]), g: q.g }; if (q.of) o.of = q.of;
       save.orn.push(o); hung(); const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
     },
     draw(dt) {
@@ -1196,12 +1200,13 @@ const Lights = (who, k, list, { all = false, risen = -1, waiting = false } = {})
         if (age > span + 1.1) { newly = null; if (all && !cat) { cat = T; sound.cat(); } if (!cat || T - cat > 2.6) { cat = 0; if (rising) { state = 'rise'; t0 = T; sound.grow(); } else next(); } }
       }
       if (state === 'rise') {                                 // the decoration from this song comes back richer
-        rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(save.orn[rising.i]); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); }
+        if (!rising || !save.orn[rising.i]) { rising = null; next(); return; } rising.k = age / 1.9; if (!rising.turned && rising.k >= .5) { const p = ornSpot(save.orn[rising.i]); rising.turned = true; sound.hang(); burst(p[0], p[1], FG, 26, 1.4); } if (rising.k >= 1) { rising = null; next(); }
       }
       if (cat) {                                              // a perfect song: the cat appears, whiskers first
         const a = T - cat, s = 190 * u, x = W / 2, y = H * .42, whisk = clamp(a * 2.2) * clamp((2.5 - a) * 4), face2 = clamp((a - .55) * 2) * clamp((2.1 - a) * 4); g.fillStyle = css(INK, .55 * whisk); g.fillRect(-OX, 0, FULL, H); shine(FG, x, y, s * 1.1, .3 * face2);
         if (mark.width) { const w = s * 4 / 3, draw = al => stamp(cat64(), x, y, s / 96, al), side = w * 8.3 / 64; g.save(); g.beginPath(); g.rect(x - w / 2, y - s / 2, side, s); g.rect(x + w / 2 - side, y - s / 2, side, s); g.clip(); draw(whisk); g.restore(); if (face2) draw(face2); }
       }
+      if (!now() && (state === 'gift' || state === 'open' || state === 'hang')) next();                                        // hung meanwhile on another phone
       const gy = H * .46, q = now();
       if (state === 'gift' || state === 'open') {
         const sea2 = q.who === 'ariel', rich = q.g / GRADES;
@@ -1244,18 +1249,20 @@ function tick(dt) {
   if (veil > 0) { g.fillStyle = css(INK, veil); g.fillRect(0, 0, FULL, H); veil = max(0, veil - dt * 4); }
 }
 const sleep = () => { if (scene.pause) scene.pause(); flush(); };
-/* a copy that turns up late: take it in, and if they are only looking at the tree, go to where that copy was left */
-function arrive(s) {
-  const was = JSON.stringify([save.orn, save.gifts, save.lit, save.run]), calmNow = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s); if (!m.sid) m.sid = fresh().sid;
-  if (scene.name === 'play') m.run = save.run; save = m; if (!calmNow || JSON.stringify([m.orn, m.gifts, m.lit, m.run]) === was) return;
-  litStamp++; sound.on = save.sound; const next = whereLeft(); if (next.name !== 'home') go(next); else veil = 1;
+/* a copy that turns up late: take it in. If nobody has touched the game yet, or they are only looking at the tree, go to where that copy was left */
+let touched = false;
+function arrive(s, heal = true) {
+  const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.run, save.plays, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
+  if (scene.name === 'play' && touched) m.run = save.run; save = m; if (scene.name === 'waking') return; if (heal) settle(); if (sum() === was) return;
+  litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
-const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
+const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && s.sid === save.sid && s.at > save.at) arrive(s, false); } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
+const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; };
-  const wait = recall(extra, arrive); watch(); if (wait) wait.then(open); else open();
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; settle(); };
+  recall(extra, arrive).then(open); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else again(); }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
   canvas.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   canvas.addEventListener('touchend', () => sound.wake()); addEventListener('click', () => sound.wake());
   document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (x < 28 || x > window.innerWidth - 28) e.preventDefault(); }, { passive: false });   // no swipe-back in the middle of a song
