@@ -1,0 +1,3 @@
+// What the hosted API answers to each call of today, with a word that is nobody's.
+const [url, key] = process.argv.slice(2), call = async (fn, a) => { const t = Date.now(), r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: JSON.stringify(a) }); console.log('NOTE', fn, r.status, (await r.text()).slice(0, 200), Date.now() - t, 'ms'); };
+await call('arilice_look', {}); await call('arilice_join', { word: 'nobodysword' + Math.random().toString(36).slice(2, 7), phone: 'ab'.repeat(24) }); await call('arilice_keep', { who: 'alice', phone: 'ab'.repeat(24), mine: {} });
