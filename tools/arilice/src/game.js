@@ -366,8 +366,8 @@ const Who = () => {
   const self = {
     name: 'who', pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
     draw() {
-      homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 28) * u, 40 * u);
-      const y = top + (bottom - top) * by(.44, .5); g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, W / 2, by(y - 118 * u, top + 62 * u));
+      homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
+      const y = top + (bottom - top) * by(.44, .5); g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, by(W / 2, W * .76), by(y - 118 * u, top + 30 * u));
       GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); self.pick(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => self.pick(w)); });
       pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.pick('guest'), 0); soundButton();
     },
@@ -391,7 +391,7 @@ function board(y) {
 
 /* everyone who plays, highest first, under a name the game made up; her own row stands out. A tap on a name shows that tree */
 const Board = () => {
-  let y0 = 0, from = null, v = 0; const step = () => 52 * u, first = () => top + by(84, 66) * u, over = n => max(0, first() + n * step() + 20 * u - bottom);
+  let y0 = 0, from = null, v = 0; const step = () => 52 * u, first = () => top + by(100, 86) * u, over = n => max(0, first() + n * step() + 20 * u - bottom);
   return {
     name: 'board', down(p) { from = { y: p.y, y0 }; v = 0; }, move(p) { if (from) { const y = from.y0 + from.y - p.y; v = y - y0; y0 = y; } }, up() { from = null; }, enter() { sync(true); },
     draw(dt) {
@@ -404,7 +404,7 @@ const Board = () => {
           g.textAlign = 'right'; g.font = `700 ${15 * u}px ${MONO}`; g.fillStyle = css(FG); const pts = spell(r.pts), pw = g.measureText(pts).width; g.fillText(pts, w / 2 - 14 * u, 1); g.textAlign = 'left'; let fs = 15 * u; g.font = `600 ${fs}px ${DISPLAY}`; fs *= min(1, (w - pw - 84 * u) / g.measureText(r.name).width); g.font = `600 ${fs}px ${DISPLAY}`; g.fillStyle = css(r.who || r.me ? mix(c, FG, .35) : FG); g.fillText(r.name, -w / 2 + 48 * u, 1);
         });
       });
-      g.restore(); if (!l.length) words(line === 'no' ? SAY.off : SAY.none, W / 2, H * .45, 16 * u, FG, W - 40 * u); title(SAY.all, top + by(32, 28) * u, by(26, 24) * u); if (l.some(r => r.tree)) words(SAY.tree, W / 2, top + by(60, 50) * u, 12.5 * u, mix(MINT, FG, .3), W - 90 * u, 500);
+      g.restore(); if (!l.length) words(line === 'no' ? SAY.off : SAY.none, W / 2, H * .45, 16 * u, FG, W - 40 * u); title(SAY.all, top + by(32, 28) * u, by(26, 24) * u); if (l.some(r => r.tree)) words(SAY.tree, W / 2, top + by(62, 52) * u, 12.5 * u, mix(MINT, FG, .3), W - 90 * u, 500);
       roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Home()), { glass: true }); soundButton();
     },
   };
@@ -415,7 +415,7 @@ const Look = r => {
     name: 'look', title: r.name, get orn() { return orn || []; },
     enter() { peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; }); if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; } },
     leave() { peek = null; litStamp++; }, over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; }, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); },
-    draw(dt) { homeScene(); title(r.name, top + by(33, 27) * u, by(26, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(62, 54) * u, 15 * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
+    draw(dt) { homeScene(); title(r.name, top + by(21, 27) * u, by(23, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(45, 54) * u, by(13.5, 15) * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
   };
   return self;
 };
@@ -439,7 +439,7 @@ const Home = () => {
       at(dx, dy, pressed === 'duo' ? .93 : 1, 0, () => twoFaces(0, 0, 40 * u));
       pill('duo', dx, dy + 44 * u, DUO, MINT, () => visit(Songs('duo')), 0);
       if (line !== 'off' && (!mine() || !started())) roundButton('whose', R - 32 * u, bottom - 32 * u, 18 * u, () => { shape(css(MINT), oval(0, -4, 5)); shape(css(MINT), c => { c.moveTo(-9, 10); c.quadraticCurveTo(-8, 2, 0, 2); c.quadraticCurveTo(8, 2, 9, 10); c.closePath(); }); }, () => go(Who()), { glass: true });
-      g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2), said = clamp((3.4 - (T - whisper.t)) * 2); g.fillStyle = css(MUTED, 1 - max(told, said)); g.fillText('Le Bonhomme Pharma', W * .52, bottom - 12 * u);
+      g.font = `600 ${10.5 * u}px ${DISPLAY}`; g.textAlign = 'center'; const told = clamp((2.6 - (T - savedAt)) * 2), said = clamp((3.4 - (T - whisper.t)) * 2); g.fillStyle = css(MUTED, 1 - max(told, said)); g.fillText('Le Bonhomme Pharma', W * by(.52, .4), bottom - 12 * u);
       if (said) { g.font = `600 ${14 * u}px ${DISPLAY}`; g.textAlign = 'center'; const w = g.measureText(whisper.text).width + 28 * u; shape(css(INK, .86 * said), box(W / 2 - w / 2, tree.water - 17 * u, w, 34 * u, 17 * u), css(MINT, said), 1.5); g.textBaseline = 'middle'; g.fillStyle = css(FG, said); g.fillText(whisper.text, W / 2, tree.water + 1); }
       if (told && !said) { g.font = `700 ${10.5 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, told); g.fillText(SAVED, W * .52, bottom - 12 * u); const tx = W * .52 - g.measureText(SAVED).width / 2 - 9 * u, ty = bottom - 15.5 * u; g.lineCap = g.lineJoin = 'round'; shape(null, q => { q.moveTo(tx - 4 * u, ty); q.lineTo(tx - 1 * u, ty + 3.4 * u); q.lineTo(tx + 4.6 * u, ty - 4 * u); }, css(MINT, told), 2 * u); }
       soundButton();
@@ -495,7 +495,7 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
     });
     if (!duo && tilt.can) roundButton('tilt', by(40 * u, W * .2 - 104 * u), by(top + 92 * u, top + 104 * u), 26 * u, () => at(0, 0, 1, sin(T * 2.4) * .34, () => { shape(null, box(-6.5, -11, 13, 22, 3), css(FG), 2.2); shape(css(FG), oval(0, 7.5, 1.3)); for (const d of [-1, 1]) shape(null, c2 => { c2.moveTo(d * 11, -4); c2.lineTo(d * 15, 0); c2.lineTo(d * 11, 4); }, css(c), 2.2); }),
       () => { if (save.tilt) { save.tilt = false; tilt.off(); store(true); } else tilt.ask().then(yes => { if (yes) { save.tilt = true; store(true); sound.full(); } }); }, { colour: save.tilt ? c : MUTED, solid: false });
-    { const a = !duo && tilt.can ? 1 : 0; micButton(by(40 * u, W * .2 - 104 * u), by(top + 92 * u + a * min(66 * u, (y0 - top - 70 * u) / 3), top + 104 * u + a * 70 * u), 26 * u); }
+    { const a = !duo && tilt.can ? 1 : 0; micButton(by(40 * u, duo ? 34 * u : W * .2 - 104 * u), by(top + 92 * u + a * min(66 * u, (y0 - top - 70 * u) / 3), top + (duo ? 92 : 104) * u + a * 70 * u), 26 * u); }
     // which page, and the way to the next
     const py = by(y0 - 20 * u, bottom - 23 * u); for (let q = 0; q < PAGES; q++) shape(css(q === leaf[who] ? c : FG, q === leaf[who] ? 1 : .3), oval(mid + (q - (PAGES - 1) / 2) * 16 * u, py, (q === leaf[who] ? 4.6 : 3.2) * u));
     for (const d of [-1, 1]) if (leaf[who] + d >= 0 && leaf[who] + d < PAGES) roundButton(d < 0 ? 'less' : 'more', mid + d * 74 * u, py, 17 * u, () => { g.lineCap = g.lineJoin = 'round'; shape(null, c2 => { c2.moveTo(-d * 4, -8); c2.lineTo(d * 5, 0); c2.lineTo(-d * 4, 8); }, css(FG), 3.4); }, () => turnTo(d), { colour: c });
@@ -623,7 +623,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     if (all && ![...save.orn, ...save.gifts].some(o => o.id === STAR && o.of === songKey)) wrap2(STAR);   // every note caught: a gold star as well
     store(true); sync(true); go(Lights(who, songIndex, fresh2, { all, risen, beaten: beaten ? rival : '', link }));
   }
-  const powerY = () => split ? by(H / 2 - 52 * u, bottom - 46 * u) : lanes[0].dir > 0 ? bottom - 46 * u : by(top + 96 * u, bottom - 46 * u), powerX = () => split ? by(W - 40 * u, W / 2) : R - 40 * u;
+  const powerY = () => split ? by(H / 2 - 52 * u, bottom - 46 * u) : lanes[0].dir > 0 ? bottom - 46 * u : by(top + 152 * u, bottom - 46 * u), powerX = () => split ? by(W - 40 * u, W / 2) : R - 40 * u;
   /* the other girl, far or near: a round window into her world. She shines with each catch, and sleeps while her phone does */
   const holeX = () => L + 42 * u, holeY = () => lanes[0].dir > 0 ? bottom - 50 * u : by(top + 104 * u, bottom - 50 * u);
   function porthole() {
@@ -653,7 +653,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     shine(l.girl === 'alice' ? TANGERINE : MAUVE, x, y, (powered ? 150 : 92) * u, powered ? .6 : .38);
     for (let q = 0, n = min(12, run.streak / 2 | 0); q < n; q++) { const f = (T * .8 + q * .381) % 1; shape(css(NOTE_COLOURS[q % 7], (1 - f) * .85), star(x + sin(q * 2.4 + f * 3) * 34 * u, y - l.dir * (26 + 96 * f) * u, (6.5 - 4 * f) * u, (2.6 - 1.6 * f) * u, 4, T + q)); }   // a tail of stars that grows with every catch in a row
     if (powered && l.girl === 'ariel') for (let q = 0; q < 3; q++) { const f = (T * .9 + q / 3) % 1; shape(null, oval(x, y, (30 + 120 * f) * u), css(mix(MAUVE, FG, .4), (1 - f) * .6), 2.5 * u); }
-    if (mighty()) { const left = clamp(run.mighty - run.t), age = T - run.burst; (l.girl === 'alice' ? powerAlice : powerAriel)(x, y, u * (.6 + .4 * left), age > 60 ? 8 : age, zone.y, zone.y + zone.h); }
+    if (mighty()) { const left = clamp(run.mighty - run.t), age = T - run.burst, blaze = x => (l.girl === 'alice' ? powerAlice : powerAriel)(x, y, u * (.6 + .4 * left), age > 60 ? 8 : age, zone.y, zone.y + zone.h), off = OX; if (split) blaze(x); else wide(() => blaze(x + off)); }
     const mood = l.oops > 0 ? 'oops' : powered && l.girl === 'ariel' ? 'sing' : glad ? 'joy' : '';
     at(x, y + sin(T * 2.4) * 3 * u, k, (split && l.dir > 0 ? PI * (1 - side) : 0) + l.lean * .5 * (split && l.dir > 0 ? by(-1, 1) : 1) + spin, () => l.girl === 'alice' ? drawAlice({ t: T, fall: split ? .15 : 1, mood, gaze: split ? -1 : 1, look: l.lean * 2, style: save.style.alice }) : drawAriel({ t: T * 1.25, mood, gaze: -1, look: l.lean * 2, bend: -l.lean * 1.4, style: save.style.ariel })); if (over) at(x, y + sin(T * 2.4) * 3 * u, k, l.lean * .5 + spin, () => crossing(l.girl));
     g.restore();

@@ -93,8 +93,8 @@ const Invite = song => {
   const self = {
     name: 'invite', song, girl, token, get wire() { return line2; }, enter() { address('#j=' + token); try { localStorage.setItem(KEY + '.mine', token); } catch (e) { /* only a memory */ } save.where = 'songs:duo'; store(true); },
     draw(dt) {
-      worlds2(T * 30, T * 30, levelOf('duo')); g.fillStyle = css(INK, .5); g.fillRect(-OX, 0, FULL, H); const ready = line2 && line2.up, cx = by(W / 2, W * .27), cy = by(lerp(top + 96 * u, bottom - 236 * u, .47), top + (bottom - top) * .54), tx = by(W / 2, W * .71);
-      touching(cx, cy, by(1.06, .92) * u, girl, (T - t0) % 4.4, ready);
+      worlds2(T * 30, T * 30, levelOf('duo')); g.fillStyle = css(INK, .5); g.fillRect(-OX, 0, FULL, H); const ready = line2 && line2.up, cx = by(W / 2, W * .27), cy = by((top + bottom - 96 * u) / 2, top + (bottom - top) * .54), tx = by(W / 2, W * .71);
+      touching(cx, cy, by(min(1.06 * u, (bottom - top - 340 * u) / 330), .92 * u), girl, (T - t0) % 4.4, ready);
       words(SAY2.touch, tx, by(top + 74 * u, top + 78 * u), 21 * u, FG, by(W - 40 * u, W * .5)); words(SAY2.share, tx, by(top + 104 * u, top + 110 * u), 14.5 * u, mix(MINT, FG, .35), by(W - 40 * u, W * .5), 500);
       const y = by(bottom - 188 * u, top + 160 * u); pill('share', tx, y, SAY2.invite, MINT, () => { sent = true; send(); }, 0);
       pill('start', tx, y + 58 * u, SAY2.start, TINT[girl], () => go(Play(girl, song)));
