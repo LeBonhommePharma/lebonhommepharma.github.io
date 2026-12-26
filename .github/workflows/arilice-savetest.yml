@@ -69,3 +69,32 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone') and 'Max' not in x['name'] and 'SE' not in x['name']]; c.sort(); print(c[-1][2]); print('NOTE device',c[-1][:2],file=sys.stderr)")
           xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b > /dev/null
           xcodebuild test -project T.xcodeproj -scheme S -destination "id=$ID" -only-testing:UITests/SoundTest -parallel-testing-enabled NO 2>&1 | grep -E "^IMG|NOTE|error:|Test Case|\*\* " || true
+
+  real:
+    if: contains(github.event.head_commit.message, 'real')
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chrome]
+        part: [save, sing, two, speed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arilice-next
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The page in a real browser
+        env:
+          STORE: ${{ contains(github.event.head_commit.message, 'hosted') && 'hosted' || '' }}
+          SHOTS: /tmp/shots
+          TELL_SHOTS: '1'
+          LIVE: /tmp/live.html
+        run: |
+          git fetch -q --depth 1 origin main && git show FETCH_HEAD:arilice/index.html > /tmp/live.html
+          cd tools/arilice && node build.mjs && npm i --no-save --no-package-lock --no-audit --no-fund playwright-core@1.57.0 >/dev/null
+          if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
+          export CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)
+          node test/real.mjs ${{ matrix.engine }} ${{ matrix.part }}
