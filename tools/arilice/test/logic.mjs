@@ -14,8 +14,8 @@ export async function hangAll(e, who) {                       // open and hang w
 }
 async function playAll(who, k, skill) {
   const e = await boot({ nodraw: true }); e.api.go(e.api.Play(who, k)); const p = skill ? player(e, skill) : null, l = e.api.scene.lanes; let c = 0; while (e.api.scene.name === 'play' && c++ < 9000) e.frames(1, 17, p);
-  assert.equal(e.api.scene.name, 'lights', who + k); assert(l.every(x => x.res.every(r => r > 0))); const all = l.every(x => x.res.every(r => r === 1)); assert.equal(await hangAll(e, who), all ? 2 : 1);
-  const s = JSON.parse(e.store.get('arilice.v1')); assert.equal(s.run, null); assert.equal(s.gifts.length, 0); assert.equal(s.orn.length, all ? 2 : 1); assert.equal(s.plays[who], 1); return l.map(x => Math.round(100 * x.res.filter(r => r === 1).length / x.res.length)).join('/');
+  assert.equal(e.api.scene.name, 'lights', who + k); assert(l.every(x => x.res.every(r => r > 0))); const all = l.every(x => x.res.every(r => r === 1)); const hung = await hangAll(e, who);
+  const s = JSON.parse(e.store.get('arilice.v1')); assert.equal(s.run, null); assert.equal(s.gifts.length, 0); const won = s.orn.filter(o => [28, 29, 30, 31, 32].includes(o.id)).length; assert(won <= (who === 'duo' ? 1 : 0), `${who}: ${won} of the kinds won only together`); assert.equal(hung, (all ? 2 : 1) + won); assert.equal(s.orn.length, (all ? 2 : 1) + won); assert.equal(s.plays[who], 1); return l.map(x => Math.round(100 * x.res.filter(r => r === 1).length / x.res.length)).join('/');
 }
 if (['alice', 'ariel', 'duo'].includes(part)) for (let k = 0; k < 4; k++) console.log(part, 'song', k + 1, '% caught, first time [no hands | slow | medium | quick]:', (await Promise.all([null, slow, mid, fast].map(s => playAll(part, k, s)))).join(' | '));
 if (part === 'misc') {

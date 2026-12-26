@@ -38,6 +38,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `all.mjs`, twice, from the reviewers of pull request 104, both to make it stricter. A test that hangs and is stopped after 240 seconds ends without a number, and that counted as passed; now only a clean end does. And three parts of `logic.mjs` (`alice`, `ariel`, `duo`: four songs each, played from start to end by four kinds of hands, every present hung, what is saved looked at) were never on the list, because the check for forgotten parts didn't know the way that file names them; they run now, and the check knows it.
 
+- `logic.mjs`, part `duo`: it asked for exactly 1 present after a song for two, 2 after a perfect one. It was written before decorations won only together were asked for; since then such a song can also bring one of those five, so the old line went red about three times in four on a page doing what was asked. It now asks for the same 1 or 2, still exactly, plus the ones of those five kinds; of those at most 1 (the page makes it so: the end of a song runs once and has one place that hands one out, on one phone and on two); and none at all when one plays alone, which nothing asked before. Seen red on five broken pages: a stray present, a missing gold star, two won together in one song, and one won alone, as either girl.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
