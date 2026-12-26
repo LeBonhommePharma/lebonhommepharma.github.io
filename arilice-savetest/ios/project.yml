@@ -1,0 +1,8 @@
+name: T
+options: { deploymentTarget: { iOS: "17.0" }, createIntermediateGroups: true }
+settings: { CODE_SIGNING_ALLOWED: "NO", CODE_SIGNING_REQUIRED: "NO", GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "5.0" }
+targets:
+  Host: { type: application, platform: iOS, sources: [Host], settings: { PRODUCT_BUNDLE_IDENTIFIER: test.host } }
+  UITests: { type: bundle.ui-testing, platform: iOS, sources: [UITests], dependencies: [{ target: Host }], settings: { PRODUCT_BUNDLE_IDENTIFIER: test.ui, TEST_TARGET_NAME: Host } }
+schemes:
+  S: { build: { targets: { Host: all, UITests: [test] } }, test: { targets: [UITests] } }

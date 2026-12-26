@@ -1,5 +1,5 @@
 name: Arilice save test (temporary)
-# Opens the live /arilice/ page in Safari's engine and in Chrome, kills the browser, opens it again. Lives on its own branch only.
+# Opens the live /arilice/ page in real browsers, kills them, opens it again. Lives on its own branch only.
 on:
   push:
     branches: [arilice-savetest]
@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [webkit, chrome]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -25,3 +25,16 @@ jobs:
           echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
       - name: Kill and reopen
         run: cd arilice-savetest && (node savetest.mjs ${{ matrix.engine }} || echo "::notice title=arilice::the script stopped early")
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Safari on an iPhone simulator
+        run: |
+          cd arilice-savetest/ios && (brew install xcodegen > /tmp/b.log 2>&1 || tail -5 /tmp/b.log); xcodegen generate
+          mkdir -p /tmp/www && echo '<!doctype html><meta name=viewport content="width=device-width, initial-scale=1"><body style="margin:0"><iframe src="https://thebonhomme.com/arilice/" style="border:0;position:fixed;inset:0;width:100%;height:100%"></iframe>' > /tmp/www/index.html
+          (cd /tmp/www && python3 -m http.server 8099 >/dev/null 2>&1 &)
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone') and 'Max' not in x['name'] and 'SE' not in x['name']]; c.sort(); print(c[-1][2]); print('NOTE device',c[-1][:2],file=sys.stderr)")
+          xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcodebuild test -project T.xcodeproj -scheme S -destination "id=$ID" -parallel-testing-enabled NO 2>&1 | grep -E "^IMG|NOTE|error:|Test Case|\*\* " || true
