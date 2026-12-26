@@ -24,6 +24,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `new.mjs touch`, the check that every button is on the screen. It compared a button's place with the width of the playing column, which was the width of the screen as long as the game only stood upright. On its side the column is the middle of the glass, and pause and sound live at the edges of the glass, outside it, so the check called them off the screen when they were on it. It is not loosened to the whole screen for everything: a button now says itself where it lives. One of the playing column is still held to the column, both ways up; one that says it lives at the edge of the glass is held to the glass. Upright the two are the same line, and the test says so, so nothing that was held to the column upright is held to anything wider. As many buttons are looked at as before, 348, 72 of them at the edge. Seen failing on the page before its buttons said where they live (820 by 500, on its side), and on two broken pages: a button of the column drifting out of it on its side, and pause sliding off the glass.
 
+- `store.sh` is written anew for the one database file that takes the place of the two before. What it asked of the login is gone with the login; everything it asked of the scoreboard (who may touch what, honest players, made-up scores, floods, a full board, twenty clients at once) is asked as before, now of one table for everybody, and the trees are asked for in full, which they never were: a tree only grows, stays with its own phone, holds no words, and stops at a size.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
@@ -31,3 +33,13 @@ A test is written before the code it checks, and never bent to let the code pass
 - `pair.mjs`, part `half`: a phone that locks while it waits, and one that locks in the middle of a song, each leaving a dead line behind. The invite still works, once, and the lines alive and half alive are never more than three.
 - `board.mjs`, part `look`: somebody else's tree, opened from the board, is only looked at. A visitor, each girl, and one who has played with her tap and drag 160 times on her decorations and everywhere else, press every button, and come back to it; her row is the same to the letter, nobody takes anything home, and nothing is written under a key that is not the phone's own. Seen failing on a page where a tap takes the decoration.
 - `tabs.mjs`: the game open in two tabs, starting from a tree the live page itself saved. All six decorations are there whichever tab is closed first; two copies put together at the start count as news; and "saved" is said only for the tree that is really there. Seen failing on the version of pull request 102 that had the fault, and passing after its repair. Two more parts since, each from a reviewer's remark on that pull request: `poorer`, a tab that knows less changes only a setting and must not write over the tree of the other; and `late`, a tab that opens at any of eighteen moments while the other one hangs something. Both fail on the page as merged and on the one before it, and pass now.
+- `new.mjs`, part `wait`: told by the store that the tree is not written yet, the page asks again until it is, and no longer. Seen failing before the page listened to that word.
+- `store.mjs`: the built page itself plays against the real database file, each call made by name as the hosted API makes it.
+
+## Three faults that are on the page that is live, and go with this update
+
+All three need the game open twice in the same browser. All three were already on the page before pull request 102 (compared on both); none came in with its merge code, which repaired one half of the third.
+
+1. A tab that knows less changes only a setting and writes over what the other tab hung since. (`tabs.mjs poorer`)
+2. A tab that opens at the very moment the other one hangs something can lose it, or put it back where it was. (`tabs.mjs late`)
+3. When two copies are put together, the richer grade is not always kept. Pull request 102 repaired it for a decoration that hangs in both; still wrapped in both, or hung in one and wrapped in the other, it could fall back to the poorer one until now. (`tabs.mjs poorer`)
