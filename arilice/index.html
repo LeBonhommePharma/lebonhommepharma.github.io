@@ -1251,7 +1251,7 @@ const sound = (() => {
   const LEVEL = .62, hz = m => 440 * Math.pow(2, (m - 69) / 12), quiet = p => { if (p && p.catch) p.catch(() => {}); return p; };
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ }
+    mic.session();
     ac = new AC(); clock = -1; const lim = ac.createDynamicsCompressor();
     // only a safety net for the loudest moments: the stock setting squeezed the whole song each time a new note came in, so the ones still ringing dropped away
     for (const [k, v] of [['threshold', -5], ['knee', 5], ['ratio', 8], ['attack', .003], ['release', .09]]) if (lim[k]) lim[k].value = v;
@@ -1275,26 +1275,26 @@ const sound = (() => {
   /* The microphone, only while somebody wants to sing. What it hears goes straight into the one measure of how well the tune is followed, together with what the game itself is playing at that moment, and is gone: nothing is kept,
      nothing is sent, and it is let go when the song is over. The phone's own help (taking away echo and noise, evening out) is asked to stay off: it is made for speech and swallows a hummed note. */
   const mic = (() => {
-    let stream = null, want = false, asking = null, src = null, both = null, ears = null, level = 0, note = null; const has = () => !framed && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { /* older iOS */ } };
-    const part2 = () => { for (const n of [src, both, ears]) if (n) try { n.disconnect(); } catch (e) { /* it was never joined */ } if (ears) ears.onaudioprocess = null; src = both = ears = null; level = 0; };
+    let stream = null, want = false, asking = null, away = false, src = null, both = null, ears = null, fed = null, level = 0, note = null; const has = () => !framed && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), session = () => { try { if (navigator.audioSession) navigator.audioSession.type = stream || asking && want && !away ? 'play-and-record' : 'playback'; } catch (e) { /* older iOS */ } };
+    const part2 = () => { if (fed) try { fed.disconnect(both); } catch (e) { /* it was never joined */ } for (const n of [src, both, ears]) if (n) try { n.disconnect(); } catch (e) { /* nor this */ } if (ears) ears.onaudioprocess = null; src = both = ears = fed = null; level = 0; };
     const self = {
-      get can() { return has(); }, get want() { return want; }, get live() { return !!ears; }, get level() { return level; }, set note(m) { note = m; },
+      session, get asking() { return !!asking && !away; }, get can() { return has(); }, get want() { return want; }, get live() { return !!ears; }, get level() { return level; }, set note(m) { note = m; },
       /* into the sound graph: the voice on one side, the game's own sound on the other, sample beside sample. Again after the phone has taken the sound away and a new one was started */
       join() {
         part2(); if (!stream || !ac) return; try {
-          const hear = listener(ac.sampleRate); src = ac.createMediaStreamSource(stream); both = ac.createChannelMerger(2); ears = ac.createScriptProcessor(4096, 2, 1); src.connect(both, 0, 0); out.connect(both, 0, 1); both.connect(ears); ears.connect(ac.destination);
+          const hear = listener(ac.sampleRate); src = ac.createMediaStreamSource(stream); both = ac.createChannelMerger(2); ears = ac.createScriptProcessor(4096, 2, 1); src.connect(both, 0, 0); out.connect(both, 0, 1); fed = out; both.connect(ears); ears.connect(ac.destination);
           ears.onaudioprocess = e => { level = hear.feed(e.inputBuffer.getChannelData(0), e.inputBuffer.getChannelData(1), note); };
         } catch (e) { part2(); }                              // this phone can't: she plays on without
       },
       ask() {                                                 // only ever from her own tap
-        if (!has()) return Promise.resolve(false); want = true; if (stream) return Promise.resolve(true); if (asking) return asking; session('play-and-record');
-        return asking = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(s => { asking = null; if (!want) { s.getTracks().forEach(t => t.stop()); session('playback'); return false; } stream = s; s.getTracks().forEach(t => t.addEventListener('ended', () => { if (stream === s) self.rest(); })); wake(); self.join(); return true; }, () => { asking = null; want = false; session('playback'); return false; });   // a no is a no
+        if (!has()) return Promise.resolve(false); want = true; away = false; if (stream) return Promise.resolve(true); if (asking) { session(); return asking; }
+        asking = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(s => { asking = null; if (!want || away) { s.getTracks().forEach(t => t.stop()); session(); return false; } stream = s; session(); s.getTracks().forEach(t => t.addEventListener('ended', () => { if (stream === s) self.off(); })); wake(); self.join(); return true; }, () => { asking = null; want = false; session(); return false; }); session(); return asking;   // a no is a no; and whoever has left the song by the time the phone gives it, has no use for it
       },
-      rest() { if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => t.stop()); session('playback'); } part2(); },   // let go, until the next song
+      rest() { away = true; if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => t.stop()); } session(); part2(); },   // let go, until the next song
       off() { want = false; self.rest(); },
     }; return self;
   })();
-  const ready = () => ac && ac.state === 'running' && on;
+  const ready = () => ac && ac.state === 'running' && !tries && on;                 // while its clock stands still nothing is asked of it, or all of it would sound at once when it moves again
   function ring(node, ...rest) { const all = [node, ...rest]; ringing.add(all); node.onended = () => { ringing.delete(all); for (const n of all) n.disconnect(); }; }
   function tone(f, gain, len, { type = 'sine', attack = .004, delay = 0, from, glide = .07, vib = 0, echo = 1 } = {}) {
     if (!ready()) return;
@@ -1342,7 +1342,7 @@ const sound = (() => {
    up the picture is. How she happens to hold it is her middle: learned in the first second, followed slowly after that, and learned again when the screen has turned. */
 const tilt = (() => {
   const Kind = window.DeviceOrientationEvent, can = !!Kind && (!!Kind.requestPermission || navigator.maxTouchPoints > 0), FULL2 = 44;   // degrees from one side of her way to the other
-  let on = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
+  let on = false, want = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
   const angle = () => { const o = window.screen && window.screen.orientation; return o && o.angle !== undefined ? o.angle : window.orientation || 0; };
   function read(e) {
     if (e.beta === null || e.beta === undefined || e.gamma === null) return;
@@ -1350,10 +1350,13 @@ const tilt = (() => {
   }
   function listen() { if (!on) { on = true; addEventListener('deviceorientation', read); } }
   return {
-    can, get on() { return on; },
+    can, get on() { return on; }, get asking() { return !!asking && want; },
     /* must be called from inside a tap: an iPhone asks her, once per visit */
-    ask() { return on ? Promise.resolve(true) : !can ? Promise.resolve(false) : asking = asking || (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } finally { asking = null; } listen(); return true; })(); },
-    off() { on = false; seen = false; removeEventListener('deviceorientation', read); },
+    ask() {
+      if (!can) return Promise.resolve(false); want = true; if (on) return Promise.resolve(true); if (asking) return asking;
+      const q = asking = (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } if (want) listen(); return want; })().finally(() => { if (asking === q) asking = null; }); return q;   // turned off again before the answer came: off
+    },
+    off() { on = want = false; seen = false; removeEventListener('deviceorientation', read); },
     begin() { age = 0; turn = -1; letGo = null; took = 1; },
     /* where she wants to be, 0 to 1, or null. A finger on the glass comes first; after it, she stays where it left her until the phone leans by more than her hand trembles */
     steer(x, finger, dt) {
@@ -2330,7 +2333,10 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   function drawCheers() {
     cheers = cheers.filter(c => T - c.t < .7); for (const c of cheers) { const f = (T - c.t) / .7, m = [(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2]; g.lineCap = 'round'; for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 16; j++) { const k = j / 16, v = way * sin(k * PI * 3) * 12 * u * (1 - f); const x = lerp(c.a[0], c.b[0], k) + v, y = lerp(c.a[1], c.b[1], k) + v * .3; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c.c, FG, .5), .8 * (1 - f)), (3.4 - 2.6 * f) * u); g.font = `700 ${(20 + 10 * f) * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(GOLD, 1 - f * f); g.fillText('×2', m[0], m[1] - 24 * f * u); }
   }
+  /* the phone asks her something (may it hear her, may it feel how it leans) and covers the glass: her song waits. On a phone that lets her play beside the question a touch is enough to go on. Two phones never wait */
+  let goOn = false, heard = false; const asks = () => !link && !goOn && (sound.mic.asking || tilt.asking);
   function step(dt) {
+    if (asks()) { if (run.t >= LEAD - 1 && run.hold <= 0) run.hold = 1.5; return; }
     if (!split && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
     let rate = 1; if (link) {                                 // both phones at the same place in the song: the one that joined leans gently towards the other, and whoever is a beat behind (she slept, the line was gone) steps in where the song is
@@ -2422,10 +2428,10 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   const me = {
     name: 'play', hum: 0, slim: !split, link, get wire() { return link ? link.line : undefined; }, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace, drift,
     unleash, get ready() { return ready(); }, get mighty() { return mighty(); }, need, songKey, across: !!over, current,
-    down: p => { if (!run.paused) steer(p); }, move: (p, f) => { if (!run.paused) steer(p, f); },
+    down: p => { if (asks()) goOn = true; if (!run.paused) steer(p); }, up: () => { if (!run.paused) for (const f of fingers.values()) if (!f.on) steer(f, f); }, move: (p, f) => { if (!run.paused) steer(p, f); },
     enter() { tilt.begin(); if (sound.mic.want) sound.mic.ask(); if (!saved) { save.where = 'songs:' + who; keep(); } },
     draw(dt) {
-      if (sound.mic.live) { const t = run.t, n = run.paused ? null : song.melody.find(q => q.t <= t && t < q.t + q.d); sound.mic.note = n ? n.m : null; me.hum = run.paused ? 0 : sound.mic.level; } if (!run.paused) step(dt); if (scene.run !== run) return;
+      if (heard && !sound.mic.live) { heard = false; me.hum = 0; } if (sound.mic.live) { heard = true; const t = run.t, n = run.paused ? null : song.melody.find(q => q.t <= t && t < q.t + q.d); sound.mic.note = n ? n.m : null; me.hum = run.paused ? 0 : sound.mic.level; } if (!run.paused) step(dt); if (scene.run !== run) return;
       const s = run.t * song.spb * speed(lanes[0]);
       if (split) worlds2(s, s, lvl); else wide(() => { if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); } });
       if (split) at(W / 2, H / 2, 1, side * PI / 2, () => { const r = by(FULL, H) / 2; shine(FG, 0, 0, by(W * .7, H * .6), .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = -r; x <= r; x += 8) { const y = (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x > -r ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); });   // where the two worlds meet
@@ -2512,8 +2518,9 @@ function easier(ms) {
 }
 function frame(now) {
   requestAnimationFrame(frame); if (document.hidden) return; sound.keep(now); easier(now - last);
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt; const t0 = performance.now(); tick(dt); cost = cost * .97 + (performance.now() - t0) * .03;
-  if (cost > 13 && quality > 1.5) { quality -= .5; cost = 0; fit(); }
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt;
+  if (cost > 13 && canvas.scale > 1.5) { quality = canvas.scale - .5; cost = 0; fit(); }                                 // before anything is drawn: a canvas of another size is blank
+  const t0 = performance.now(); tick(dt); cost = cost * .97 + (performance.now() - t0) * .03;
 }
 function tick(dt) {
   glint = calm ? 2.3 : T; if (wire) wire.step();

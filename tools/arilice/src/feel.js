@@ -3,7 +3,7 @@
    up the picture is. How she happens to hold it is her middle: learned in the first second, followed slowly after that, and learned again when the screen has turned. */
 const tilt = (() => {
   const Kind = window.DeviceOrientationEvent, can = !!Kind && (!!Kind.requestPermission || navigator.maxTouchPoints > 0), FULL2 = 44;   // degrees from one side of her way to the other
-  let on = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
+  let on = false, want = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
   const angle = () => { const o = window.screen && window.screen.orientation; return o && o.angle !== undefined ? o.angle : window.orientation || 0; };
   function read(e) {
     if (e.beta === null || e.beta === undefined || e.gamma === null) return;
@@ -11,10 +11,13 @@ const tilt = (() => {
   }
   function listen() { if (!on) { on = true; addEventListener('deviceorientation', read); } }
   return {
-    can, get on() { return on; },
+    can, get on() { return on; }, get asking() { return !!asking && want; },
     /* must be called from inside a tap: an iPhone asks her, once per visit */
-    ask() { return on ? Promise.resolve(true) : !can ? Promise.resolve(false) : asking = asking || (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } finally { asking = null; } listen(); return true; })(); },
-    off() { on = false; seen = false; removeEventListener('deviceorientation', read); },
+    ask() {
+      if (!can) return Promise.resolve(false); want = true; if (on) return Promise.resolve(true); if (asking) return asking;
+      const q = asking = (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } if (want) listen(); return want; })().finally(() => { if (asking === q) asking = null; }); return q;   // turned off again before the answer came: off
+    },
+    off() { on = want = false; seen = false; removeEventListener('deviceorientation', read); },
     begin() { age = 0; turn = -1; letGo = null; took = 1; },
     /* where she wants to be, 0 to 1, or null. A finger on the glass comes first; after it, she stays where it left her until the phone leans by more than her hand trembles */
     steer(x, finger, dt) {

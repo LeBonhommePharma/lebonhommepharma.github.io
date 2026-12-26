@@ -572,7 +572,10 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   function drawCheers() {
     cheers = cheers.filter(c => T - c.t < .7); for (const c of cheers) { const f = (T - c.t) / .7, m = [(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2]; g.lineCap = 'round'; for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 16; j++) { const k = j / 16, v = way * sin(k * PI * 3) * 12 * u * (1 - f); const x = lerp(c.a[0], c.b[0], k) + v, y = lerp(c.a[1], c.b[1], k) + v * .3; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c.c, FG, .5), .8 * (1 - f)), (3.4 - 2.6 * f) * u); g.font = `700 ${(20 + 10 * f) * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(GOLD, 1 - f * f); g.fillText('×2', m[0], m[1] - 24 * f * u); }
   }
+  /* the phone asks her something (may it hear her, may it feel how it leans) and covers the glass: her song waits. On a phone that lets her play beside the question a touch is enough to go on. Two phones never wait */
+  let goOn = false, heard = false; const asks = () => !link && !goOn && (sound.mic.asking || tilt.asking);
   function step(dt) {
+    if (asks()) { if (run.t >= LEAD - 1 && run.hold <= 0) run.hold = 1.5; return; }
     if (!split && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
     let rate = 1; if (link) {                                 // both phones at the same place in the song: the one that joined leans gently towards the other, and whoever is a beat behind (she slept, the line was gone) steps in where the song is
@@ -664,10 +667,10 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   const me = {
     name: 'play', hum: 0, slim: !split, link, get wire() { return link ? link.line : undefined; }, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace, drift,
     unleash, get ready() { return ready(); }, get mighty() { return mighty(); }, need, songKey, across: !!over, current,
-    down: p => { if (!run.paused) steer(p); }, move: (p, f) => { if (!run.paused) steer(p, f); },
+    down: p => { if (asks()) goOn = true; if (!run.paused) steer(p); }, up: () => { if (!run.paused) for (const f of fingers.values()) if (!f.on) steer(f, f); }, move: (p, f) => { if (!run.paused) steer(p, f); },
     enter() { tilt.begin(); if (sound.mic.want) sound.mic.ask(); if (!saved) { save.where = 'songs:' + who; keep(); } },
     draw(dt) {
-      if (sound.mic.live) { const t = run.t, n = run.paused ? null : song.melody.find(q => q.t <= t && t < q.t + q.d); sound.mic.note = n ? n.m : null; me.hum = run.paused ? 0 : sound.mic.level; } if (!run.paused) step(dt); if (scene.run !== run) return;
+      if (heard && !sound.mic.live) { heard = false; me.hum = 0; } if (sound.mic.live) { heard = true; const t = run.t, n = run.paused ? null : song.melody.find(q => q.t <= t && t < q.t + q.d); sound.mic.note = n ? n.m : null; me.hum = run.paused ? 0 : sound.mic.level; } if (!run.paused) step(dt); if (scene.run !== run) return;
       const s = run.t * song.spb * speed(lanes[0]);
       if (split) worlds2(s, s, lvl); else wide(() => { if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); } });
       if (split) at(W / 2, H / 2, 1, side * PI / 2, () => { const r = by(FULL, H) / 2; shine(FG, 0, 0, by(W * .7, H * .6), .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = -r; x <= r; x += 8) { const y = (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x > -r ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); });   // where the two worlds meet
@@ -754,8 +757,9 @@ function easier(ms) {
 }
 function frame(now) {
   requestAnimationFrame(frame); if (document.hidden) return; sound.keep(now); easier(now - last);
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt; const t0 = performance.now(); tick(dt); cost = cost * .97 + (performance.now() - t0) * .03;
-  if (cost > 13 && quality > 1.5) { quality -= .5; cost = 0; fit(); }
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt;
+  if (cost > 13 && canvas.scale > 1.5) { quality = canvas.scale - .5; cost = 0; fit(); }                                 // before anything is drawn: a canvas of another size is blank
+  const t0 = performance.now(); tick(dt); cost = cost * .97 + (performance.now() - t0) * .03;
 }
 function tick(dt) {
   glint = calm ? 2.3 : T; if (wire) wire.step();
