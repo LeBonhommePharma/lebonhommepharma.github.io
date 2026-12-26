@@ -1,0 +1,14 @@
+/* listens to what really leaves the page: every sample level, the limiter's squeeze, the state of the audio clock */
+(() => {
+  const S = window.__snd = { states: [], made: 0, ended: 0, top: 0, rows: [], stuck: 0 }, Real = window.AudioContext || window.webkitAudioContext; if (!Real) return;
+  const link = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...r) { if (S.an && d === S.ac.destination && this !== S.an) link.call(this, S.an); return link.call(this, d, ...r); };
+  class AC extends Real { constructor(...a) { super(...a); S.ac = this; S.an = this.createAnalyser(); S.an.fftSize = 2048; S.states.push(this.state); this.addEventListener('statechange', () => S.states.push(this.state + '@' + (performance.now() / 1000).toFixed(1))); }
+    createDynamicsCompressor() { const c = super.createDynamicsCompressor(); (S.comp = S.comp || []).push(c); return c; }
+    createOscillator() { const o = super.createOscillator(); S.made++; S.top = Math.max(S.top, S.made - S.ended); o.addEventListener('ended', () => S.ended++); return o; } }
+  window.AudioContext = AC; if (window.webkitAudioContext) window.webkitAudioContext = AC;
+  const buf = new Float32Array(2048); let ct = -1;
+  setInterval(() => { if (!S.ac || !S.an) return; S.an.getFloatTimeDomainData(buf); let q = 0, p = 0; for (const v of buf) { q += v * v; p = Math.max(p, Math.abs(v)); } const c = S.comp && S.comp[0]; if (S.ac.state === 'running' && S.ac.currentTime === ct) S.stuck++; ct = S.ac.currentTime; S.rows.push([+(performance.now() / 1000).toFixed(3), +Math.sqrt(q / 2048).toFixed(4), +p.toFixed(3), c ? +(typeof c.reduction === 'number' ? c.reduction : c.reduction.value).toFixed(1) : 0]); }, 20);
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;right:0;top:40%;z-index:9;font:10px monospace;color:#fff;background:#000a;pointer-events:none;white-space:pre-wrap'; const put = () => document.body && document.body.appendChild(box); document.addEventListener('DOMContentLoaded', put);
+  S.sum = () => { const r = S.rows, lo = r.map(x => x[3]); let dips = 0, gap = 0, long = 0; for (let i = 3; i < r.length; i++) { if (r[i][3] < r[i - 3][3] - 6) { dips++; i += 3; } } const first = r.findIndex(x => x[1] > .002); let last = first; for (let i = first; i >= 0 && i < r.length; i++) if (r[i][1] > .002) { gap = Math.max(gap, r[i][0] - r[last][0]); last = i; } return { state: S.ac && S.ac.state, clock: S.ac && +S.ac.currentTime.toFixed(1), stuck: S.stuck, states: S.states.slice(-8).join(' '), voices: [S.made, S.ended, S.top], squeezeMax: Math.min(0, ...lo), squeezeAvg: +(lo.reduce((a, b) => a + b, 0) / (lo.length || 1)).toFixed(1), dips6dB: dips, peak: Math.max(0, ...r.map(x => x[2])), longestSilence: +gap.toFixed(2), silentNow: r.length ? +(r[r.length - 1][0] - (last >= 0 ? r[last][0] : 0)).toFixed(2) : 0 }; };
+  setInterval(() => { box.textContent = 'SND ' + JSON.stringify(S.sum()); }, 1000);
+})();
