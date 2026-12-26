@@ -7,6 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), want = process.argv.s
   new: ['who', 'mine', 'trees', 'wait', 'carry', 'score', 'gifts', 'power', 'worlds', 'touch', 'match', 'apart', 'clear 0', 'clear 1', 'clear 2', 'clear 3'], board: ['show', 'look', 'cheat'],
   pair: ['live', 'join', 'first', 'alone', 'race', 'drop', 'half', 'stale'], both: ['pay', 'gifts', 'shine', 'chance'],
   turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice', 'slow'],
+  careful: ['oldtab', 'starts', 'clock', 'strange', 'mate', 'line', 'again', 'copy', 'mic', 'asked', 'lean', 'fingers', 'blank'],
 };
 const jobs = Object.entries(list).flatMap(([f, parts]) => parts.map(p => ({ f, p, name: (f + ' ' + p).trim() }))).filter(j => !want.length || want.some(w => j.name.includes(w)));
 /* a part that is in a file and not in the list above would never be run */
