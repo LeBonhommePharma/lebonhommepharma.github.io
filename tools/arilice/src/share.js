@@ -49,7 +49,7 @@ async function sync(force) {
   const me = mine(), pts = round(me ? save.pts : save.vpts), doc = me ? pack() : null, text = me || pts ? JSON.stringify([me, doc, pts]) : '', news = text && text !== sent, mate = save.mate >= 0 ? { mate: save.mate } : {}; if (!force && !news && Date.now() < nextLook) return;
   busy = true; dirty = false; try {
     const all = await (!news ? ask('arilice_look', mate) : me ? ask('arilice_keep', { who: me, phone: keyed(), mine: doc, pts, ...mate }) : ask('arilice_visit', { phone: keyed(), pts, ...mate }));
-    if (all && all.no) { save.key = ''; save.nom = -1; keyed(); dirty = true; } else if (news && all.you && all.you[2] >= pts) sent = text;   // not all counted yet, or the door was busy: it asks again
+    if (all && all.no) { save.key = ''; save.nom = -1; keyed(); dirty = true; } else if (news && all.you && all.you[2] >= pts && !all.wait) sent = text;   // not all counted or written yet, or the door was busy: it asks again
     line = 'yes'; tries = 0; take(all); if (scene && scene.told) scene.told();
   } catch (e) { line = 'no'; tries++; }
   nextLook = Date.now() + (line === 'yes' ? 20000 : min(120000, 4000 * 2 ** min(tries, 6))); busy = false; if (dirty) sync(true);
