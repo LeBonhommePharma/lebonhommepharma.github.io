@@ -112,3 +112,25 @@ jobs:
       - run: |
           git fetch -q --depth 1 origin main && git show FETCH_HEAD:arilice/index.html > /tmp/live.html
           node next/tools/arilice/build.mjs && node arilice-savetest/xr.mjs "$PWD/next" /tmp/live.html
+
+  livepage:
+    if: contains(github.event.head_commit.message, 'LIVE')
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chrome]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: next
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          (cd next/tools/arilice && node build.mjs && npm i --no-save --no-package-lock --no-audit --no-fund playwright-core@1.57.0 >/dev/null && if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi)
+          export CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)
+          node arilice-savetest/live.mjs ${{ matrix.engine }} "$PWD/next" "$(sha256sum next/arilice/index.html | cut -d' ' -f1)"
