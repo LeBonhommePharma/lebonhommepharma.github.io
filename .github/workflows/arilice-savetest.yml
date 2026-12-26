@@ -98,3 +98,17 @@ jobs:
           if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
           export CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)
           node test/real.mjs ${{ matrix.engine }} ${{ matrix.part }}
+
+  xr:
+    if: contains(github.event.head_commit.message, 'XR')
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: arilice-next
+          path: next
+      - run: |
+          git fetch -q --depth 1 origin main && git show FETCH_HEAD:arilice/index.html > /tmp/live.html
+          node next/tools/arilice/build.mjs && node arilice-savetest/xr.mjs "$PWD/next" /tmp/live.html
