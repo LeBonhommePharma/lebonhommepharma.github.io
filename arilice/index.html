@@ -1342,7 +1342,7 @@ const sound = (() => {
    up the picture is. How she happens to hold it is her middle: learned in the first second, followed slowly after that, and learned again when the screen has turned. */
 const tilt = (() => {
   const Kind = window.DeviceOrientationEvent, can = !!Kind && (!!Kind.requestPermission || navigator.maxTouchPoints > 0), FULL2 = 44;   // degrees from one side of her way to the other
-  let on = false, want = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
+  let on = false, want = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = null, letGo = null, took = 1;
   const angle = () => { const o = window.screen && window.screen.orientation; return o && o.angle !== undefined ? o.angle : window.orientation || 0; };
   function read(e) {
     if (e.beta === null || e.beta === undefined || e.gamma === null) return;
@@ -1357,11 +1357,11 @@ const tilt = (() => {
       const q = asking = (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } if (want) listen(); return want; })().finally(() => { if (asking === q) asking = null; }); return q;   // turned off again before the answer came: off
     },
     off() { on = want = false; seen = false; removeEventListener('deviceorientation', read); },
-    begin() { age = 0; turn = -1; letGo = null; took = 1; },
+    begin() { age = 0; turn = null; letGo = null; took = 1; },
     /* where she wants to be, 0 to 1, or null. A finger on the glass comes first; after it, she stays where it left her until the phone leans by more than her hand trembles */
     steer(x, finger, dt) {
       if (!on || !seen || !dt) return null; const way = angle();
-      if (turn < 0) { a = now; rest = a; turn = way; } else if (way !== turn) { turn = way; rest = now - (x - .5) * FULL2; a = now; age = 0; letGo = null; took = 1; }   // the screen turned: the same place, seen the other way
+      if (turn === null) { a = now; rest = a; turn = way; } else if (way !== turn) { turn = way; rest = now - (x - .5) * FULL2; a = now; age = 0; letGo = null; took = 1; }   // the screen turned: the same place, seen the other way
       const was = a; a += (now - a) * (1 - Math.exp(-dt / .045)); const pace = abs(a - was) / dt; shake += (abs(now - a) - shake) * (1 - Math.exp(-dt / 1.5)); age += dt * Math.exp(-pace * pace / 900);
       rest += (a - rest) * (1 - Math.exp(-dt * (.04 + 5 * Math.exp(-age / .3))));
       if (finger) { letGo = null; took = 0; return null; }
@@ -2174,7 +2174,10 @@ const Board = () => {
 const Look = r => {
   let orn = null, off = false; const self = {
     name: 'look', title: r.name, get orn() { return orn || []; },
-    enter() { peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; }); if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; } },
+    enter() {
+      if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; litStamp++; sound.open(); return; }          // her own: what hangs on this phone, which is never behind
+      peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; });
+    },
     leave() { peek = null; litStamp++; }, over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; }, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); },
     draw(dt) { homeScene(); title(r.name, top + by(21, 27) * u, by(23, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(45, 54) * u, by(13.5, 15) * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
   };
