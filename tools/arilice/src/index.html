@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Arilice</title>
+<!--HEAD-->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arilice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { position: fixed; inset: 0; }
+canvas { display: block; position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#safe { position: absolute; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#note { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); margin: 0 auto; max-width: 420px; box-sizing: border-box; padding: 12px 16px; border: 1.5px solid var(--mint); border-radius: 14px; background: var(--bg); color: var(--fg); font: 500 15px/1.4 'Space Grotesk', system-ui, sans-serif; text-align: center; cursor: pointer; }
+#note[hidden], #word[hidden] { display: none; }
+#word { position: absolute; left: 24px; right: 24px; top: 38%; margin: 0 auto; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+#word input, #word button { box-sizing: border-box; width: 100%; height: 56px; border-radius: 28px; text-align: center; -webkit-appearance: none; appearance: none; }
+#word input { border: 2px solid var(--mint); background: var(--bg); color: var(--fg); font: 600 20px 'Space Grotesk', system-ui, sans-serif; outline-offset: 3px; }
+#word button { border: 0; background: var(--mint); color: var(--bg); font: 700 15px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
+@media (orientation: landscape) { #word { top: 18%; left: 34%; right: 12%; max-width: none; flex-direction: row; } #word button { width: 38%; } }
+</style>
+</head>
+<body>
+<canvas id="game" role="img" aria-label="Arilice, a Christmas music game. Alice falls through an orange Wonderland catching clementines, Ariel swims up through a mauve sea catching pearls, and each one they catch plays the next note of a carol."></canvas>
+<p id="note" role="status" hidden></p>
+<form id="word" hidden><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go"><button type="submit"></button></form>
+<div id="safe"></div>
+<div id="mark" hidden data-src="<!--MARK-->"></div>
+<script>
+(() => {
+'use strict';
+/*SCRIPT*/
+})();
+</script>
+</body>
+</html>
