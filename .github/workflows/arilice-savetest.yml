@@ -1,0 +1,27 @@
+name: Arilice save test (temporary)
+# Opens the live /arilice/ page in Safari's engine and in Chrome, kills the browser, opens it again. Lives on its own branch only.
+on:
+  push:
+    branches: [arilice-savetest]
+permissions:
+  contents: read
+jobs:
+  kill:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chrome]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browsers
+        run: |
+          cd arilice-savetest && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.57.0 >/dev/null
+          if [ "${{ matrix.engine }}" = webkit ]; then npx playwright-core install --with-deps webkit > /tmp/w.log 2>&1 || tail -20 /tmp/w.log; fi
+          echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
+      - name: Kill and reopen
+        run: cd arilice-savetest && (node savetest.mjs ${{ matrix.engine }} || echo "::notice title=arilice::the script stopped early")
