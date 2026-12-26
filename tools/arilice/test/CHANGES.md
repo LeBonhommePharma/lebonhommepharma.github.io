@@ -1,0 +1,21 @@
+# Every line of a test that changed after it was first saved
+
+A test is written before the code it checks, and never bent to let the code pass. When one had to change, this is where and why. No check was removed or made easier.
+
+## The test itself could not run as written (only its set-up changed)
+
+- `tilt.mjs`, `start`: turns to the right page before it presses a song. The tenth song is on the third page, so the test pressed a card that was not there. Seen failing with leaning switched off, for that same song; passes on the real game.
+- `feel.mjs`, `catches`: counts a moment when every girl on the screen has caught her note, instead of exactly one catch. A perfect run for two always catches both notes at once, so nothing was ever counted. Seen failing with a burst for two that stays flat; passes on the real game.
+- `feel.mjs`, part `burst`: for two, plays a second song as well. With two catches at a time the streak climbs by two, so one song gives only three moments in the first step, and the test wants more than three. The numbers it compares, and by how much they must grow, are unchanged.
+- `env.mjs`: the stand-in browser can now take back a listener (`removeEventListener`), as every browser can.
+- `env.mjs`: the stand-in browser now also tells the page about the notch at the sides, which a phone on its side has.
+
+## What was asked for changed, so the check follows it
+
+- `logic.mjs`, "turning the phone": it used to demand that the song stops when the phone is turned. The ask is now the opposite: the game goes on as if nothing had happened. The line now demands the same song, still running, nothing lost, and that pause and resume still work.
+- `new.mjs`, part `gifts`: 28 kinds of decoration became 33 (two places), because five that are won only together were asked for later. The line before it still demands that exactly 27 kinds come from ordinary presents.
+
+## Checks added next to them
+
+- `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
+- `roster.mjs`: the 28 kinds from before, by name and by number, are all still there; and a girl alone, in the hardest world with a next to perfect run, never wins one of the five.
