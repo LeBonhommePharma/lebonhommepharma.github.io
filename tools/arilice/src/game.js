@@ -354,8 +354,8 @@ let called = null;                                             // an invite this
 const visit = s => { save.where = s.name === 'songs' ? 'songs:' + s.who : 'home'; store(true); go(s); };
 /* back to exactly where they were: the same song, the same present, the same screen */
 function whereLeft() {
+  if (called) { const q = called; called = null; return Join(q); }                       // straight in, even on a phone that was never asked whose it is
   if (!save.me && line !== 'off') return Who();
-  if (called) { const q = called; called = null; return Join(q); }
   const r = save.run, p = save.gifts[0]; if (r && SONGS[r.song] && r.res && r.res.length === (r.who === 'duo' && !r.link ? 2 : 1)) return Play(r.who, r.song, r, r.over, r.link && linkAgain(r));
   if (p) return Lights(p.who, p.k, [], { waiting: true });
   const m = /^songs:(alice|ariel|duo)$/.exec(save.where || ''); return m && mayPlay(m[1]) ? Songs(m[1]) : Home();

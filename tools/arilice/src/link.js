@@ -112,10 +112,11 @@ const Invite = song => {
 const Join = q => {
   const from = q.from, girl = other(from), t0 = clock(); let state = 'knocking', knocked = -1e9, told = T; if (canCall()) Wire(q.token, hear); const line2 = wire;
   const call = Link({ girl, token: q.token, host: false, peer: null, me: save.sid, song: q.song, base: 0 });
+  const known2 = () => { if (!save.me && line !== 'off') iAm(girl); };                  // from the first note on this is her phone; an invite that is over makes nobody anyone
   const gone = () => { if (state === 'gone') return; state = 'gone'; told = T; };
   function hear(m) {
     if (scene !== self) { return; } if (m.k === 'no' && m.i === save.sid) { gone(); line2.close(); return; } if (m.k !== 'yes' || typeof m.i !== 'string') return;
-    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: +m.b || 0 }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); go(Play('duo', q.song, null, false, l)); l.say();
+    const l = Link({ girl, token: q.token, host: false, peer: m.i, me: save.sid, song: q.song, base: +m.b || 0 }); l.line = line2; line2.game = l; line2.hear = l.hear; l.hear(m); sound.full(); known2(); go(Play('duo', q.song, null, false, l)); l.say();
   }
   const self = {
     name: 'join', song: q.song, girl, get state() { return state; }, get wire() { return line2; }, enter() { address(''); save.as = girl; },
@@ -126,7 +127,7 @@ const Join = q => {
       GIRLS.forEach((w, i) => { const x = by(W / 2, W * .3) + (i ? 1 : -1) * d * near, there = w === girl || !late; shine(TINT[w], x, y, 110 * u, there ? .5 : .15); g.globalAlpha = there ? 1 : .34; at(x, y + sin(T * 1.6 + i) * 4, u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: late ? '' : 'joy', wave: !i && !late, style: save.style[w] })); g.globalAlpha = 1; });
       const tx = by(W / 2, W * .72), room2 = by(W - 40 * u, W * .48); words(late ? SAY2.gone(NAMES[from]) : SAY2.joining(NAMES[from]), tx, by(top + 78 * u, top + 96 * u), 20 * u, FG, room2);
       if (!late) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(tx + (i - 1) * 22 * u, by(top + 112 * u, top + 132 * u), 5 * u));
-      else { words(SAY2.still, tx, by(top + 108 * u, top + 126 * u), 14 * u, mix(MINT, FG, .35), room2, 500); pill('alone', tx, by(bottom - 132 * u, top + 186 * u), SAY2.solo, TINT[girl], () => go(Play(girl, q.song))); pill('home', tx, by(bottom - 72 * u, top + 246 * u), SAY2.home, mix(MAGNESIUM, INK, .18), () => visit(Home()), 0); }
+      else { words(SAY2.still, tx, by(top + 108 * u, top + 126 * u), 14 * u, mix(MINT, FG, .35), room2, 500); pill('alone', tx, by(bottom - 132 * u, top + 186 * u), SAY2.solo, TINT[girl], () => { known2(); go(Play(girl, q.song)); }); pill('home', tx, by(bottom - 72 * u, top + 246 * u), SAY2.home, mix(MAGNESIUM, INK, .18), () => save.me || line === 'off' ? visit(Home()) : go(Who()), 0); }
       soundButton();
     },
   };
