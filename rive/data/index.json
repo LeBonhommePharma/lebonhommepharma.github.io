@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-26T06:25:44.522Z",
+  "builtAt": "2026-12-26T12:22:37.647Z",
   "cities": [
     {
       "city": "quebec",
@@ -39,7 +39,7 @@
           "sourceUrl": "https://cdn.rtcquebec.ca/Site_Internet/DonneesOuvertes/googletransit.zip",
           "start": "20261224",
           "end": "20270319",
-          "modified": "Fri, 25 Dec 2026 23:30:23 GMT"
+          "modified": "Thu, 24 Dec 2026 23:30:36 GMT"
         },
         {
           "id": "STLévis",
@@ -52,7 +52,7 @@
           "end": "20270307"
         }
       ],
-      "build": "159e12892d99e252"
+      "build": "dd4744013b5d2775"
     },
     {
       "city": "montreal",
@@ -78,8 +78,8 @@
       "counts": {
         "routes": 566,
         "stops": 17699,
-        "trips": 288454,
-        "services": 175,
+        "trips": 287260,
+        "services": 174,
         "timetableStops": 17626
       },
       "agencies": [
@@ -114,7 +114,7 @@
           "end": "20270404"
         }
       ],
-      "build": "c37e1ed44d9be222"
+      "build": "d18780443eca9d4e"
     },
     {
       "city": "sherbrooke",
