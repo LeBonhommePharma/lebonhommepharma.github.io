@@ -1,6 +1,6 @@
 // one source, two pages: a stand-alone page (artifact) and the site page (reads the site's own tokens and fonts)
 import fs from 'node:fs'; const r = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = ['art', 'kinds', 'pairs', 'worlds', 'songs', 'audio', 'feel', 'save', 'share', 'game'].map(f => r(`src/${f}.js`).trimEnd()).join('\n\n'), mark = 'data:image/svg+xml;base64,' + Buffer.from(r('build/mark.svg')).toString('base64');
+const js = ['art', 'kinds', 'pairs', 'worlds', 'songs', 'audio', 'feel', 'save', 'share', 'link', 'game'].map(f => r(`src/${f}.js`).trimEnd()).join('\n\n'), mark = 'data:image/svg+xml;base64,' + Buffer.from(r('build/mark.svg')).toString('base64');
 const page = head => r('src/index.html').replace('<!--HEAD-->', () => head).replace('<!--MARK-->', () => mark).replace('/*SCRIPT*/', () => js);
 const font = f => fs.readFileSync(new URL(`build/${f}.woff2`, import.meta.url)).toString('base64');
 const T = { bg: '#08091A', fg: '#E4E3F5', 'fg-muted': '#8D8CB0', mint: '#45E0A8', violet: '#8B5CF6', tangerine: '#FF9300', firetruck: '#F5232B', aqua: '#00A2FF', strawberry: '#FF2F92', magnesium: '#DCDCE4' };
@@ -15,7 +15,7 @@ fs.writeFileSync(new URL('dist/arilice.html', import.meta.url), page(`<meta name
 fs.writeFileSync(new URL('dist/site/arilice/index.html', import.meta.url), page(`<meta name="description" content="${desc}">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vfvxfjjlkvobzssavias.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://vfvxfjjlkvobzssavias.supabase.co wss://vfvxfjjlkvobzssavias.supabase.co; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thebonhomme.com/arilice/">
 <meta property="og:title" content="Arilice">

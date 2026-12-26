@@ -345,14 +345,16 @@ function pick(who, over, merit, luck = Math.random) {         // which kind is i
 
 /* ---------- scenes ---------- */
 let scene = {}, veil = 0, savedAt = -9, owed = false;         // owed: a decoration was hung and the word "saved" is still to come
-const go = s => { scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
+const go = s => { if (wire && s.wire !== wire) { if (wire.game) wire.game.leave(); else wire.close(); } if (s.name !== 'invite') address(''); scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
 const mayPlay = who => who === 'duo' || !mine() || mine() === who;
 const hung = () => { owed = true; kept.stamp = -9; store(true); };
+let called = null;                                             // an invite this page was opened with, until it is answered
 const visit = s => { save.where = s.name === 'songs' ? 'songs:' + s.who : 'home'; store(true); go(s); };
 /* back to exactly where they were: the same song, the same present, the same screen */
 function whereLeft() {
   if (!save.me && line !== 'off') return Who();
-  const r = save.run, p = save.gifts[0]; if (r && SONGS[r.song] && r.res && r.res.length === (r.who === 'duo' ? 2 : 1)) return Play(r.who, r.song, r, r.over);
+  if (called) { const q = called; called = null; return Join(q); }
+  const r = save.run, p = save.gifts[0]; if (r && SONGS[r.song] && r.res && r.res.length === (r.who === 'duo' && !r.link ? 2 : 1)) return Play(r.who, r.song, r, r.over, r.link && linkAgain(r));
   if (p) return Lights(p.who, p.k, [], { waiting: true });
   const m = /^songs:(alice|ariel|duo)$/.exec(save.where || ''); return m && mayPlay(m[1]) ? Songs(m[1]) : Home();
 }
@@ -455,7 +457,7 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
       roundButton('skin', bx, b0 + step * 2, 26 * u, () => { shape(css(SKINS[st.skin]), oval(0, 0, 11), css(FG, .7), 1.4); shape(null, c2 => { c2.arc(0, 1, 5, .4, PI - .4); }, css(INK), 1.8); [-3.6, 3.6].forEach(x => shape(css(INK), oval(x, -2.6, 1.3))); }, dress('skin', 4), { colour: c });
     }
     SONGS.forEach((s, i) => {
-      if (i >> 2 !== leaf[who]) return; const j4 = i % 4, x = x0 + (j4 % 2) * (w + gap) + slide * W, y = y0 + (j4 >> 1) * (h + gap), id = 's' + i, key = who + ':' + s.id, lit = save.lit[key] || ''; if (abs(slide) < .3) hit(x + w / 2, y + h / 2, w, h, () => { sound.tap(); if (save.tilt && !duo) tilt.ask(); go(Play(who, i, null, over)); }, id);
+      if (i >> 2 !== leaf[who]) return; const j4 = i % 4, x = x0 + (j4 % 2) * (w + gap) + slide * W, y = y0 + (j4 >> 1) * (h + gap), id = 's' + i, key = who + ':' + s.id, lit = save.lit[key] || ''; if (abs(slide) < .3) hit(x + w / 2, y + h / 2, w, h, () => { sound.tap(); if (save.tilt) tilt.ask(); go(duo && line !== 'off' ? Invite(i) : Play(who, i, null, over)); }, id);
       at(x + w / 2, y + h / 2, pressed === id ? .95 : 1, 0, () => {
         shape(css(mix(INK, c, .1), .9), box(-w / 2, -h / 2, w, h, 18 * u), css(over ? TINT[other(who)] : c, over ? .9 : .5), over ? 2.4 : 1.5);
         const own = save.orn.find(o => o.of === key + (over ? '!' : '') && o.id !== STAR); ornament(own ? own.id : s.icon, -w / 2 + 30 * u, -h / 2 + 30 * u, (own ? .7 : .8) * u, sin(T * 1.4 + i) * .1, own ? own.g : 1, own && own.s);
@@ -484,20 +486,21 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
 const levelOf = who => 2 * Math.log2(1 + (save.plays[who] || 0));       // how rich the scenery is: every song finished adds to it, a little less each time
 
 /* ---------- playing ---------- */
-const Play = (who, songIndex, saved, over = false) => {
-  const song = SONGS[songIndex], duo = who === 'duo', land = duo || (who === 'alice') !== !!over, songKey = who + ':' + song.id + (over ? '!' : ''), lvl = levelOf(who), rival = mine() ? other(mine()) : '';
+const Play = (who, songIndex, saved, over = false, link = null) => {
+  /* `duo`: a song for two. `split`: both on this one screen. With a `link` each girl has her own phone, and this one shows hers alone */
+  const song = SONGS[songIndex], duo = who === 'duo', split = duo && !link, land = link ? link.girl === 'alice' : duo || (who === 'alice') !== !!over, songKey = who + ':' + song.id + (over ? '!' : ''), lvl = levelOf(who), rival = mine() ? other(mine()) : '';
   const lane = (girl, notes, dir) => ({ girl, notes, dir, res: notes.map(() => 0), when: [], pay: [], sure: [], live: 0, was: .5, i: 0, x: .5, to: .5, lean: 0, power: -9, joy: 0, oops: 0, bump: 0, moved: 0 });
-  const lanes = duo ? [lane('alice', song.melody, 1), lane('ariel', song.harmony, -1)] : [lane(who, song.melody, who === 'alice' ? 1 : -1)];
+  const lanes = link ? [lane(link.girl, link.girl === 'alice' ? song.melody : song.harmony, link.girl === 'alice' ? 1 : -1)] : duo ? [lane('alice', song.melody, 1), lane('ariel', song.harmony, -1)] : [lane(who, song.melody, who === 'alice' ? 1 : -1)];
   /* harder and harder, and never lost. `base` climbs with every song this player has finished and with the carol itself, always a
      little more and never up to a wall. During the song `heat` rises with the song and with each catch in a row, and sinks when notes
      get away, so there is always a next step up and never a wall. Heat makes the carol run faster, the catch narrower, the leaps wider,
      the notes sway and the grumpy ones crowd in. */
-  const plays = save.plays[who] || 0, base = baseOf(plays, songIndex, over), pays = over ? 3 * (1 + base) / (1 + baseOf(plays, songIndex, false)) : 1;   // the other world: triple, times how much harder it is
+  const plays = save.plays[who] || 0, base = link ? link.base : baseOf(plays, songIndex, over), pays = over ? 3 * (1 + base) / (1 + baseOf(plays, songIndex, false)) : 1;   // the other world: triple, times how much harder it is
  
   const run = { t: 0, beat: -1, hold: 0, paused: false, ended: 0, stamp: 0, heat: base, streak: 0, miss: 0, score: 0, last: 0, mighty: -9, used: 0, burst: -9, twin: 0 };
   /* The same moment, for two: closer to each other than to any other note, which is half the shortest gap in this song. */
   const near = song.melody.slice(1).reduce((a, n, i) => min(a, n.t - song.melody[i].t), 9) / 2; let cheers = [];
-  const goal = () => (base + .55 * clamp((run.t - LEAD) / (song.end - LEAD)) + .35 * (1 - Math.exp(-run.streak / 24))) * (1 - .55 * run.miss);
+  const goal = () => { const both = link && link.here, n = both ? (run.streak + link.streak) / 2 : run.streak, m = both ? (run.miss + link.miss) / 2 : run.miss; return (base + .55 * clamp((run.t - LEAD) / (song.end - LEAD)) + .35 * (1 - Math.exp(-n / 24))) * (1 - .55 * m); };   // two phones, one song: what either of them does moves it for both
   const pace = () => 1 + .3 * run.heat;                       // times the carol's own tempo
   const spot = n => clamp(.5 + (n.p - .5) * (1 - .24 * Math.exp(-1.4 * run.heat)) + sin(run.t * 1.1 + n.t * .9) * .07 * run.heat * run.heat / (1 + run.heat), -.04, 1.04);
   const bumps = []; if (!duo) {
@@ -513,28 +516,34 @@ const Play = (who, songIndex, saved, over = false) => {
   const mighty = () => run.t < run.mighty, ready = () => save.me === 'all' || (save.charge[who] || 0) >= 1;
   const unleash = () => { if (!ready() || mighty() || run.paused || run.ended) return; save.charge[who] = 0; run.mighty = run.t + 16; run.used++; run.burst = T; sound.power(48 + song.chordAt(max(run.t, LEAD))[0] + song.shift + 12); burst(X(lanes[0].x), home(lanes[0]), TINT[who], 40, 2); keep(); };
   if (saved) { run.t = saved.t; run.heat = saved.heat === undefined ? base : saved.heat; run.streak = saved.streak || 0; run.miss = saved.miss || 0; run.score = saved.score || 0; run.mighty = saved.mighty || -9; run.used = saved.used || 0; run.twin = saved.twin || 0; run.beat = floor(saved.t); run.paused = true; lanes.forEach((l, k) => { l.res = saved.res[k].split('').map(Number); l.x = l.to = saved.x[k]; if (saved.power) l.power = saved.power[k]; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; l.bump = bumps.filter(b => b.t < run.t).length; l.moved = 99; }); }
-  const margin = () => 58 * u, box2 = l => duo ? half(l.girl === 'ariel' ? 1 : 0) : { x: 0, y: 0, w: W, h: H }, slot = l => { const b = box2(l), m = duo ? by(margin(), 46 * u) : margin(); return [b.x + m, b.x + b.w - m]; };
+  if (link && !saved) { const p = link.place; run.t = p === null ? -3 : p; run.beat = floor(run.t); }   // a longer way in, so that both are there before the first note
+  const margin = () => 58 * u, box2 = l => split ? half(l.girl === 'ariel' ? 1 : 0) : { x: 0, y: 0, w: W, h: H }, slot = l => { const b = box2(l), m = split ? by(margin(), 46 * u) : margin(); return [b.x + m, b.x + b.w - m]; };
   const X = (p, l = lanes[0]) => { const [a, b] = slot(l); return lerp(a, b, p); }, P = (x, l = lanes[0]) => { const [a, b] = slot(l); return clamp((x - a) / (b - a), -.06, 1.06); };
-  const alone = l => l.dir > 0 ? top + (bottom - top) * .3 : bottom - (bottom - top) * .27, home = l => duo ? by(l.dir > 0 ? top + 92 * u : bottom - 92 * u, l.dir > 0 ? top + (bottom - top) * .4 : alone(l)) : alone(l);
-  const run2 = l => (l.dir > 0 ? H - home(l) : home(l)) / 2.7, speed = l => duo ? by((H / 2 - 92 * u) / 2.1, run2(l)) : run2(l);       // px per second
+  const alone = l => l.dir > 0 ? top + (bottom - top) * .3 : bottom - (bottom - top) * .27, home = l => split ? by(l.dir > 0 ? top + 92 * u : bottom - 92 * u, l.dir > 0 ? top + (bottom - top) * .4 : alone(l)) : alone(l);
+  const run2 = l => (l.dir > 0 ? H - home(l) : home(l)) / 2.7, speed = l => split ? by((H / 2 - 92 * u) / 2.1, run2(l)) : run2(l);       // px per second
   const range = l => mighty() ? W * 2 : (run.t < l.power ? 150 : 41 / (1 + .6 * run.heat)) * u;
-  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), power: lanes.map(l => l.power), heat: run.heat, streak: run.streak, miss: run.miss, score: run.score, mighty: run.mighty, used: run.used, twin: run.twin, over: !!over }; store(); };
-  const pause = () => { if (run.paused || run.ended) return; run.paused = true; keep(); };
-  const resume = () => { run.paused = false; run.hold = 1.5; run.t = max(0, run.t - 1.5); run.beat = floor(run.t); };
+  const keep = () => { save.run = run.ended ? null : { who, song: songIndex, t: run.t, res: lanes.map(l => l.res.join('')), x: lanes.map(l => l.x), power: lanes.map(l => l.power), heat: run.heat, streak: run.streak, miss: run.miss, score: run.score, mighty: run.mighty, used: run.used, twin: run.twin, over: !!over, ...(link && { link: link.pack() }) }; store(); };
+  const pause = () => { if (run.paused || run.ended) return; run.paused = true; keep(); if (link) link.say(); };
+  const resume = () => { run.paused = false; if (link) { link.tell(); if (link.here) return; } run.hold = 1.5; run.t = max(0, run.t - 1.5); run.beat = floor(run.t); };
   function sing(l, n) { (l.girl === 'alice' ? sound.alice : sound.ariel)(n.m, duo && l.girl === 'ariel' ? .8 : 1); if (mighty()) { sound.ariel(n.m + 12, .3); sound.alice(n.m + 7, .22); sound.bass(n.m - 24); } }
   function earn(l, points) { run.last = points; run.score += points; if (mine() === l.girl) save.pts += points; else if (!mine()) save.vpts += points; }
   /* both at the same moment: each is paid double, and a spark jumps from one to the other. It has to be both of them: a girl nobody steers still bumps into notes, and that is nobody's catch.
      `live` is 1 while a hand moves or holds her, and fades within a bar once it is gone */
   function together(i, l, q) {
-    const w = l.sure[i] * q.sure[i]; if (!w) return; run.twin += w; earn(l, round(l.pay[i] * w)); earn(q, round(q.pay[i] * w)); const n = l.notes[i], a = [X(l.x, l), home(l)], b = [X(q.x, q), home(q)]; cheers.push({ a, b, t: T, c: NOTE_COLOURS[n.deg] }); burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, GOLD, 4, 1.3); sound.twin(n.m);
+    const w = l.sure[i] * q.sure[i]; if (!w) return; run.twin += w; earn(l, round((l.pay[i] || 0) * w)); if (q.pay) earn(q, round(q.pay[i] * w)); const n = l.notes[i], a = [X(l.x, l), home(l)], b = q.pay ? [X(q.x, q), home(q)] : [holeX(), holeY()]; cheers.push({ a, b, t: T, c: NOTE_COLOURS[n.deg] }); burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, GOLD, 4, 1.3); sound.twin(n.m);
   }
+  /* two phones: she hears of the other's catch a moment later, and then it counts for both. The same moment is the same place in the song, give or take what the line itself blurs */
+  const met = []; function meet(i) { const l = lanes[0]; if (!link || met[i] || run.ended || l.when[i] === undefined || l.res[i] !== 1 || link.res[i] !== 1 || abs(l.when[i] - l.notes[i].t - link.when[i]) > near + link.blur * pace() / song.spb) return; met[i] = 1; together(i, l, { sure: link.sure, pay: null, x: 0 }); }
+  function skip(p) { const l = lanes[0]; run.t = p; for (let i = l.i; i < l.notes.length && l.notes[i].t < p; i++) if (!l.res[i]) l.res[i] = 2; l.i = l.res.findIndex(r => !r); if (l.i < 0) l.i = l.notes.length; }
   function drawCheers() {
     cheers = cheers.filter(c => T - c.t < .7); for (const c of cheers) { const f = (T - c.t) / .7, m = [(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2]; g.lineCap = 'round'; for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 16; j++) { const k = j / 16, v = way * sin(k * PI * 3) * 12 * u * (1 - f); const x = lerp(c.a[0], c.b[0], k) + v, y = lerp(c.a[1], c.b[1], k) + v * .3; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c.c, FG, .5), .8 * (1 - f)), (3.4 - 2.6 * f) * u); g.font = `700 ${(20 + 10 * f) * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css(GOLD, 1 - f * f); g.fillText('×2', m[0], m[1] - 24 * f * u); }
   }
   function step(dt) {
-    if (!duo && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
+    if (!split && tilt.on) { const l = lanes[0], x = tilt.steer(l.to, [...fingers.values()].some(f => !f.on), dt); if (x !== null) { if (abs(x - l.to) > .02) l.moved += dt; l.to = x; } }
     if (run.hold > 0) { const b = Math.ceil(run.hold / .5); run.hold -= dt; if (Math.ceil(run.hold / .5) !== b || run.hold <= 0) sound.tick(); return; }
-    run.heat += (goal() - run.heat) * (1 - Math.exp(-dt / 1.5)); run.t += dt * pace() / song.spb; const beat = floor(run.t); let news = false;
+    let rate = 1; if (link) {                                 // both phones at the same place in the song: the one that joined leans gently towards the other, and whoever is a beat behind (she slept, the line was gone) steps in where the song is
+      const p = link.place, off = p === null ? 0 : p - run.t; if (off > 1) skip(p); else if (!link.host) rate = 1 + clamp(off * song.spb / pace() * 1.6, -.09, .09); if (link.here && !link.host) run.heat += (link.heat - run.heat) * (1 - Math.exp(-dt / .4)); }
+    if (!link || link.host || !link.here) run.heat += (goal() - run.heat) * (1 - Math.exp(-dt / 1.5)); run.t += dt * pace() / song.spb * rate; const beat = floor(run.t); let news = false;
     if (beat !== run.beat) {
       run.beat = beat; const b = beat - LEAD - song.pickup, inBar = ((b % song.bar) + song.bar) % song.bar, c = song.chordAt(max(beat, LEAD));
       if (beat < LEAD) sound.tick();
@@ -548,8 +557,8 @@ const Play = (who, songIndex, saved, over = false) => {
         const n = l.notes[i]; if (n.t > run.t) break; if (l.res[i]) { if (i === l.i) l.i++; continue; }
         if (abs(X(spot(n), l) - X(l.x, l)) < range(l) && l.oops < .25) {
           l.res[i] = 1; l.when[i] = run.t; news = true; run.streak++; run.miss *= .88; const deep = 1 - Math.exp(-run.streak / 18); sing(l, n); sound.deep(n.m, deep); buzz(run.streak);
-          l.pay[i] = round(10 * pace() * (1 + 2 * (1 - Math.exp(-run.streak / 24))) * pays); earn(l, l.pay[i]); l.sure[i] = l.live; const twin = lanes.find(q => q !== l && q.res[i] === 1 && abs(q.when[i] - run.t) <= near); if (twin) together(i, l, twin);
-          if (!mighty()) { const had = save.charge[who] || 0; save.charge[who] = min(1, had + gain(run.streak) / need); if (had < 1 && save.charge[who] >= 1) { sound.full(); burst(powerX(), powerY(), GOLD, 24); } } l.joy = .4; burst(X(spot(n), l), home(l), NOTE_COLOURS[n.deg], round(((n.gift ? 20 : 8) + 20 * deep) * (duo ? .55 : 1)), 1 + .7 * deep, 1 + .55 * deep); if (i === l.i) l.i++;
+          l.pay[i] = round(10 * pace() * (1 + 2 * (1 - Math.exp(-run.streak / 24))) * pays); earn(l, l.pay[i]); l.sure[i] = l.live; const twin = lanes.find(q => q !== l && q.res[i] === 1 && abs(q.when[i] - run.t) <= near); if (twin) together(i, l, twin); if (link) { link.tell(); meet(i); }
+          if (!mighty()) { const had = save.charge[who] || 0; save.charge[who] = min(1, had + gain(run.streak) / need); if (had < 1 && save.charge[who] >= 1) { sound.full(); burst(powerX(), powerY(), GOLD, 24); } } l.joy = .4; burst(X(spot(n), l), home(l), NOTE_COLOURS[n.deg], round(((n.gift ? 20 : 8) + 20 * deep) * (split ? .55 : 1)), 1 + .7 * deep, 1 + .55 * deep); if (i === l.i) l.i++;
           if (n.gift) { l.power = run.t + 8 / (1 + .3 * run.heat); sound.grow(); }
         } else if (run.t > n.t + late) { l.res[i] = 2; news = true; run.streak >>= 1; run.miss += (1 - run.miss) * .12; if (i === l.i) l.i++; }
       }
@@ -564,29 +573,40 @@ const Play = (who, songIndex, saved, over = false) => {
     const grade = () => min(GRADES, gradeFor(save.orn.length + save.gifts.length) + (over ? 1 : 0) + (run.used ? 1 : 0)), shine2 = () => Math.random() < SHINY * merit ? 1 : 0;
     const wrap2 = (id, more = {}) => { const s1 = shine2(); save.gifts.push({ n: fresh36(10), id, who, k: songIndex, g: grade(), of: songKey, w: duo || id === STAR ? 'both' : who, ...(s1 && { s: 1 }), ...more }); };
     const beaten = rival && who !== 'duo' && run.score > bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) && bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) > 0;
-    save.done[songKey] = (save.done[songKey] || 0) + 1; save.best[songKey] = max(save.best[songKey] || 0, run.score); save.plays[who]++; save.run = null; save.where = 'home';
-    lanes.forEach(l => add(l.girl + ':' + song.id, l.res, l.girl)); if (duo) add(key, lanes[0].res.map((r, i) => r === 1 || lanes[1].res[i] === 1 ? 1 : 2));
+    save.done[songKey] = (save.done[songKey] || 0) + 1; save.best[songKey] = max(save.best[songKey] || 0, run.score + (link ? link.score : 0)); save.plays[who]++; save.run = null; save.where = 'home';
+    lanes.forEach(l => add(l.girl + ':' + song.id, l.res, l.girl)); if (duo) { const hers = link ? link.res : lanes[1].res; add(key, lanes[0].res.map((r, i) => r === 1 || hers[i] === 1 ? 1 : 2)); }
     const all = caught === 1; let risen = '';
     /* the first time through a song there is a present for it. After that the same decoration comes back richer, in its own place, and playing well fills
        the ring that brings a new one: sooner for a hard song, and from the other world the other girl's own kinds */
     const had = save.orn.find(mineOf); if (!first && had && had.g < GRADES) { had.g++; risen = had.n; }
     save.ring[who] = (save.ring[who] || 0) + (first ? 0 : .2 + .25 * caught * caught + .3 * merit + (run.used ? .15 : 0)); const full2 = save.ring[who] >= 1; if (full2) save.ring[who] -= 1;
     if (first || full2) wrap2(first && !over && songIndex < 4 ? presentFor(who, songIndex) : pick(who, over, merit), { hat: duo || !first ? 0 : min(4, SONGS.filter(q => save.done[who + ':' + q.id]).length) });
-    if (duo && Math.random() < pairChance(run.twin / lanes[0].notes.length, merit)) { const have = id => [...save.orn, ...save.gifts].filter(o => o.id === id).length, few = min(...PAIRS.map(have)), from = PAIRS.filter(id => have(id) === few); save.gifts.push({ n: fresh36(10), id: from[floor(Math.random() * from.length)], who, k: songIndex, g: min(GRADES, grade() + 1), of: songKey, w: 'both' }); }   // won together, one she has the fewest of
+    if (link) {                                               // two phones: the same luck on both, drawn from the invite, so that both win or neither does, and the two halves match
+      const luck = i => { let h = 2166136261; for (const c of link.token + i) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; }, all2 = (lanes[0].res.filter(r => r === 1).length + link.res.filter(r => r === 1).length) / total / 2;
+      const give = id => save.gifts.push({ n: fresh36(10), id, who, k: songIndex, g: min(GRADES, grade() + 1), of: songKey, w: 'both' }), won = luck('?') < pairChance(max(run.twin, link.twin) / total, meritOf(all2, base)) ? PAIRS[floor(luck('!') * PAIRS.length)] : 0;
+      run.won = won || link.won || 0; if (run.won) give(run.won); else link.ended = id => { if (PAIRS.includes(id) && !run.won) { run.won = id; give(id); store(true); } }; link.say();
+    } else if (duo && Math.random() < pairChance(run.twin / lanes[0].notes.length, merit)) { const have = id => [...save.orn, ...save.gifts].filter(o => o.id === id).length, few = min(...PAIRS.map(have)), from = PAIRS.filter(id => have(id) === few); save.gifts.push({ n: fresh36(10), id: from[floor(Math.random() * from.length)], who, k: songIndex, g: min(GRADES, grade() + 1), of: songKey, w: 'both' }); }   // won together, one she has the fewest of
     if (all && ![...save.orn, ...save.gifts].some(o => o.id === STAR && o.of === songKey)) wrap2(STAR);   // every note caught: a gold star as well
-    store(true); sync(true); go(Lights(who, songIndex, fresh2, { all, risen, beaten: beaten ? rival : '' }));
+    store(true); sync(true); go(Lights(who, songIndex, fresh2, { all, risen, beaten: beaten ? rival : '', link }));
   }
-  const powerY = () => duo ? by(H / 2 - 52 * u, bottom - 46 * u) : lanes[0].dir > 0 ? bottom - 46 * u : by(top + 96 * u, bottom - 46 * u), powerX = () => duo ? by(W - 40 * u, W / 2) : R - 40 * u;
+  const powerY = () => split ? by(H / 2 - 52 * u, bottom - 46 * u) : lanes[0].dir > 0 ? bottom - 46 * u : by(top + 96 * u, bottom - 46 * u), powerX = () => split ? by(W - 40 * u, W / 2) : R - 40 * u;
+  /* the other girl, far or near: a round window into her world. She shines with each catch, and sleeps while her phone does */
+  const holeX = () => L + 42 * u, holeY = () => lanes[0].dir > 0 ? bottom - 50 * u : by(top + 104 * u, bottom - 50 * u);
+  function porthole() {
+    const x = holeX(), y = holeY(), r = 33 * u, w = link.her, joy = clamp(1 - (T - link.joy) * 2.2), here = link.here ? 1 : .35, c = TINT[w]; if (joy) shine(c, x, y, r * (2 + joy), .7 * joy); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); shape(css(mix(c, INK, .55)), oval(x, y, r)); g.globalAlpha = here;
+    at(x, y + r * .92 - joy * 6 * u, r / 62, joy * sin(T * 30) * .06, () => (w === 'alice' ? drawAlice : drawAriel)({ t: T, look: 0, mood: joy ? 'joy' : '', style: save.style[w], swim: 0 })); g.globalAlpha = 1; g.restore(); shape(null, oval(x, y, r), css(link.here ? c : MUTED), (2.4 + 2 * joy) * u);
+    if (!link.here) for (let i = 0; i < 3; i++) shape(css(FG, .3 + .7 * abs(sin(T * 2.4 + i * .7))), oval(x + (i - 1) * 11 * u, y, 3 * u));
+  }
   function powerButton() {
     const f = clamp(save.me === 'all' ? 1 : save.charge[who] || 0), x = powerX(), y = powerY(), r = 27 * u, on = ready(), c = TINT[who]; if (mighty()) return;
     if (on) { shine(GOLD, x, y, r * (2.6 + .5 * sin(T * 6)), .7); hit(x, y, r * 2.6, r * 2.6, unleash, 'power'); }
     at(x, y, on ? 1 + .07 * sin(T * 6) : .86, 0, () => { shape(css(INK, .72), oval(0, 0, r), css(FG, .2), 3 * u); g.lineCap = 'round'; if (f > .005) shape(null, c2 => c2.arc(0, 0, r, -PI / 2, -PI / 2 + TAU * f), css(on ? GOLD : c), 4.4 * u); g.globalAlpha = on ? 1 : .25 + .4 * f; shape(css(on ? GOLD : FG), poly([[4, -17], [-10, 3], [-1, 3], [-5, 17], [10, -4], [1, -4]].map(p => [p[0] * u, p[1] * u]))); g.globalAlpha = 1; });
   }
   function drawLane(l) {
-    const y = home(l), v = speed(l) * song.spb, zone = box2(l), end = duo ? by(H / 2, l.dir > 0 ? H + 40 : -40) : l.dir > 0 ? H + 40 : -40, Y = t => y + l.dir * (t - run.t) * v, powered = run.t < l.power;
+    const y = home(l), v = speed(l) * song.spb, zone = box2(l), end = split ? by(H / 2, l.dir > 0 ? H + 40 : -40) : l.dir > 0 ? H + 40 : -40, Y = t => y + l.dir * (t - run.t) * v, powered = run.t < l.power;
     // the path the tune takes
     const from = max(0, l.i - 1), seen = []; for (let i = from; i < l.notes.length; i++) { const n = l.notes[i], yy = Y(n.t); seen.push([X(spot(n), l), yy, n, i]); if (l.dir > 0 ? yy > end + 60 : yy < end - 60) break; }
-    g.save(); if (duo) { g.beginPath(); g.rect(zone.x ? zone.x : -OX, zone.y, zone.w + OX, zone.h); g.clip(); }
+    g.save(); if (split) { g.beginPath(); g.rect(zone.x ? zone.x : -OX, zone.y, zone.w + OX, zone.h); g.clip(); }
     g.setLineDash([2, 9 * u]); g.lineCap = 'round'; shape(null, c => seen.forEach((p, i) => { if (!i) c.moveTo(p[0], p[1]); else { const q = seen[i - 1], m = (q[1] + p[1]) / 2; c.bezierCurveTo(q[0], m, p[0], m, p[0], p[1]); } }), css(l.girl === 'alice' ? mix(TANGERINE, FG, .4) : mix(MAUVE, FG, .4), .5), 3 * u); g.setLineDash([]);
     if (!duo) bumps.forEach((b, i) => { if (i < l.bump - 1) return; const yy = Y(b.t); if (yy > -50 && yy < H + 50) grumpy(land === (l.girl === 'alice') || duo ? l.girl : other(l.girl), X(drift(b)), yy, u * (powered ? .8 : 1)); });
     seen.slice().reverse().forEach(([x, yy, n, i]) => {
@@ -595,50 +615,52 @@ const Play = (who, songIndex, saved, over = false) => {
       thing(n.gift ? (l.girl === 'alice' ? 'cake' : 'conch') : (duo ? l.girl === 'alice' : land) ? 'clementine' : 'pearl', px, yy, n.gift ? 1.12 * u : big, gone);
     });
     // the girl
-    const x = X(l.x, l), glad = l.joy > 0, k = u * (duo ? .56 : .66) * (powered ? 1 + .42 * ease(clamp((l.power - run.t) * 1.5)) * (l.girl === 'alice' ? 1 : .35) : 1), spin = l.oops > 0 ? sin(l.oops * 26) * .3 : 0;
+    const x = X(l.x, l), glad = l.joy > 0, k = u * (split ? .56 : .66) * (powered ? 1 + .42 * ease(clamp((l.power - run.t) * 1.5)) * (l.girl === 'alice' ? 1 : .35) : 1), spin = l.oops > 0 ? sin(l.oops * 26) * .3 : 0;
     shine(l.girl === 'alice' ? TANGERINE : MAUVE, x, y, (powered ? 150 : 92) * u, powered ? .6 : .38);
     for (let q = 0, n = min(12, run.streak / 2 | 0); q < n; q++) { const f = (T * .8 + q * .381) % 1; shape(css(NOTE_COLOURS[q % 7], (1 - f) * .85), star(x + sin(q * 2.4 + f * 3) * 34 * u, y - l.dir * (26 + 96 * f) * u, (6.5 - 4 * f) * u, (2.6 - 1.6 * f) * u, 4, T + q)); }   // a tail of stars that grows with every catch in a row
     if (powered && l.girl === 'ariel') for (let q = 0; q < 3; q++) { const f = (T * .9 + q / 3) % 1; shape(null, oval(x, y, (30 + 120 * f) * u), css(mix(MAUVE, FG, .4), (1 - f) * .6), 2.5 * u); }
     if (mighty()) { const left = clamp(run.mighty - run.t), age = T - run.burst; (l.girl === 'alice' ? powerAlice : powerAriel)(x, y, u * (.6 + .4 * left), age > 60 ? 8 : age, zone.y, zone.y + zone.h); }
     const mood = l.oops > 0 ? 'oops' : powered && l.girl === 'ariel' ? 'sing' : glad ? 'joy' : '';
-    at(x, y + sin(T * 2.4) * 3 * u, k, (duo && l.dir > 0 ? PI * (1 - side) : 0) + l.lean * .5 * (duo && l.dir > 0 ? by(-1, 1) : 1) + spin, () => l.girl === 'alice' ? drawAlice({ t: T, fall: duo ? .15 : 1, mood, gaze: duo ? -1 : 1, look: l.lean * 2, style: save.style.alice }) : drawAriel({ t: T * 1.25, mood, gaze: -1, look: l.lean * 2, bend: -l.lean * 1.4, style: save.style.ariel })); if (over) at(x, y + sin(T * 2.4) * 3 * u, k, l.lean * .5 + spin, () => crossing(l.girl));
+    at(x, y + sin(T * 2.4) * 3 * u, k, (split && l.dir > 0 ? PI * (1 - side) : 0) + l.lean * .5 * (split && l.dir > 0 ? by(-1, 1) : 1) + spin, () => l.girl === 'alice' ? drawAlice({ t: T, fall: split ? .15 : 1, mood, gaze: split ? -1 : 1, look: l.lean * 2, style: save.style.alice }) : drawAriel({ t: T * 1.25, mood, gaze: -1, look: l.lean * 2, bend: -l.lean * 1.4, style: save.style.ariel })); if (over) at(x, y + sin(T * 2.4) * 3 * u, k, l.lean * .5 + spin, () => crossing(l.girl));
     g.restore();
-    if (l.moved < 1 && !run.paused) { const hx = W / 2 + sin(T * 2.2) * W * .26, hy = duo ? (l.dir > 0 ? H * .3 : H * .7) : H * .8; g.lineCap = g.lineJoin = 'round'; shape(null, c => { c.moveTo(W * .2, hy + 4); c.lineTo(W * .8, hy + 4); [[.2, 1], [.8, -1]].forEach(([p, s]) => { c.moveTo(W * p + s * 11, hy - 6); c.lineTo(W * p, hy + 4); c.lineTo(W * p + s * 11, hy + 14); }); }, css(FG, .55), 3.4); at(hx, hy, u, duo && l.dir > 0 ? PI : 0, () => hand(0, 0)); }
+    if (l.moved < 1 && !run.paused) { const hx = W / 2 + sin(T * 2.2) * W * .26, hy = split ? (l.dir > 0 ? H * .3 : H * .7) : H * .8; g.lineCap = g.lineJoin = 'round'; shape(null, c => { c.moveTo(W * .2, hy + 4); c.lineTo(W * .8, hy + 4); [[.2, 1], [.8, -1]].forEach(([p, s]) => { c.moveTo(W * p + s * 11, hy - 6); c.lineTo(W * p, hy + 4); c.lineTo(W * p + s * 11, hy + 14); }); }, css(FG, .55), 3.4); at(hx, hy, u, split && l.dir > 0 ? PI : 0, () => hand(0, 0)); }
   }
-  const laneAt = p => !duo ? 0 : lerp(p.y / H, p.x / W, side) < .5 ? 0 : 1, steer = (p, f) => { const l = lanes[f ? f.lane : laneAt(p)], to = P(p.x, l); l.moved += abs(to - l.to) * 2.4; l.to = to; };
-  return {
-    name: 'play', slim: !duo, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace,
+  const laneAt = p => !split ? 0 : lerp(p.y / H, p.x / W, side) < .5 ? 0 : 1, steer = (p, f) => { const l = lanes[f ? f.lane : laneAt(p)], to = P(p.x, l); l.moved += abs(to - l.to) * 2.4; l.to = to; };
+  if (link) { link.caught = i => meet(i); link.mine = () => { const on = !run.paused && !run.ended; return { t: run.t, v: on ? pace() / song.spb / 1000 : 0, on, l: lanes[0], p: run.score, h: me.hum, w: run.twin, q: run.heat, n: run.streak, m: run.miss, e: run.won }; }; }
+  const me = {
+    name: 'play', hum: 0, slim: !split, link, get wire() { return link ? link.line : undefined; }, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace,
     unleash, get ready() { return ready(); }, get mighty() { return mighty(); }, need, songKey, across: !!over, current,
     down: p => { if (!run.paused) steer(p); }, move: (p, f) => { if (!run.paused) steer(p, f); },
     enter() { tilt.begin(); if (!saved) { save.where = 'songs:' + who; keep(); } },
     draw(dt) {
       if (!run.paused) step(dt); if (scene.run !== run) return;
       const s = run.t * song.spb * speed(lanes[0]);
-      if (duo) worlds2(s, s, lvl); else wide(() => { if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); } });
-      if (duo) at(W / 2, H / 2, 1, side * PI / 2, () => { const r = by(FULL, H) / 2; shine(FG, 0, 0, by(W * .7, H * .6), .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = -r; x <= r; x += 8) { const y = (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x > -r ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); });   // where the two worlds meet
-      lanes.forEach(drawLane); drawBits(dt); drawCheers(); const boom = (T - run.burst) / 1.1; if (boom < 1) shockwave(X(lanes[0].x), home(lanes[0]), boom); powerButton();
+      if (split) worlds2(s, s, lvl); else wide(() => { if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); } });
+      if (split) at(W / 2, H / 2, 1, side * PI / 2, () => { const r = by(FULL, H) / 2; shine(FG, 0, 0, by(W * .7, H * .6), .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = -r; x <= r; x += 8) { const y = (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x > -r ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); });   // where the two worlds meet
+      lanes.forEach(drawLane); if (link) porthole(); drawBits(dt); drawCheers(); const boom = (T - run.burst) / 1.1; if (boom < 1) shockwave(X(lanes[0].x), home(lanes[0]), boom); powerButton();
       // the song so far: every note is a tick on the line, caught ones in colour
-      const x0 = by(66 * u, duo ? W * .2 : 20 * u), x1 = W - x0, py = duo ? by(H / 2, top + 28 * u) : top + by(32, 24) * u, f = clamp((run.t - LEAD) / (song.end - LEAD)), plate = duo ? side : 1; if (plate) { g.globalAlpha = plate; shape(css(INK, .5), box(x0 - 10 * u, py - (duo ? 19 : 13) * u, x1 - x0 + 20 * u, (duo ? 38 : 26) * u, (duo ? 19 : 13) * u)); g.globalAlpha = 1; }
-      lanes.forEach((l, k) => l.notes.forEach((n, i) => { const x = lerp(x0, x1, (n.t - LEAD) / (song.end - LEAD)), y = py + (duo ? (k ? 9 : -9) * u : 0); shape(l.res[i] === 1 ? css(mix(NOTE_COLOURS[n.deg], FG, .2)) : css(FG, .24), oval(x, y, (l.res[i] === 1 ? 2.6 : 1.4) * u)); }));
+      const rows = duo ? 2 : 1, x0 = by(66 * u, duo ? W * .2 : 20 * u), x1 = W - x0, py = split ? by(H / 2, top + 28 * u) : top + by(32, duo ? 28 : 24) * u, f = clamp((run.t - LEAD) / (song.end - LEAD)), plate = split ? side : 1; if (plate) { g.globalAlpha = plate; shape(css(INK, .5), box(x0 - 10 * u, py - (duo ? 19 : 13) * u, x1 - x0 + 20 * u, (duo ? 38 : 26) * u, (duo ? 19 : 13) * u)); g.globalAlpha = 1; }
+      const row = [...lanes, ...(link ? [{ notes: lanes[0].notes, res: link.res }] : [])]; row.forEach((l, k) => l.notes.forEach((n, i) => { const x = lerp(x0, x1, (n.t - LEAD) / (song.end - LEAD)), y = py + (rows > 1 ? (k ? 9 : -9) * u : 0); shape(l.res[i] === 1 ? css(mix(NOTE_COLOURS[n.deg], FG, .2)) : css(FG, .24), oval(x, y, (l.res[i] === 1 ? 2.6 : 1.4) * u)); }));
       ornament(duo ? 9 : who === 'alice' ? 3 : 6, lerp(x0, x1, f), py, .5 * u, sin(T * 6) * .15);
-      if (line !== 'off' && !duo) { g.font = `700 ${15 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const sx = by(W / 2, L + 74 * u), sy = top + by(60, 82) * u, their = rival ? bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) : 0; shape(css(INK, .5), box(sx - 62 * u, sy - 12 * u, 124 * u, 24 * u, 12 * u)); g.fillStyle = css(their && run.score > their ? GOLD : FG); g.fillText(spell(run.score), sx, sy + .5); if (their) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(TINT[rival], FG, .3)); g.fillText(NAMES[rival].toUpperCase() + ' ' + spell(their), sx, sy + 22 * u); } }
+      if (line !== 'off' && !split) { g.font = `700 ${15 * u}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const sx = by(W / 2, L + 74 * u), sy = top + by(60, 82) * u, their = rival ? bestOf(rival, rival + ':' + song.id + (over ? '!' : '')) : 0; shape(css(INK, .5), box(sx - 62 * u, sy - 12 * u, 124 * u, 24 * u, 12 * u)); g.fillStyle = css(their && run.score > their ? GOLD : FG); g.fillText(spell(run.score + (link ? link.score : 0)), sx, sy + .5); if (their) { g.font = `700 ${10.5 * u}px ${MONO}`; g.fillStyle = css(mix(TINT[rival], FG, .3)); g.fillText(NAMES[rival].toUpperCase() + ' ' + spell(their), sx, sy + 22 * u); } }
       if (run.hold > 0) for (let i = 0; i < Math.ceil(run.hold / .5); i++) shape(css(MINT), oval(W / 2 + (i - 1) * 30 * u, H * .5, 9 * u));
       if (run.paused) {
         g.fillStyle = css(INK, .62); g.fillRect(-OX, 0, FULL, H); roundButton('resume', by(W / 2, W / 2 - 62 * u), by(H * .47, H * .5), 54 * u, 'play', resume, { solid: true, k: .9 });
         roundButton('quit', by(W / 2, W / 2 + 74 * u), by(H * .47 + 118 * u, H * .5), 31 * u, 'home', () => { run.ended = 1; save.run = null; visit(Home()); }); soundButton();
-      } else { roundButton('pause', L + 32 * u, duo ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause); if (duo) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED }); else soundButton(); }
+      } else { roundButton('pause', L + 32 * u, split ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause); if (split) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED }); else soundButton(); }
     },
   };
+  return me;
 };
 
 /* ---------- the tree lights up, then a present ---------- */
-const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten = '' } = {}) => {
+const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten = '', link = null } = {}) => {
   let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, pos = null, cat = 0; newly = new Set(list); litStamp++;
   if (risen) rising = { n: risen, k: 0, turned: false };
   const span = clamp(list.length * .035, .6, 3.2), now = () => save.gifts[0];
   const next = () => { state = now() ? 'gift' : 'end'; t0 = T; open = 0; };
   return {
-    name: 'lights', get state() { return state; }, get present() { return now(); },
+    name: 'lights', get wire() { return link ? link.line : undefined; }, get state() { return state; }, get present() { return now(); },
     down(p) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang' && hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; },
     move(p) { if (held) pos = [p.x, p.y - 26 * u]; },
     up() {
@@ -696,7 +718,7 @@ function frame(now) {
   if (cost > 13 && quality > 1.5) { quality -= .5; cost = 0; fit(); }
 }
 function tick(dt) {
-  glint = calm ? 2.3 : T;
+  glint = calm ? 2.3 : T; if (wire) wire.step();
   const d = canvas.scale; page.setTransform(d, 0, 0, d, 0, 0); g = page; hits = []; lay();
   g.fillStyle = css(INK); g.fillRect(0, 0, FULL, H);
   if (owed && safe() && (!framed || kept.stamp >= 0 && T - kept.stamp < 5)) { owed = false; savedAt = T; }
@@ -710,17 +732,18 @@ function arrive(s, heal = true) {
   const sum = () => JSON.stringify([save.orn, save.gifts, save.lit, save.done, save.run, save.plays, save.style, save.where]), was = sum(), looking = scene.name === 'home' && !fingers.size && !(scene.held >= 0), m = merge(save, s);
   if (scene.name === 'play' && touched) m.run = save.run; const mine = body(), theirs = JSON.stringify({ ...s, at: 0 });
   save = m; written = body(); const both = written !== mine && written !== theirs; if (both) save.at++;                     // the two together are a tree neither had: news for the other tab
-  if (scene.name === 'waking') return; if (heal || both) settle(); if (sum() === was) return;
+  if (scene.name === 'waking' || scene.name === 'join' || scene.name === 'invite' || scene.link) return; if (heal || both) settle(); if (sum() === was) return;
   litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
 }
 const again = () => { try { const s = read(localStorage.getItem(KEY)); if (s && s.sid === save.sid && s.at > save.at) arrive(s, false); } catch (e) { /* blocked */ } };   // the same tree, played in another tab meanwhile
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
   fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); settle(); };
+  called = readInvite(window.location && window.location.hash); try { if (called && localStorage.getItem(KEY + '.mine') === called.token) called = null; } catch (e) { /* blocked */ } address('');   // her own invite, opened again on the phone that made it, is no invite
   recall(extra, arrive).then(() => { openShare(); open(); }); watch(); const box2 = document.getElementById('word'); if (box2.addEventListener) box2.addEventListener('submit', e => { e.preventDefault(); if (scene.give) scene.give(box2.querySelector('input').value); }); addEventListener('storage', e => { if (e.key === KEY) again(); });
   const turned = () => { if (canvas.width !== round(window.innerWidth * canvas.scale) || canvas.height !== round(window.innerHeight * canvas.scale)) { fit(); tick(0); } };   // drawn again at once: a resized canvas is blank
   addEventListener('resize', turned); addEventListener('orientationchange', () => { turned(); for (const ms of [120, 300, 700]) setTimeout(turned, ms); });   // the phone settles its new size a little late
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { sleep(); sync(true); } else { again(); sync(true); } }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { sleep(); sync(true); } else { again(); sync(true); if (wire) wire.wake(); } }); addEventListener('pagehide', sleep); addEventListener('blur', sleep);
   canvas.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   canvas.addEventListener('touchend', () => sound.wake()); addEventListener('click', () => sound.wake());
   document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (x < 28 || x > window.innerWidth - 28) e.preventDefault(); }, { passive: false });   // no swipe-back in the middle of a song

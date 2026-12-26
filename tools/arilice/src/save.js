@@ -10,7 +10,7 @@ const looks = () => ({ alice: { hat: 0, hair: 0, skin: 0 }, ariel: { hat: 0, hai
 const fresh36 = n => Array.from({ length: n }, () => floor(Math.random() * 36).toString(36)).join('');
 /* A decoration: n its own name, id its kind, x y its place, w whose tree it hangs on, g its grade, s = 1 when it shines, t when it was last moved, of the song that gave it.
    me: who plays on this phone (alice, ariel, guest, all); key: this phone's own random key, never shown and never sent anywhere but to the shared trees. */
-const fresh = () => ({ v: VERSION, sid: fresh36(8), at: 0, lit: {}, done: {}, best: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null, me: '', key: '', pts: 0, charge: { alice: 0, ariel: 0, duo: 0 }, ring: { alice: 0, ariel: 0, duo: 0 }, over: false, tilt: false, sing: false, vpts: 0 });
+const fresh = () => ({ v: VERSION, sid: fresh36(8), at: 0, lit: {}, done: {}, best: {}, plays: { alice: 0, ariel: 0, duo: 0 }, orn: [], gifts: [], style: looks(), sound: true, taught: {}, where: 'home', run: null, me: '', key: '', pts: 0, charge: { alice: 0, ariel: 0, duo: 0 }, ring: { alice: 0, ariel: 0, duo: 0 }, over: false, tilt: false, sing: false, vpts: 0, as: '' });
 let save = fresh();
 
 /* each step turns one version into the next; a save from a later version is kept whole and read for what is known */
