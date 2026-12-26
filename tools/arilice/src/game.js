@@ -47,8 +47,9 @@ function move(e) {
   if (f.on && f.on.soft && abs(p.y - f.y0) > 12 * u) { f.on = pressed = null; if (scene.down) scene.down(p, e.pointerId); }
   if (!f.on && scene.move) scene.move(p, f, e.pointerId);
 }
+let leant = false;
 function up(e) {
-  const f = fingers.get(e.pointerId); sound.wake(); if (!f) return; fingers.delete(e.pointerId);
+  const f = fingers.get(e.pointerId); sound.wake(); if (save.tilt && !tilt.on && !leant) { leant = true; tilt.ask(); } if (!f) return; fingers.delete(e.pointerId);   // a page that opens straight into a song (an invite, a browser that was killed) has had no tap yet to ask the phone with
   if (f.on) { const b = find(where(e)); pressed = null; if (b && b.id === f.on.id && e.type !== 'pointercancel') b.fn(); }
   else if (scene.up) scene.up(where(e), e.pointerId);
 }
@@ -346,7 +347,7 @@ function pick(who, over, merit, luck = Math.random) {         // which kind is i
 
 /* ---------- scenes ---------- */
 let scene = {}, veil = 0, savedAt = -9, owed = false;         // owed: a decoration was hung and the word "saved" is still to come
-const go = s => { if (scene.leave) scene.leave(); if (wire && s.wire !== wire) { if (wire.game) wire.game.leave(); else wire.close(); } if (s.name !== 'invite') address(''); scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
+const go = s => { if (scene.leave) scene.leave(); if (!['songs', 'invite', 'play'].includes(s.name)) sound.mic.rest(); if (wire && s.wire !== wire) { if (wire.game) wire.game.leave(); else wire.close(); } if (s.name !== 'invite') address(''); scene = s; veil = 1; pressed = null; hits = []; fingers.clear(); if (s.enter) s.enter(); };
 const mayPlay = who => who === 'duo' || !mine() || mine() === who;
 const hung = () => { owed = true; kept.stamp = -9; store(true); };
 let called = null;                                             // an invite this page was opened with, until it is answered
@@ -494,6 +495,7 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
     });
     if (!duo && tilt.can) roundButton('tilt', by(40 * u, W * .2 - 104 * u), by(top + 92 * u, top + 104 * u), 26 * u, () => at(0, 0, 1, sin(T * 2.4) * .34, () => { shape(null, box(-6.5, -11, 13, 22, 3), css(FG), 2.2); shape(css(FG), oval(0, 7.5, 1.3)); for (const d of [-1, 1]) shape(null, c2 => { c2.moveTo(d * 11, -4); c2.lineTo(d * 15, 0); c2.lineTo(d * 11, 4); }, css(c), 2.2); }),
       () => { if (save.tilt) { save.tilt = false; tilt.off(); store(true); } else tilt.ask().then(yes => { if (yes) { save.tilt = true; store(true); sound.full(); } }); }, { colour: save.tilt ? c : MUTED, solid: false });
+    { const a = !duo && tilt.can ? 1 : 0; micButton(by(40 * u, W * .2 - 104 * u), by(top + 92 * u + a * min(66 * u, (y0 - top - 70 * u) / 3), top + 104 * u + a * 70 * u), 26 * u); }
     // which page, and the way to the next
     const py = by(y0 - 20 * u, bottom - 23 * u); for (let q = 0; q < PAGES; q++) shape(css(q === leaf[who] ? c : FG, q === leaf[who] ? 1 : .3), oval(mid + (q - (PAGES - 1) / 2) * 16 * u, py, (q === leaf[who] ? 4.6 : 3.2) * u));
     for (const d of [-1, 1]) if (leaf[who] + d >= 0 && leaf[who] + d < PAGES) roundButton(d < 0 ? 'less' : 'more', mid + d * 74 * u, py, 17 * u, () => { g.lineCap = g.lineJoin = 'round'; shape(null, c2 => { c2.moveTo(-d * 4, -8); c2.lineTo(d * 5, 0); c2.lineTo(-d * 4, 8); }, css(FG), 3.4); }, () => turnTo(d), { colour: c });
@@ -505,6 +507,15 @@ const Songs = who => { let slide = 0, from = null; const turnTo = d => { const q
     roundButton('back', 32 * u, top + 32 * u, 22 * u, 'back', () => visit(Home())); soundButton();
   },
 }; };
+/* Singing along pays: each voice by itself, and both together something on top. a and b are how well each of the two follows the tune, 0 to 1. Nobody sings: exactly 1.
+   On one shared phone there is one microphone, which can't tell one voice from two, so it counts as one. */
+const chorus = (a, b) => (1 + .5 * a) * (1 + .5 * b) * (1 + .5 * a * b);
+/* the button for it, with a ring that fills the better she sings */
+function micButton(x, y, r, o = {}) {
+  if (!sound.mic.can) return; const m = sound.mic, k = clamp(o.level === undefined ? m.level : o.level); if (m.want && k > .05) shine(GOLD, x, y, r * (1.6 + 1.6 * k), .8 * k);
+  roundButton('mic', x, y, r, () => { g.lineCap = g.lineJoin = 'round'; const c = m.want ? (k > .05 ? GOLD : MINT) : MUTED; shape(css(c), box(-4.2, -11.5, 8.4, 14, 4.2)); shape(null, c2 => { c2.arc(0, -1.5, 8, 0, PI); c2.moveTo(0, 6.5); c2.lineTo(0, 11); c2.moveTo(-4.5, 11); c2.lineTo(4.5, 11); if (!m.want) { c2.moveTo(-10, -10); c2.lineTo(10, 10); } }, css(c), 2.4); }, () => { if (m.want) m.off(); else { const playing = scene.name === 'play' && !scene.link && !scene.run.paused && scene; if (playing) playing.pause(); m.ask().then(yes => { if (yes) sound.full(); if (playing && scene === playing && scene.run.paused) scene.resume(); }); } }, { ...o, colour: m.want ? MINT : MUTED });
+  if (k > .02 && m.want) shape(null, c => c.arc(x, y, r + 2 * u, -PI / 2, -PI / 2 + TAU * k), css(GOLD), 3.2 * u);
+}
 const levelOf = who => 2 * Math.log2(1 + (save.plays[who] || 0));       // how rich the scenery is: every song finished adds to it, a little less each time
 
 /* ---------- playing ---------- */
@@ -523,7 +534,8 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   /* The same moment, for two: closer to each other than to any other note, which is half the shortest gap in this song. */
   const near = song.melody.slice(1).reduce((a, n, i) => min(a, n.t - song.melody[i].t), 9) / 2; let cheers = [];
   const goal = () => { const both = link && link.here, n = both ? (run.streak + link.streak) / 2 : run.streak, m = both ? (run.miss + link.miss) / 2 : run.miss; return (base + .55 * clamp((run.t - LEAD) / (song.end - LEAD)) + .35 * (1 - Math.exp(-n / 24))) * (1 - .55 * m); };   // two phones, one song: what either of them does moves it for both
-  const pace = () => 1 + .3 * run.heat;                       // times the carol's own tempo
+  const hers = () => link && link.here ? link.hum : 0, choir = () => chorus(me.hum, hers());
+  const pace = () => (1 + .3 * run.heat) * (1 + .15 * (link && link.here ? (me.hum + hers()) / 2 : me.hum));   // times the carol's own tempo; a voice right on the tune carries it along faster, and two phones go by both voices, so that they stay together
   const spot = n => clamp(.5 + (n.p - .5) * (1 - .24 * Math.exp(-1.4 * run.heat)) + sin(run.t * 1.1 + n.t * .9) * .07 * run.heat * run.heat / (1 + run.heat), -.04, 1.04);
   const bumps = []; if (!duo) {
     const gap = (3 + 3 / (base + .001)) / (over ? 2 : 1), v = lanes[0].notes; let next = LEAD + 8;
@@ -579,7 +591,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
         const n = l.notes[i]; if (n.t > run.t) break; if (l.res[i]) { if (i === l.i) l.i++; continue; }
         if (abs(X(spot(n), l) - X(l.x, l)) < range(l) && l.oops < .25) {
           l.res[i] = 1; l.when[i] = run.t; news = true; run.streak++; run.miss *= .88; const deep = 1 - Math.exp(-run.streak / 18); sing(l, n); sound.deep(n.m, deep); buzz(run.streak);
-          l.pay[i] = round(10 * pace() * (1 + 2 * (1 - Math.exp(-run.streak / 24))) * pays); earn(l, l.pay[i]); l.sure[i] = l.live; const twin = lanes.find(q => q !== l && q.res[i] === 1 && abs(q.when[i] - run.t) <= near); if (twin) together(i, l, twin); if (link) { link.tell(); meet(i); }
+          l.pay[i] = round(10 * pace() * (1 + 2 * (1 - Math.exp(-run.streak / 24))) * pays * choir()); earn(l, l.pay[i]); l.sure[i] = l.live; const twin = lanes.find(q => q !== l && q.res[i] === 1 && abs(q.when[i] - run.t) <= near); if (twin) together(i, l, twin); if (link) { link.tell(); meet(i); }
           if (!mighty()) { const had = save.charge[who] || 0; save.charge[who] = min(1, had + gain(run.streak) / need); if (had < 1 && save.charge[who] >= 1) { sound.full(); burst(powerX(), powerY(), GOLD, 24); } } l.joy = .4; burst(X(spot(n), l), home(l), NOTE_COLOURS[n.deg], round(((n.gift ? 20 : 8) + 20 * deep) * (split ? .55 : 1)), 1 + .7 * deep, 1 + .55 * deep); if (i === l.i) l.i++;
           if (n.gift) { l.power = run.t + 8 / (1 + .3 * run.heat); sound.grow(); }
         } else if (run.t > n.t + late) { l.res[i] = 2; news = true; run.streak >>= 1; run.miss += (1 - run.miss) * .12; if (i === l.i) l.i++; }
@@ -650,12 +662,12 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   const laneAt = p => !split ? 0 : lerp(p.y / H, p.x / W, side) < .5 ? 0 : 1, steer = (p, f) => { const l = lanes[f ? f.lane : laneAt(p)], to = P(p.x, l); l.moved += abs(to - l.to) * 2.4; l.to = to; };
   if (link) { link.caught = i => meet(i); link.mine = () => { const on = !run.paused && !run.ended; return { t: run.t, v: on ? pace() / song.spb / 1000 : 0, on, l: lanes[0], p: run.score, h: me.hum, w: run.twin, q: run.heat, n: run.streak, m: run.miss, e: run.won }; }; }
   const me = {
-    name: 'play', hum: 0, slim: !split, link, get wire() { return link ? link.line : undefined; }, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace,
+    name: 'play', hum: 0, slim: !split, link, get wire() { return link ? link.line : undefined; }, laneAt, at: (l = lanes[0]) => [X(l.x, l), home(l)], who, song, run, lanes, bumps, base, pause, resume, keep, X, range, spot, pace, drift,
     unleash, get ready() { return ready(); }, get mighty() { return mighty(); }, need, songKey, across: !!over, current,
     down: p => { if (!run.paused) steer(p); }, move: (p, f) => { if (!run.paused) steer(p, f); },
-    enter() { tilt.begin(); if (!saved) { save.where = 'songs:' + who; keep(); } },
+    enter() { tilt.begin(); if (sound.mic.want) sound.mic.ask(); if (!saved) { save.where = 'songs:' + who; keep(); } },
     draw(dt) {
-      if (!run.paused) step(dt); if (scene.run !== run) return;
+      if (sound.mic.live) { const t = run.t, n = run.paused ? null : song.melody.find(q => q.t <= t && t < q.t + q.d); sound.mic.note = n ? n.m : null; me.hum = run.paused ? 0 : sound.mic.level; } if (!run.paused) step(dt); if (scene.run !== run) return;
       const s = run.t * song.spb * speed(lanes[0]);
       if (split) worlds2(s, s, lvl); else wide(() => { if (land) { wonder(0, H, s); wonderMore(0, H, s, lvl); } else { sea(0, H, s); seaMore(0, H, s, lvl); } });
       if (split) at(W / 2, H / 2, 1, side * PI / 2, () => { const r = by(FULL, H) / 2; shine(FG, 0, 0, by(W * .7, H * .6), .3); g.lineCap = 'round'; for (let k = 0; k < 2; k++) shape(null, c => { for (let x = -r; x <= r; x += 8) { const y = (k * 6 - 3) * u + sin(x * .05 + T * 2 + k * 2) * 3; x > -r ? c.lineTo(x, y) : c.moveTo(x, y); } }, css(FG, .75 - k * .35), 2.6); });   // where the two worlds meet
@@ -669,7 +681,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
       if (run.paused) {
         g.fillStyle = css(INK, .62); g.fillRect(-OX, 0, FULL, H); roundButton('resume', by(W / 2, W / 2 - 62 * u), by(H * .47, H * .5), 54 * u, 'play', resume, { solid: true, k: .9 });
         roundButton('quit', by(W / 2, W / 2 + 74 * u), by(H * .47 + 118 * u, H * .5), 31 * u, 'home', () => { run.ended = 1; save.run = null; visit(Home()); }); soundButton();
-      } else { roundButton('pause', L + 32 * u, split ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause, { glass: true }); if (split) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED, glass: true }); else soundButton(); }
+      } else { roundButton('pause', L + 32 * u, split ? by(H / 2, top + 32 * u) : top + 32 * u, 22 * u, 'pause', pause, { glass: true }); if (split) roundButton('sound', R - 32 * u, by(H / 2, top + 32 * u), 22 * u, 'sound', () => { sound.on = save.sound = !sound.on; store(true); }, { colour: sound.on ? MINT : MUTED, glass: true }); else soundButton(); micButton(split ? L + 32 * u : R - 32 * u, split ? by(H / 2 + 54 * u, top + 84 * u) : top + 84 * u, 22 * u, { glass: true, level: me.hum }); }
     },
   };
   return me;

@@ -1,6 +1,6 @@
 /* ---------- sound: everything is made here, nothing is downloaded ---------- */
 const sound = (() => {
-  let ac, dry, wet, noise, on = true, clock = -1, seen = 0, asked = 0, tries = 0; const ringing = new Set();   // what is ringing is held here until it has ended
+  let ac, out, dry, wet, noise, on = true, clock = -1, seen = 0, asked = 0, tries = 0; const ringing = new Set();   // what is ringing is held here until it has ended
   const LEVEL = .62, hz = m => 440 * Math.pow(2, (m - 69) / 12), quiet = p => { if (p && p.catch) p.catch(() => {}); return p; };
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -8,12 +8,12 @@ const sound = (() => {
     ac = new AC(); clock = -1; const lim = ac.createDynamicsCompressor();
     // only a safety net for the loudest moments: the stock setting squeezed the whole song each time a new note came in, so the ones still ringing dropped away
     for (const [k, v] of [['threshold', -5], ['knee', 5], ['ratio', 8], ['attack', .003], ['release', .09]]) if (lim[k]) lim[k].value = v;
-    lim.connect(ac.destination); dry = ac.createGain(); dry.gain.value = on ? LEVEL : 0; dry.connect(lim);
+    lim.connect(ac.destination); out = lim; dry = ac.createGain(); dry.gain.value = on ? LEVEL : 0; dry.connect(lim);
     const len = ac.sampleRate * 1.7 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
     const room = ac.createConvolver(); room.buffer = ir; wet = ac.createGain(); wet.gain.value = .22; wet.connect(room); room.connect(dry);
     noise = ac.createBuffer(1, ac.sampleRate * .4 | 0, ac.sampleRate); const n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
-    return true;
+    mic.join(); return true;
   }
   function wake() { if (!ac && !build()) return; if (ac.state !== 'running') quiet(ac.resume()); }   // from any touch, the first one unlocks the sound on an iPhone
   /* every frame: a phone can stop a page's sound at any moment (a call, Siri, a headset, the lock screen), and one finger steering never lifts to start it again.
@@ -25,6 +25,28 @@ const sound = (() => {
     if (tries % 4) { const a = ac; quiet(quiet(a.suspend()).then(() => a === ac && a.resume())); return; }   // says it runs, but the clock stands still
     const old = ac; ringing.forEach(all => all.forEach(n => n.disconnect())); ringing.clear(); if (build()) { quiet(ac.resume()); if (old.close) quiet(old.close()); }   // nothing helped: start a new one
   }
+  /* The microphone, only while somebody wants to sing. What it hears goes straight into the one measure of how well the tune is followed, together with what the game itself is playing at that moment, and is gone: nothing is kept,
+     nothing is sent, and it is let go when the song is over. The phone's own help (taking away echo and noise, evening out) is asked to stay off: it is made for speech and swallows a hummed note. */
+  const mic = (() => {
+    let stream = null, want = false, asking = null, src = null, both = null, ears = null, level = 0, note = null; const has = () => !framed && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { /* older iOS */ } };
+    const part2 = () => { for (const n of [src, both, ears]) if (n) try { n.disconnect(); } catch (e) { /* it was never joined */ } if (ears) ears.onaudioprocess = null; src = both = ears = null; level = 0; };
+    const self = {
+      get can() { return has(); }, get want() { return want; }, get live() { return !!ears; }, get level() { return level; }, set note(m) { note = m; },
+      /* into the sound graph: the voice on one side, the game's own sound on the other, sample beside sample. Again after the phone has taken the sound away and a new one was started */
+      join() {
+        part2(); if (!stream || !ac) return; try {
+          const hear = listener(ac.sampleRate); src = ac.createMediaStreamSource(stream); both = ac.createChannelMerger(2); ears = ac.createScriptProcessor(4096, 2, 1); src.connect(both, 0, 0); out.connect(both, 0, 1); both.connect(ears); ears.connect(ac.destination);
+          ears.onaudioprocess = e => { level = hear.feed(e.inputBuffer.getChannelData(0), e.inputBuffer.getChannelData(1), note); };
+        } catch (e) { part2(); }                              // this phone can't: she plays on without
+      },
+      ask() {                                                 // only ever from her own tap
+        if (!has()) return Promise.resolve(false); want = true; if (stream) return Promise.resolve(true); if (asking) return asking; session('play-and-record');
+        return asking = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(s => { asking = null; if (!want) { s.getTracks().forEach(t => t.stop()); session('playback'); return false; } stream = s; s.getTracks().forEach(t => t.addEventListener('ended', () => { if (stream === s) self.rest(); })); wake(); self.join(); return true; }, () => { asking = null; want = false; session('playback'); return false; });   // a no is a no
+      },
+      rest() { if (stream) { const s = stream; stream = null; s.getTracks().forEach(t => t.stop()); session('playback'); } part2(); },   // let go, until the next song
+      off() { want = false; self.rest(); },
+    }; return self;
+  })();
   const ready = () => ac && ac.state === 'running' && on;
   function ring(node, ...rest) { const all = [node, ...rest]; ringing.add(all); node.onended = () => { ringing.delete(all); for (const n of all) n.disconnect(); }; }
   function tone(f, gain, len, { type = 'sine', attack = .004, delay = 0, from, glide = .07, vib = 0, echo = 1 } = {}) {
@@ -42,7 +64,7 @@ const sound = (() => {
     s.connect(f); f.connect(v); v.connect(dry); ring(s, f, v); s.start(t); s.stop(t + len);
   }
   return {
-    wake, keep,
+    wake, keep, mic,
     get on() { return on; },
     set on(v) { on = v; if (dry) dry.gain.setTargetAtTime(v ? LEVEL : 0, ac.currentTime, .02); },
     get state() { return ac ? ac.state : 'none'; }, get ringing() { return ringing.size; },

@@ -3,7 +3,7 @@
    up the picture is. How she happens to hold it is her middle: learned in the first second, followed slowly after that, and learned again when the screen has turned. */
 const tilt = (() => {
   const Kind = window.DeviceOrientationEvent, can = !!Kind && (!!Kind.requestPermission || navigator.maxTouchPoints > 0), FULL2 = 44;   // degrees from one side of her way to the other
-  let on = false, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
+  let on = false, asking = null, now = 0, seen = false, a = 0, rest = 0, age = 0, shake = 1, last = 0, turn = -1, letGo = null, took = 1;
   const angle = () => { const o = window.screen && window.screen.orientation; return o && o.angle !== undefined ? o.angle : window.orientation || 0; };
   function read(e) {
     if (e.beta === null || e.beta === undefined || e.gamma === null) return;
@@ -13,7 +13,7 @@ const tilt = (() => {
   return {
     can, get on() { return on; },
     /* must be called from inside a tap: an iPhone asks her, once per visit */
-    async ask() { if (on) return true; if (!can) return false; try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } listen(); return true; },
+    ask() { return on ? Promise.resolve(true) : !can ? Promise.resolve(false) : asking = asking || (async () => { try { if (Kind.requestPermission && await Kind.requestPermission() !== 'granted') return false; } catch (e) { return false; } finally { asking = null; } listen(); return true; })(); },
     off() { on = false; seen = false; removeEventListener('deviceorientation', read); },
     begin() { age = 0; turn = -1; letGo = null; took = 1; },
     /* where she wants to be, 0 to 1, or null. A finger on the glass comes first; after it, she stays where it left her until the phone leans by more than her hand trembles */

@@ -1,6 +1,6 @@
 // one source, two pages: a stand-alone page (artifact) and the site page (reads the site's own tokens and fonts)
 import fs from 'node:fs'; const r = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = ['art', 'kinds', 'pairs', 'worlds', 'songs', 'audio', 'feel', 'save', 'share', 'link', 'game'].map(f => r(`src/${f}.js`).trimEnd()).join('\n\n'), mark = 'data:image/svg+xml;base64,' + Buffer.from(r('build/mark.svg')).toString('base64');
+const js = ['art', 'kinds', 'pairs', 'worlds', 'songs', 'voice', 'audio', 'feel', 'save', 'share', 'link', 'game'].map(f => r(`src/${f}.js`).trimEnd()).join('\n\n'), mark = 'data:image/svg+xml;base64,' + Buffer.from(r('build/mark.svg')).toString('base64');
 const page = head => r('src/index.html').replace('<!--HEAD-->', () => head).replace('<!--MARK-->', () => mark).replace('/*SCRIPT*/', () => js);
 const font = f => fs.readFileSync(new URL(`build/${f}.woff2`, import.meta.url)).toString('base64');
 const T = { bg: '#08091A', fg: '#E4E3F5', 'fg-muted': '#8D8CB0', mint: '#45E0A8', violet: '#8B5CF6', tangerine: '#FF9300', firetruck: '#F5232B', aqua: '#00A2FF', strawberry: '#FF2F92', magnesium: '#DCDCE4' };
