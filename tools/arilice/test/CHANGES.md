@@ -34,6 +34,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `all.mjs`, which page the tests of carrying a tree over are run with. They took the page that is online at that moment, which was right until this update is online itself: from then on nothing would have checked any more that a tree saved by today's page opens, and `new.mjs carry`, which asks for a save in the older shape, would have failed on every later change. Today's page is now kept beside the tests, `online-2026-12-26.txt`, and every such test always runs with it, and also with the page online now whenever that is another one. No test and no assertion is touched, and nothing is run less than before.
 
+- `real.mjs`, part `two`: it starts with a stand-in store of its own. All parts share one process when none is named, as in the site's checks, and the rows left by the phones of the saving and singing parts were counted with the two of this one. The assertion, exactly two rows, is not touched.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
