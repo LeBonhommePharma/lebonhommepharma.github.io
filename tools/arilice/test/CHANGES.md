@@ -30,6 +30,8 @@ A test is written before the code it checks, and never bent to let the code pass
 
 - `voice.mjs two`, its helper: it presses "Ariel" only when the page asks who is playing. A phone that never saw the game used to be asked on its way in from an invite; now it goes straight into the game (`pair.mjs first`), so there is no such button there. The helper in `pair.mjs` already did it this way. No assertion is touched.
 
+- `careful.mjs oldtab`, before it was ever green: the new tab hung a kind of decoration that only the new version has, and the old page, open beside it, can't draw it and stops there. No change in this page can reach a page that is already open, so nobody could pass. For the part where the old tab goes on playing, the new tab now hangs a kind both pages know. The case as it was has a part of its own: a new kind reaches the old tab, which stops drawing, and nothing is lost. No assertion is touched.
+
 ## Checks added next to them
 
 - `feel.mjs`, part `burst`: two on one phone while only one of them catches, so that the first repair cannot hide a burst that stays flat on a single catch. Seen failing on exactly that.
