@@ -137,6 +137,12 @@ const vgrad = (y0, y1, ...stops) => {
 };
 function at(x, y, s, rot, fn) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (s !== 1) g.scale(s, s); fn(); g.restore(); }
 
+/* a round window: what is in it is drawn on a small canvas of its own and cut there. Cut on the big picture, it costs a whole screen on an iPhone */
+const panes = {};
+function pane(name, x, y, r, draw) {
+  const c = panes[name] = panes[name] || document.createElement('canvas'), k = canvas.scale || 2, n = Math.ceil(r * k) * 2 + 2, keep = g; if (c.width !== n) c.width = c.height = n;
+  g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.save(); g.setTransform(k, 0, 0, k, n / 2, n / 2); draw(); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; shape(css(FG), oval(0, 0, r)); g.restore(); g = keep; g.drawImage(c, x - n / 2 / k, y - n / 2 / k, n / k, n / k);
+}
 /* sprites drawn once, then stamped */
 let spriteScale = 2; const sprites = new Map();
 function sprite(key, w, h, draw) {
@@ -263,9 +269,8 @@ function drawAlice(o) {
   };
   at(0, 5, 1, 0, () => shape(css(mix(FG, TANGERINE, .12)), skirt));
   shape(vgrad(-25, hem + 8, css(mix(TANGERINE, FG, .12)), css(TANGERINE), css(CLEMENTINE), css(dark)), skirt);
-  g.save(); g.beginPath(); skirt(g); g.clip(); g.lineCap = 'round';
-  [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.12, hem + 10); }, css(dark, .55), 2.4));
-  g.restore();
+  const hemAt = X => { const q = clamp((X / w + 1) * 3, 0, 5.99), i = floor(q), r = q - i, edge = j => hem + (j % 6 ? 4 * sin(j / 6 * PI) : 0); return (1 - r) * (1 - r) * edge(i) + 2 * r * (1 - r) * (hem + 9 + 5 * sin((i + .5) / 6 * PI)) + r * r * edge(i + 1); };
+  g.lineCap = 'round'; [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.08, hemAt(a * w * 1.08) - 1.4); }, css(dark, .55), 2.4));   // each fold ends at the hem: nothing to cut off
   // apron with a clementine on the pocket
   shape(css(FG), c => { c.moveTo(-9, -20); c.quadraticCurveTo(0, -17, 9, -20); c.lineTo(11, 0); c.bezierCurveTo(20 + dome * .5, 6, 26, hem - 20, 25, hem - 10); for (let i = 0; i < 4; i++) { const x1 = 25 - (i + 1) * 12.5; c.quadraticCurveTo(x1 + 6.2, hem - 1, x1, hem - (i < 3 ? 6 : 10)); } c.bezierCurveTo(-26, hem - 20, -20 - dome * .5, 6, -11, 0); c.closePath(); });
   shape(css(mix(TANGERINE, INK, .12)), box(-14, -3, 28, 6, 3));
@@ -1920,23 +1925,39 @@ function grumpy(who, x, y, k) {                              // the things to fl
 }
 
 /* ---------- home: a fir above the water, its coral mirror below ---------- */
-const tree = {};
+/* Both are round and turn together, `spin` being how far. Everything on them is placed by its depth d, 0 at the tip to 1 at the base, and its angle a, 0 being the side turned to her; seen a little from above, what is further round sits a little nearer to the tip.
+   And both grow, each with what hangs on it. Every decoration brings the surface it takes up, on top of what the tree already had: so the more there are, the more room is left. */
+const tree = { cells: 32, alice: { c: -1 }, ariel: { c: -1 } }, TILT = .15, BIG = 1.12;
+const lush = c => Math.pow(1 + c, .44), tall = c => 1 - .3 / lush(c), sizeOf = c => { const a = tree.cells * tall(c) ** 2; return BIG * Math.sqrt(a / (a * lush(c) + c)); };   // how much branch there is with c decorations, how tall that looks from here, how big each one hangs
+let spin = 0, whirl = 0, wheel = null, carry = 0, aim = null, treeAt = 0, grownFor = null, step2 = 0, near = 0, nearTo = '', nearAt = '';   // near: how close she has stepped to one of the two, to hang something on it
+const wrap = a => a - TAU * Math.round(a / TAU), girth = d => .1 + .9 * clamp(d), way = w => w === 'alice' ? -1 : 1;
 function layoutTree() {
-  const h = bottom - top; tree.water = top + h * by(.53, .505); tree.x = W / 2; tree.h = by(min(h * .53 - 96 * u, W * .7), h * .505 - 27 * u); tree.half = tree.h * by(.45, .6); tree.u = by(u, tree.h / 256);
+  const h = bottom - top, dt = clamp(T - treeAt, 0, .05), c = crowd(), wide = by(.45, .6), far = by(min(h * .53 - 96 * u, W * .7), h * .505 - 27 * u); treeAt = T; tree.x = W / 2;
+  if (nearTo) nearAt = nearTo; step2 = calm ? +!!nearTo : clamp(step2 + (nearTo ? dt : -dt) / .45); near = ease(step2);
+  const close = max(far, min(h * .8 - 40 * u, W * .46 / wide)), spare = max(0, h - close - 110 * u) / 2, full = lerp(far, close, near); tree.full = full; tree.water = lerp(top + h * by(.53, .505), nearAt === 'ariel' ? bottom - 34 * u - spare - close : top + 76 * u + spare * by(.3, 1) + close, near);
+  tree.u = by(u, far / 256); tree.cells = far * far * wide * hypot(1, wide) / (27 * BIG * tree.u) ** 2; tree.u *= full / far;
+  for (const w of GIRLS) { const t = tree[w], gap = c[w] - t.c; t.c = t.c < 0 || grownFor !== peek || abs(gap) < .002 ? c[w] : t.c + gap * (1 - Math.exp(-dt * 5)); t.k = tall(t.c); t.h = full * t.k; t.half = t.h * wide; } grownFor = peek; tree.h = tree.alice.h; tree.half = tree.alice.half;
+  if (wheel) { if (dt) { wheel.v = lerp(wheel.v, wheel.sum / dt, .35); wheel.sum = 0; } } else if (carry) spin += carry * dt; else if (aim !== null) { spin += (aim - spin) * (1 - Math.exp(-dt * 6)); if (abs(aim - spin) < .002) { spin = aim; aim = null; } } else if (whirl) { spin += whirl * dt; whirl *= Math.exp(-dt * 2.6); if (abs(whirl) < .04) whirl = 0; }
 }
-const TIERS = [[.96, 1], [.73, .8], [.5, .58], [.27, .36]];    // how far down each tier ends, how wide
+const asItIs = () => { tree.alice.c = tree.ariel.c = -1; };   // a tree that has just been opened has its size already; it only grows before her eyes when something is hung
+/* a finger on the tree turns it, and lets it glide on. Only the one that took hold of it: another may be holding a decoration meanwhile */
+const grabTree = (p, id) => { if (wheel) return; wheel = { x: p.x, v: 0, sum: 0, went: 0, id }; whirl = 0; aim = null; }, freeTree = id => { if (wheel && id !== undefined && wheel.id !== id) return; if (wheel) whirl = calm ? 0 : clamp(wheel.v, -9, 9); wheel = null; };
+function pullTree(p, id) { if (!wheel || wheel.id !== id) return; const d = (p.x - wheel.x) / (tree.half * .62); wheel.x = p.x; wheel.sum += d; wheel.went += abs(d); spin += d; if (wheel.went > 1 && !save.taught.turn) { save.taught.turn = 1; store(); } }
+/* what she carries to the edge takes the tree round with it, faster the further out */
+const edge = (x, y) => { const t = tree[y > tree.water ? 'ariel' : 'alice'], v = abs(y - tree.water) / t.h, q = (x - tree.x) / (girth(1 - v) * t.half); return v > 1.1 ? 0 : -Math.sign(q) * 1.9 * clamp((abs(q) - .7) / .4); };
+const TIERS = [.96, .73, .5, .27];                            // where the strings and garlands of the songs hang
 const treed = fn => { const k = u; u = tree.u; fn(); u = k; };   // drawn to the tree's own scale
-const envelope = d => tree.half * (.1 + .9 * clamp(d));       // half width at depth d, 0 tip to 1 base
-function bulbAt(side, song, i, n) {
-  const [d, w] = TIERS[song % 4], more = song >> 2, turns = song === 0 ? 3 : 2, q = i / n * turns, row = floor(q), f = q - row, p = row % 2 ? 1 - f : f;
-  const rise = row * .062 + (song ? 0 : .035) + more * .017, half = tree.half * w * (.94 - row * .13), x = (p * 2 - 1) * half, sag = (1 - Math.pow(p * 2 - 1, 2)) * .028 - .035;
-  const y = (d - rise + sag) * tree.h; if (side === 'alice') return [tree.x + x, tree.water - tree.h + y];
-  const deep = tree.h - y, bank = W * (.33 - .23 * clamp((deep / u - 14) / 52)) + 7 * u;                                  // the snow bank: her strings start where it ends
-  return [deep < 66 * tree.u && tree.x - half < bank ? lerp(bank, tree.x + half, p) : tree.x + x, tree.water + deep];
-}
+const ringAt = (w, d, a, out = 1) => { const t = tree[w], r = girth(d) * t.half * out; return [tree.x + r * sin(a), tree.water + way(w) * ((1 - d) * t.h + TILT * r * (1 - cos(a))), cos(a)]; };
+/* All the lights are one long string, wound round the tree from the base to the tip with a bulb for every note, each as far from the next as the last. The first four songs begin at four heights, the ones after them go on from there: with every song played the whole tree is lit. */
+const STRINGS = (() => {
+  const order = SONGS.map((s, k) => k).sort((a, b) => a % 4 - b % 4 || a - b), from = .95, to = .13, all = SONGS.reduce((n, s) => n + s.melody.length, 0), long = TAU * (.1 * (from - to) + .45 * (from * from - to * to)), pitch = Math.sqrt(.6 * long / all), gap = pitch / .6, out = []; let d = from, a = -PI / 2;
+  for (const k of order) out[k] = SONGS[k].melody.map(m => { const at = [d, a, m.deg], da = gap / girth(d); a += da; d -= pitch * da / TAU; return at; }); return out;
+})();
+const bulbAt = (side, song, i) => { const [d, a] = STRINGS[song][i]; return ringAt(side, d, a + spin); };
 /* the lights and songs of both girls together, whoever's phone this is */
+let litStamp = 0;                                             // another number whenever something about them has changed
 const either = (a, b) => { if (!b || a === b) return a; let s = ''; for (let i = 0; i < max(a.length, b.length); i++) s += a[i] === '1' || b[i] === '1' ? '1' : '0'; return s; };
-const litOf = key => peek ? peek.lit[key] || '' : GIRLS.filter(w => w !== mine()).reduce((a, w) => either(a, shared[w].lit[key] || ''), save.lit[key] || '');
+const litOf = key => { if (litOf.stamp !== litStamp || litOf.peek !== peek) { litOf.stamp = litStamp; litOf.peek = peek; litOf.kept = {}; } return litOf.kept[key] ??= litNow(key); }, litNow = key => peek ? peek.lit[key] || '' : GIRLS.filter(w => w !== mine()).reduce((a, w) => either(a, shared[w].lit[key] || ''), save.lit[key] || '');
 const doneBy = (who, id) => peek ? 0 : [who + ':' + id, who + ':' + id + '!', 'duo:' + id].reduce((a, key) => a + max(save.done[key] || 0, ...GIRLS.map(w => shared[w].done[key] || 0)), 0);
 const count = key => litOf(key).split('').filter(c => c === '1').length;
 const NOEL = SONGS.map(s => s.melody.length);
@@ -1945,7 +1966,8 @@ function sky() {
   g.strokeStyle = css(FG, .035); g.lineWidth = 1; g.beginPath(); for (let x = -OX - (-OX % 32); x < FULL; x += 32) { g.moveTo(x + .5, 0); g.lineTo(x + .5, tree.water); } for (let y = .5; y < tree.water; y += 32) { g.moveTo(-OX, y); g.lineTo(FULL, y); } g.stroke();
   SONGS.forEach((s, k) => {                                   // each duet lights a ribbon in the sky
     const f = count('duo:' + s.id) / NOEL[k]; if (!f) return; const c = [MINT, AQUA, VIOLET, MAUVE][k % 4], y = top + (72 + (k % 4) * 26 + (k >> 2) * 9) * u;
-    for (let i = 0; i < 26; i++) { const x = -OX + i / 25 * FULL, w = FULL / 25 + 1.5, yy = y + sin(i * .42 + T * .35 + k * 1.7) * 17 * u + sin(i * .17 - T * .2) * 12 * u, a = f * (.2 + .1 * sin(i * .8 + T + k)); g.fillStyle = vgrad(yy - 58 * u, yy + 12 * u, css(c, 0), css(c, a), css(c, 0)); g.fillRect(x - w / 2, yy - 58 * u, w, 70 * u); }
+    const edgeAt = i => round((i / 26 * FULL) * canvas.scale) / canvas.scale - OX;                                                       // fold beside fold, to the very point: where two overlapped there was a hard line
+    for (let i = 0; i < 26; i++) { const x = edgeAt(i), w = edgeAt(i + 1) - x, yy = y + sin(i * .42 + T * .35 + k * 1.7) * 17 * u + sin(i * .17 - T * .2) * 12 * u, a = f * (.2 + .1 * sin(i * .8 + T + k)); g.fillStyle = vgrad(yy - 58 * u, yy + 12 * u, css(c, 0), css(c, a), css(c, 0)); g.fillRect(x, yy - 58 * u, w, 70 * u); }
   });
   for (let i = 0; i < 46; i++) shape(css(FG, (.25 + .5 * rand(i + 5)) * (.7 + .3 * sin(T * 1.4 + i * 2))), oval(-OX + rand(i) * FULL, rand(i + 90) * tree.water * .82, .7 + rand(i + 20) * 1.1));
 }
@@ -1954,30 +1976,33 @@ function waters() {
   for (let i = 0; i < 5; i++) { const x = W * (i * .25) + sin(T * .3 + i) * 12, w = (20 + i % 2 * 20) * u; g.fillStyle = vgrad(y, y + (H - y) * .9, css(mix(MAUVE, FG, .3), .16), css(MAUVE, 0)); g.beginPath(); poly([[x, y], [x + w, y], [x + w * 2 - 20, H], [x - w - 20, H]])(g); g.fill(); }
   for (let i = 0; i < 14; i++) { const r = (1.5 + rand(i) * 3.4) * u, yy = H - ((rand(i + 7) * (H - y) + T * (14 + 18 * rand(i))) % (H - y)); shape(css(FG, .05), oval(W * rand(i + 33) + sin(T + i) * 6, yy, r), css(FG, .32), 1); }
 }
-function fir() {
-  const { x, water, h, half } = tree, y0 = water - h;
-  shine(MINT, x, water - h * .45, h * .85, .22);
-  shape(css(mix(TANGERINE, INK, .66)), box(x - 9 * u, water - 18 * u, 18 * u, 20 * u, 3));
-  TIERS.forEach(([d, w], k) => {
-    const yb = y0 + d * h - 4 * u, yt = y0 + max(-.02, d - .42) * h, wd = half * w, c0 = mix(MINT, INK, .6 - k * .05), c1 = mix(MINT, INK, .32 - k * .045), n = 7 - k;
-    const p = (lift = 0) => c => { c.moveTo(x, yt + lift); c.bezierCurveTo(x + wd * .24, yt + (yb - yt) * .55, x + wd * .72, yb - 14 * u, x + wd, yb + lift); for (let i = 0; i < n; i++) { const a = lerp(wd, -wd, i / n), b = lerp(wd, -wd, (i + 1) / n), m = (i + .5) / n; c.quadraticCurveTo(x + (a + b) / 2, yb + (13 + 10 * sin(m * PI)) * u + lift, x + b, yb + 7 * sin((i + 1) / n * PI) * u + lift); } c.bezierCurveTo(x - wd * .72, yb - 14 * u, x - wd * .24, yt + (yb - yt) * .55, x, yt + lift); c.closePath(); };
-    shape(css(INK, .35), p(5 * u)); shape(vgrad(yt, yb + 16 * u, css(c1), css(c0)), p());
-    g.save(); g.beginPath(); p()(g); g.clip(); shape(css(FG, .9), c => { c.moveTo(x - 60, yt - 10); c.lineTo(x + 60, yt - 10); c.lineTo(x + wd * .16, yt + (yb - yt) * .22); c.quadraticCurveTo(x + wd * .06, yt + (yb - yt) * .34, x, yt + (yb - yt) * .25); c.quadraticCurveTo(x - wd * .08, yt + (yb - yt) * .38, x - wd * .17, yt + (yb - yt) * .22); c.closePath(); }); g.restore();
-  });
-}
-function coral() {                                          // the same tree, seen by a mermaid: shell skirts hung with pearls
-  const { x, water, h, half } = tree;
-  shine(MAUVE, x, water + h * .42, h * .85, .28);
-  g.save(); g.beginPath(); g.rect(-OX, water, FULL, H); g.clip(); g.translate(0, water * 2); g.scale(1, -1); const y0 = water - h;
-  TIERS.forEach(([d, w], k) => {
-    const yb = y0 + d * h - 4 * u, yt = y0 + max(-.02, d - .42) * h, wd = half * w, n = 7 - k, c = mix(MAUVE, VIOLET, k * .26), pts = [];
-    for (let i = 0; i <= n; i++) { const m = i / n; pts.push([x + lerp(wd, -wd, m), yb + 9 * sin(m * PI) * u]); }
-    const p = q => { q.moveTo(x, yt); q.bezierCurveTo(x + wd * .3, yt + (yb - yt) * .5, x + wd * .8, yb - 20 * u, pts[0][0], pts[0][1]); for (let i = 0; i < n; i++) { const A = pts[i], B = pts[i + 1], r = 17 * u; q.bezierCurveTo(A[0] - 2, A[1] + r, B[0] + 2, B[1] + r, B[0], B[1]); } q.bezierCurveTo(x - wd * .8, yb - 20 * u, x - wd * .3, yt + (yb - yt) * .5, x, yt); q.closePath(); };
-    g.save(); g.translate(0, 6 * u); shape(css(INK, .4), p); g.restore();
-    shape(vgrad(yt, yb + 18 * u, css(mix(c, INK, .5)), css(mix(c, INK, .3)), css(mix(c, INK, .12))), p);
-    g.lineCap = 'round'; shape(null, q => { for (let i = 1; i < n; i++) { q.moveTo(x, yt + 8 * u); q.quadraticCurveTo(lerp(x, pts[i][0], .7), lerp(yt, yb, .45), pts[i][0], pts[i][1] - 1); } }, css(mix(c, INK, .62), .75), 2 * u);
-    pts.slice(1, -1).forEach(q => { shape(css(mix(FG, MAUVE, .3)), oval(q[0], q[1] + 1, 3.1 * u)); shape(css(FG), oval(q[0] - .8 * u, q[1] + 1.8 * u, 1.1 * u)); });
-  });
+/* many round things of one colour are drawn in one go: there are hundreds, sixty times a second while the tree turns */
+const dotted = l => c => { for (const [x, y, r] of l) if (r > 0) { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } };
+/* one tree, drawn from the base up: skirts of branches, each a ring of lobes that goes round with it. The taller the tree, the more skirts */
+function skirts(w) {
+  const t = tree[w], coral = w === 'ariel', { h, half } = t, x = tree.x, water = tree.water, y0 = water - h, q = u * t.k, gap = .92 / (3 * Math.sqrt(lush(t.c))), hang = gap * h;
+  shine(coral ? MAUVE : MINT, x, water - way(w) * h * -.44, h * .9, coral ? .28 : .22); g.save();
+  if (coral) { g.beginPath(); g.rect(-OX, water, FULL, H); g.clip(); g.translate(0, water * 2); g.scale(1, -1); } else shape(css(mix(TANGERINE, INK, .66)), box(x - 9 * q, water - 18 * q, 18 * q, 20 * q, 3));
+  for (let k = 0, d = .96; d > .07; k++, d -= gap) {
+    const wd = girth(d) * half, yb = y0 + d * h - 4 * q, yt = y0 + max(-.02, d - 1.83 * gap) * h, tier = yb - yt, n = max(8, 14 - 2 * k), step = TAU / n, turn = spin - k * step / 2, droop = (coral ? .24 : .3) * hang, col = coral ? mix(MAUVE, VIOLET, clamp(k * gap * 1.15)) : MINT, up = k * gap * 4.4;
+    const rimY = a => yb - TILT * wd * (1 - cos(a)) + droop * (.25 + .75 * cos(a)) * Math.pow(abs(sin((a - turn) * n / 2)), coral ? .7 : 1), pts = [[x + wd, rimY(PI / 2)]]; for (let j = Math.ceil((-PI / 2 - turn) / step * 6), a; (a = turn + j * step / 6) < PI / 2; j++) pts.push([x + wd * sin(a), rimY(a)]); pts.push([x - wd, rimY(-PI / 2)]); const line = pts.slice(1, -1).reverse(), L0 = pts.at(-1), R0 = pts[0];
+    const p = c => { c.moveTo(x, yt); c.bezierCurveTo(x + wd * .24, yt + tier * .5, x + wd * .74, R0[1] - tier * .2, R0[0], R0[1]); for (const r of line) c.lineTo(r[0], r[1]); c.lineTo(L0[0], L0[1]); c.bezierCurveTo(x - wd * .74, L0[1] - tier * .2, x - wd * .24, yt + tier * .5, x, yt); c.closePath(); };
+    g.save(); g.translate(0, 5 * q); shape(css(INK, .35), p); g.restore();
+    shape(coral ? vgrad(yt, yb + droop, css(mix(col, INK, .5)), css(mix(col, INK, .3)), css(mix(col, INK, .12))) : vgrad(yt, yb + droop, css(mix(MINT, INK, .32 - up * .045)), css(mix(MINT, INK, .6 - up * .05))), p);
+    /* the ribs between the lobes, and the light along the middle of each, both going round */
+    const seen = [], rib = (c, a, end, f) => { const s = sin(a); c.moveTo(x + wd * .2 * s, yt + tier * .42); c.quadraticCurveTo(x + wd * .62 * s, yt + tier * .66, x + wd * f * s, end); }; for (let j = 0; j < n; j++) { const a = wrap(turn + j * step); if (cos(a) > .06) seen.push(a); }
+    g.lineCap = 'round'; shape(null, c => seen.forEach(a => rib(c, a, rimY(a) - 1, 1)), css(mix(col, INK, .72), .62), 2 * q); shape(null, c => { for (let j = 0; j < n; j++) { const b = wrap(turn + (j + .5) * step); if (cos(b) > .2) rib(c, b, rimY(b) - droop * .55, .95); } }, css(mix(col, FG, .35), .2), 3.4 * q);
+    const round2 = g.createLinearGradient(x - wd, 0, x + wd, 0); round2.addColorStop(0, css(INK, .5)); round2.addColorStop(.26, css(INK, .06)); round2.addColorStop(.42, css(FG, .09)); round2.addColorStop(.62, css(INK, .08)); round2.addColorStop(1, css(INK, .62)); shape(round2, p);
+    if (!coral) shape(css(FG, .9), c => {                      // snow on the top of each skirt: down along its two edges to one height, and across in waves
+      const m = .14, n2 = 1 - m, X = [0, .24 * wd, .74 * wd, wd], edge = (sd, end) => { const Y = [yt, yt + tier * .5, end - tier * .2, end], cut = l => { const a = l[0] * n2 + l[1] * m, b = l[1] * n2 + l[2] * m, d2 = a * n2 + b * m; return [a, d2, d2 * n2 + (b * n2 + (l[2] * n2 + l[3] * m) * m) * m]; }, [ax, bx, ex] = cut(X), [ay, by2, ey] = cut(Y); return [x + sd * ax, ay, x + sd * bx, by2, x + sd * ex, ey]; }, r = edge(1, R0[1]), l = edge(-1, L0[1]);
+      c.moveTo(x, yt); c.bezierCurveTo(...r); for (let j = 1; j < 8; j++) c.lineTo(lerp(r[4], l[4], j / 8), lerp(r[5], l[5], j / 8) + tier * .09 * abs(sin(j / 8 * PI * 1.5 - spin * 2)) + tier * .03 * sin(j / 8 * PI)); c.lineTo(l[4], l[5]); c.bezierCurveTo(l[2], l[3], l[0], l[1], x, yt); c.closePath();
+    });
+    if (!coral) shape(css(FG, .88), c => { for (let j = 0; j < n; j++) {   // snow along the edge of some branches
+      const b = wrap(turn + (j + .5) * step); if (cos(b) < .1 || rand(k * 17 + j) < .45) continue; const deep = droop * (.4 + .3 * rand(k + j * 7)), at2 = (f, lift) => { const a = b + (f - .5) * step * .92; return [x + wd * sin(a), rimY(a) - lift]; };
+      for (let i = 0; i <= 8; i++) { const r = at2(i / 8, -q); i ? c.lineTo(r[0], r[1]) : c.moveTo(r[0], r[1]); } for (let i = 8; i >= 0; i--) { const r = at2(i / 8, deep * Math.pow(sin(i / 8 * PI), .7)); c.lineTo(r[0], r[1]); } c.closePath();
+    } });
+    else { const pearl = seen.map(a => [x + wd * sin(a), rimY(a) + 1, cos(a)]); shape(css(mix(FG, MAUVE, .3)), dotted(pearl.map(r => [r[0], r[1], (1.4 + 1.8 * r[2]) * q]))); shape(css(FG), dotted(pearl.map(r => [r[0] - .8 * q, r[1] + .8 * q, 1.1 * r[2] * q]))); }
+  }
   g.restore();
 }
 function shore() {
@@ -1992,18 +2017,19 @@ function surface() {
 const finishes = () => ['alice', 'ariel', 'duo'].reduce((a, w) => a + max(peek ? peek.plays[w] || 0 : save.plays[w] || 0, ...GIRLS.filter(q => !peek && q !== mine()).map(q => shared[q].plays[w] || 0)), 0);
 const bow = (x, y, k, c) => at(x, y, k, 0, () => { shape(css(mix(c, INK, .18)), q => { q.moveTo(0, 0); q.lineTo(-6, 13); q.lineTo(-1, 10); q.lineTo(0, 2); q.lineTo(1, 10); q.lineTo(6, 13); q.closePath(); }); shape(css(c), q => { q.moveTo(0, 0); q.bezierCurveTo(-5, -9, -14, -8, -12, 0); q.bezierCurveTo(-11, 6, -4, 5, 0, 0); q.bezierCurveTo(5, -9, 14, -8, 12, 0); q.bezierCurveTo(11, 6, 4, 5, 0, 0); }); shape(css(mix(c, FG, .5)), oval(0, 0, 2.8)); });
 function garlands(who) {
-  const { x, water, h, half } = tree, y0 = water - h, sea2 = who === 'ariel'; g.save(); if (sea2) { g.translate(0, water * 2); g.scale(1, -1); }
-  TIERS.forEach(([d, w], k) => {
+  const { h, half, k: grown } = tree[who], x = tree.x, water = tree.water, y0 = water - h, sea2 = who === 'ariel', q2 = u * grown; g.save(); if (sea2) { g.translate(0, water * 2); g.scale(1, -1); }
+  TIERS.forEach((d, k) => {
     const c = SONGS.reduce((a, q, i) => i % 4 === k ? a + doneBy(who, q.id) : a, 0); if (!c) return;
-    const yb = y0 + (d - .02) * h - 8 * u, wd = half * w * .8, n = 5 - (k > 1), deep = (11 + 2 * min(c, 4)) * u, p = i => [x + lerp(-wd, wd, i / n), yb + 8 * sin(i / n * PI) * u];
-    const metal = c > 1 ? GOLD : mix(MAGNESIUM, FG, .5), lit = sea2 ? [mix(MAUVE, FG, .5), AQUA, FG] : [FIRE, TANGERINE, AQUA];
-    for (let i = 0; i < n; i++) {
-      const a = p(i), b = p(i + 1), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + deep], pts = curve(a[0], a[1], m[0], m[1], b[0], b[1], 11);
-      g.lineCap = 'round'; shape(null, q => pts.forEach((r, j) => j ? q.lineTo(r[0], r[1]) : q.moveTo(r[0], r[1])), css(mix(metal, INK, .25), .95), (.9 + .45 * min(c, 4)) * u);
-      pts.forEach((r, j) => shape(css(mix(metal, FG, j % 2 ? .65 : .1)), oval(r[0], r[1], (1.1 + .32 * min(c, 4)) * u)));
-      if (c > 2) { const r = pts[5]; shine(lit[i % 3], r[0], r[1] + 5 * u, 15 * u, .6); shape(css(lit[i % 3]), oval(r[0], r[1] + 5 * u, 4.4 * u)); shape(css(FG, .8), oval(r[0] - 1.3 * u, r[1] + 3.6 * u, 1.2 * u)); }
-      if (c > 3 && i) bow(a[0], a[1], .62 * u, sea2 ? MAUVE : FIRE);
+    const wd = girth(d) * half * .98, yb = y0 + (d - .02) * h - 8 * q2, n = 10 - 2 * (k > 1), deep = (11 + 2 * min(c, 4)) * q2, p = (a, drop = 0) => [x + wd * sin(a), yb - TILT * wd * (1 - cos(a)) + drop, cos(a)];
+    const metal = c > 1 ? GOLD : mix(MAGNESIUM, FG, .5), lit = sea2 ? [mix(MAUVE, FG, .5), AQUA, FG] : [FIRE, TANGERINE, AQUA], thread = css(mix(metal, INK, .25), .95), beads = [css(mix(metal, FG, .1)), css(mix(metal, FG, .65))];
+    const strung = [[], []], bright = [], glints = [], lamps = [[], [], []], bows = [], line = []; for (let i = 0; i < n; i++) {
+      const a0 = spin + i / n * TAU, pts = Array.from({ length: 11 }, (_, j) => p(a0 + j / 10 * TAU / n, deep * 4 * (j / 10) * (1 - j / 10))).filter(r => r[2] > -.05); if (pts.length < 2) continue;
+      line.push(pts); pts.forEach((r, j) => strung[j % 2].push([r[0], r[1], (1.1 + .32 * min(c, 4)) * (.6 + .4 * r[2]) * q2]));
+      if (c > 2) { const r = p(a0 + PI / n, deep); if (r[2] > .1) { bright.push([lit[i % 3], r[0], r[1] + 5 * q2]); lamps[i % 3].push([r[0], r[1] + 5 * q2, 4.4 * q2]); glints.push([r[0] - 1.3 * q2, r[1] + 3.6 * q2, 1.2 * q2]); } }
+      if (c > 3) { const r = p(a0); if (r[2] > .15) bows.push(r); }
     }
+    g.lineCap = 'round'; shape(null, q => line.forEach(l => l.forEach((r, j) => j ? q.lineTo(r[0], r[1]) : q.moveTo(r[0], r[1]))), thread, (.9 + .45 * min(c, 4)) * q2); strung.forEach((l, j) => shape(beads[j], dotted(l)));
+    bright.forEach(([c2, bx, by2]) => shine(c2, bx, by2, 15 * q2, .6)); lamps.forEach((l, j) => l.length && shape(css(lit[j]), dotted(l))); if (glints.length) shape(css(FG, .8), dotted(glints)); bows.forEach(r => at(r[0], r[1], 1, 0, () => { g.scale(.35 + .65 * r[2], 1); bow(0, 0, .62 * q2, sea2 ? MAUVE : FIRE); }));
   });
   g.restore();
 }
@@ -2011,61 +2037,78 @@ function parcels() {                                          // one more parcel
   const n = min(9, finishes()), papers = [TANGERINE, VIOLET, FIRE, MINT, AQUA, STRAWBERRY, MAUVE, TANGERINE, VIOLET];
   for (let i = n - 1; i >= 0; i--) { const side = i % 2 ? 1 : -1, x = tree.x - 14 * u + side * (12 + (i >> 1) * 21) * u, k = (.15 + .035 * rand(i + 3)) * u; if (x < W * .27) continue; at(x, tree.water - 1 * u - (i % 3) * 1.5 * u, k, (rand(i) - .5) * .12, () => gift(mix(papers[i], INK, .12), i > 2 ? GOLD : FG)); }
 }
-let newly = null, litStamp = 0;                                            // bulbs waiting to be switched on
+let newly = null;                                             // bulbs waiting to be switched on
+const LIT = [...NOTE_COLOURS.map(c => css(mix(c, FG, .45))), css(FG, .3)];
 function bulbs(group) {                                       // no group: strings and bulbs; 0 to 2: one third of the glow
-  for (const who of ['alice', 'ariel']) SONGS.forEach((s, k) => {
-    const v = s.melody, lit = litOf(who + ':' + s.id), n = v.length, turns = k ? 2 : 3; if (k > 3 && !lit.includes('1')) return; const on = i => lit[i] === '1' && !(newly && newly.has(who + k + '.' + i));
-    if (group === undefined) { g.lineWidth = 1; g.strokeStyle = css(FG, .16); g.beginPath(); for (let i = 0; i < n; i++) { const p = bulbAt(who, k, i, n); i && floor(i / n * turns) === floor((i - 1) / n * turns) ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); }
-    for (let i = 0; i < n; i++) {
-      const p = bulbAt(who, k, i, n), c = NOTE_COLOURS[v[i].deg];
-      if (group === undefined) shape(on(i) ? css(mix(c, FG, .45)) : css(FG, .22), oval(p[0], p[1], (on(i) ? 2.1 : 1.2) * u)); else if (i % 3 === group && on(i)) shine(c, p[0], p[1], 10 * u);
-    }
-  });
+  for (const who of GIRLS) {
+    const q = u * tree[who].k, dots = LIT.map(() => []), wire2 = []; SONGS.forEach((s, k) => {
+      const lit = litOf(who + ':' + s.id); if (k > 3 && !lit.includes('1')) return; let was = false;
+      STRINGS[k].forEach((b, i) => {
+        const on = lit[i] === '1' && !(newly && newly.has(who + k + '.' + i)); if (group !== undefined && (i % 3 !== group || !on)) return; const p = ringAt(who, b[0], b[1] + spin), here = p[2] > -.05, z = .62 + .38 * p[2];
+        if (group === undefined) { if (here) { wire2.push(p[0], p[1], was); dots[on ? b[2] : 7].push(p[0], p[1], (on ? 2.3 : 1.5) * z * q); } was = here; } else if (here && (still2 || i % 2)) shine(NOTE_COLOURS[b[2]], p[0], p[1], (still2 ? 8.5 : 11) * z * q);
+      });
+    });
+    if (group !== undefined) continue; g.lineWidth = 1; g.strokeStyle = css(FG, .15); g.beginPath(); for (let i = 0; i < wire2.length; i += 3) wire2[i + 2] ? g.lineTo(wire2[i], wire2[i + 1]) : g.moveTo(wire2[i], wire2[i + 1]); g.stroke();
+    dots.forEach((l, c) => { if (!l.length) return; g.fillStyle = LIT[c]; g.beginPath(); for (let i = 0; i < l.length; i += 3) { g.moveTo(l[i] + l[i + 2], l[i + 1]); g.arc(l[i], l[i + 1], l[i + 2], 0, TAU); } g.fill(); });   // all of one colour at once: hundreds of them, sixty times a second
+  }
 }
 /* the parts of home that stand still are drawn once and kept */
 const layers = {};
 function layer(name, draw) {
-  const key = [FULL, H, canvas.scale, top, bottom, W, u, side, litStamp, newly ? newly.size : -1].join(); let l = layers[name];
+  const key = [FULL, H, canvas.scale, top, bottom, W, u, side, litStamp, newly ? newly.size : -1, pose].join(); let l = layers[name];
   if (!l) l = layers[name] = { c: document.createElement('canvas') };
   if (l.key !== key) {
     l.key = key; l.c.width = canvas.width; l.c.height = canvas.height; const keep = g; g = l.c.getContext('2d'); g.setTransform(canvas.scale, 0, 0, canvas.scale, 0, 0); g.translate(OX, 0); draw(); g = keep;
   }
   g.drawImage(l.c, -OX, 0, FULL, H);
 }
-const ornSpot = o => [tree.x + o.x * tree.half, tree.water + o.y * tree.h];
+/* Where a decoration hangs is two numbers, as it always was: y, its height, and x, how far out, both in the tree's own measure. x runs on round the tree: 0 in front, r at the rim, 2r right behind.
+   So whatever was hung while the tree was flat hangs on the front of the round one, in the very same place, and a page or a store that knows nothing of all this keeps it to the letter. */
+const reach = y => girth(1 - abs(y)), angleOf = o => { const q = abs(o.x) / reach(o.y), a = q <= 1 ? Math.asin(q) : PI - Math.asin(clamp(2 - q)); return o.x < 0 ? -a : a; };
+const ornSpot = o => { const t = tree[o.w] || tree.alice, r = reach(o.y) * t.half, a = angleOf(o), b = a + spin; return [tree.x + r * sin(b), tree.water + o.y * t.h + way(o.w) * TILT * r * (cos(a) - cos(b)), cos(b)]; };   // across, down, and how much it faces her: 1 right in front, -1 right behind
+const seen3 = z => clamp((z + .35) / .5);                     // light that comes from behind the tree is seen only at its edges
+/* the decoration under her finger; none that is behind the tree */
+const underFinger = p => { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o); if (q[2] < 0) return; const d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; };
+/* turn the tree until a decoration is in front */
+const turnTo = o => { const a = -angleOf(o); wheel = null; whirl = 0; aim = a + TAU * Math.round((spin - a) / TAU); };
+let lifted = '';                                              // the decoration in her hand, off its branch
 let rising = null;                                            // a decoration on its way up a grade: { n, k, turned }
-/* The fewer a tree holds, the bigger each one hangs, on one smooth curve: a tree with four looks as dressed as a tree with twenty. */
-const sizeOf = c => 1.05 * Math.pow(1 + c, -.22), crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
+const crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
 /* Resonance. Two decorations of a kind are two bells tuned to the same note: once both hang, on either tree, they pull each other into step
    (phase locking: the gap between them closes exponentially, faster the more of them there are), swing wider, shine together and hold a standing wave of light between them. */
 const PENTA = [0, 2, 4, 7, 9], five = id => PENTA[abs(round(id)) % 5] || 0, pitchOf = id => 67 + five(id) + 12 * (floor(id / 5) % 2), rung = {}; let locked = {};
 function circles() { const m = {}; for (const o of forest()) (m[o.id] = m[o.id] || []).push(o); return m; }
-function ornaments() {
-  const all = forest(), size = crowd(), k = { alice: sizeOf(size.alice) * u, ariel: sizeOf(size.ariel) * u }, sets = circles();
+function ornaments(behind) {
+  const all = forest(), k = { alice: sizeOf(tree.alice.c) * u, ariel: sizeOf(tree.ariel.c) * u }, spots2 = new Map(all.map(o => [o, ornSpot(o)])), sets = behind ? {} : circles();
   for (const id in sets) {
     const set = sets[id], n = set.length; if (n < 2) { delete locked[id]; continue; } const L = locked[id] = locked[id] && locked[id].n === n ? locked[id] : { n, t: T }, c = HUES[drawn(id)], hot = clamp(1 - (T - (rung[id] || -9)) / 2.4), together = 1 - Math.exp(-(T - L.t) * .5 * n), beat = .5 + .5 * sin(T * 1.5 * (1 + .1 * five(id))); L.together = together; L.beat = beat; L.hot = hot;
     for (let i = 1; i < n; i++) {
-      const a = ornSpot(set[i - 1]), b = ornSpot(set[i]), d = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, waves = 2 + id % 4, amp = (5 + 11 * hot) * u * cos(T * 7) * together; g.lineCap = 'round';
-      for (const way of [-1, 1]) shape(null, q => { for (let j = 0; j <= 26; j++) { const f = j / 26, v = way * sin(f * PI * waves) * amp, x = lerp(a[0], b[0], f) + nx * v, y = lerp(a[1], b[1], f) + ny * v; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c, FG, .5), (.2 + .25 * beat + .5 * hot) * together), (1.4 + 1.8 * hot) * u);
+      const a = spots2.get(set[i - 1]), b = spots2.get(set[i]), vis = min(seen3(a[2]), seen3(b[2])); if (!vis) continue; const d = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, waves = 2 + id % 4, amp = (5 + 11 * hot) * u * cos(T * 7) * together; g.lineCap = 'round';
+      for (const way2 of [-1, 1]) shape(null, q => { for (let j = 0; j <= 26; j++) { const f = j / 26, v = way2 * sin(f * PI * waves) * amp, x = lerp(a[0], b[0], f) + nx * v, y = lerp(a[1], b[1], f) + ny * v; j ? q.lineTo(x, y) : q.moveTo(x, y); } }, css(mix(c, FG, .5), (.2 + .25 * beat + .5 * hot) * together * vis), (1.4 + 1.8 * hot) * u);
     }
-    set.forEach(o => { const p = ornSpot(o); shine(c, p[0], p[1], (30 + 16 * beat + 34 * hot) * u, (.16 + .3 * beat + .4 * hot) * together); });
+    set.forEach(o => { const p = spots2.get(o), vis = seen3(p[2]); if (vis) shine(c, p[0], p[1], (30 + 16 * beat + 34 * hot) * u, (.16 + .3 * beat + .4 * hot) * together * vis); });
   }
-  all.forEach((o, i) => {
-    if (rising && rising.n === o.n) return; const p = ornSpot(o), L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * five(o.id))) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
-    ornament(o.id, p[0], p[1], k[o.w] * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway, o.g, o.s);
+  all.map((o, i) => [o, i, spots2.get(o)]).filter(([o, , p]) => p[2] < 0 === !!behind && !(rising && rising.n === o.n)).sort((a, b) => a[2][2] - b[2][2]).forEach(([o, i, p]) => {   // the nearest last
+    const L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * five(o.id))) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
+    ornament(o.id, p[0], p[1], k[o.w] * (.84 + .16 * p[2]) * (o.n === lifted ? 1.35 : 1) * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway - wheeling * .5, o.g, o.s);
   });
-  const o = rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
+  const o = !behind && rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
 }
 function ring(o) { const n = (circles()[o.id] || []).length; rung[o.id] = T; sound.chime(pitchOf(o.id), n, o.s); }
 /* a place on the branches. where: 'alice' above the water, 'ariel' below, 'both' on the side it is let go */
 function place(where, x, y) {
-  let v = (y - tree.water) / tree.h; const below = where === 'both' ? v > 0 : where === 'ariel'; v = below ? clamp(v, .1, .86) : clamp(v, -.86, -.1);
-  const half = envelope(1 - abs(v)) / tree.half * .86, clear = v > 0 && v * tree.h < 66 * u ? (spots.alice()[0] + 76 * u - tree.x) / tree.half : -half; return { x: clamp((x - tree.x) / tree.half, max(-half, clear), half), y: v, w: below ? 'ariel' : 'alice' };   // never behind Alice's button
+  const below = where === 'both' ? y > tree.water : where === 'ariel', w = below ? 'ariel' : 'alice', t = tree[w], high = v => below ? clamp(v, .1, .86) : clamp(v, -.86, -.1); let v = high((y - tree.water) / t.h), a = 0, r = 1;
+  for (let i = 0; i < 9; i++) {                               // on the side of the tree she sees: its angle there says how much higher it sits than on the front, and that says how far out the branches go
+    r = reach(v); const far = r * .86, clear = v > 0 && v * t.h < 66 * u ? (spots.alice()[0] + 76 * u - tree.x) / t.half : -far, b = Math.asin(clamp((x - tree.x) / t.half, max(-far, clear), far) / r); a = wrap(b - spin);   // never behind Alice's button
+    const next = high((y - tree.water - way(w) * TILT * r * t.half * (cos(a) - cos(b))) / t.h); if (abs(next - v) < 1e-9) break; v = next;
+  }
+  r = reach(v); const out = sin(abs(a)) * r; return { x: (a < 0 ? -1 : 1) * (abs(a) <= PI / 2 ? out : 2 * r - out), y: v, w };
 }
 const roams = o => o.id === STAR || /^duo:/.test(o.of || '') ? 'both' : o.w;
 const cat64 = () => sprite('cat', 128, 96, () => g.drawImage(mark, -64, -48, 128, 96));   // the house mark, untouched: 4 to 3
+let catAt = null; const catTop = () => tree.water - tree.h - 35 * tree.u;
 function topper(k = 1, a = 1) {
-  const y = tree.water - tree.h - 15 * u, s = 40 * u * k, all = 1 - Math.exp(-finishes() / 7);
+  const y = tree.water - tree.h - 15 * u, s = 40 * u * k, all = 1 - Math.exp(-finishes() / 7); catAt = a > 0 ? { x: tree.x - s * 2 / 3, y: y - s / 2, w: s * 4 / 3, h: s } : null; if (!catAt) return;
   if (all) for (let q = 0; q < 2; q++) shape(css(q ? mix(GOLD, FG, .5) : GOLD, (.16 + .1 * sin(T * 1.7 + q * 2)) * all * a), star(tree.x, y, (34 + 24 * all) * u, 20 * u, 9 + q * 3, (q ? -1 : 1) * T * .12));   // a glory behind the cat, wider with every song
   shine(FG, tree.x, y, s * 1.35, .35 * a); g.globalAlpha = a; if (mark.width) stamp(cat64(), tree.x, y, s / 96); g.globalAlpha = 1;
 }
@@ -2074,12 +2117,22 @@ function title(text, y, size, a = 1, x = W / 2) {
   q.addColorStop(0, css(MAUVE)); q.addColorStop(.38, css(mix(MAUVE, STRAWBERRY, .35))); q.addColorStop(1, css(TANGERINE)); g.fillStyle = q; g.fillText(text, x, y); g.restore();
 }
 function snow() { for (let i = 0; i < 34; i++) { const h = tree.water, y = (rand(i + 11) * h + T * (16 + 22 * rand(i))) % h; shape(css(FG, .55 * rand(i + 4) + .2), oval(-OX + rand(i + 70) * FULL + sin(T * .7 + i) * 9, y, (1 + rand(i) * 1.7) * u)); } }
+let still2 = true, pose = '', posedAt = -9, wheeling = 0, wasSpin = 0, hinting = false;
 function homeScene(o = {}) {
-  layoutTree(); sky(); waters(); layer('still', () => { treed(() => { fir(); garlands('alice'); coral(); garlands('ariel'); }); shore(); treed(() => { parcels(); bulbs(); }); });
-  for (let k = 0; k < 3; k++) { g.globalAlpha = .72 + .28 * sin(T * 2.4 + k * 2.1); layer('glow' + k, () => treed(() => bulbs(k))); } g.globalAlpha = 1;
-  treed(() => { ornaments(); topper(); }); surface(); snow();
+  layoutTree(); sky(); waters(); const now = [spin, tree.alice.h, tree.ariel.h, tree.water].map(v => v.toFixed(4)).join(); if (now !== pose) { pose = now; posedAt = T; } wheeling = lerp(wheeling, clamp((spin - wasSpin) * 6, -.6, .6), .2); wasSpin = spin; hinting = !!o.hint && !save.taught.turn;
+  treed(() => ornaments(true));
+  /* drawn once and kept while it stands still, drawn afresh while it turns or grows */
+  const still = () => { treed(() => { for (const w of GIRLS) { skirts(w); garlands(w); } }); shore(); treed(() => { parcels(); bulbs(); }); }, kept = still2 = T - posedAt > .2, glowing = k => treed(() => bulbs(k)); if (kept) layer('still', still); else still();
+  for (let k = 0; k < 3; k++) { g.globalAlpha = .72 + .28 * sin(T * 2.4 + k * 2.1); if (kept) layer('glow' + k, () => glowing(k)); else glowing(k); } g.globalAlpha = 1;
+  treed(() => { ornaments(); topper(1, o.cat ?? 1); }); surface(); snow(); if (hinting || o.arrows) turnSign(o.arrows || 'alice', hinting);
 }
-const spots = { alice: () => [W * by(.155, .2), tree.water - by(62, 58) * u], ariel: () => [W * by(.84, .79), tree.water + by(82, 80) * u] };
+/* two arrows round the tree, and a hand that shows it: it turns */
+function turnSign(w, taught) {
+  const d = .62, a1 = 1.12, dash = 9 * u, pt = a => ringAt(w, d, a, 1.16), a = .45 + .25 * sin(T * 3); g.save(); g.lineCap = g.lineJoin = 'round';
+  for (const s of [-1, 1]) { const tip = pt(s * a1), tail = pt(s * (a1 - .2)), e = Math.atan2(tip[1] - tail[1], tip[0] - tail[0]); g.setLineDash([dash, dash]); g.lineDashOffset = -T * 26 * u; shape(null, c => { for (let i = 0; i <= 12; i++) { const p = pt(s * lerp(.12, a1, i / 12)); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } }, css(MINT, a), 3 * u); g.setLineDash([]); shape(null, c => { for (const z of [-1, 1]) { c.moveTo(tip[0] + cos(e) * 3 * u, tip[1] + sin(e) * 3 * u); c.lineTo(tip[0] - cos(e + z * .6) * 11 * u, tip[1] - sin(e + z * .6) * 11 * u); } }, css(MINT, a + .3), 3.4 * u); } g.restore();
+  if (taught) { const p = pt(sin(T * 1.7) * .8); hand(p[0], p[1] + 8 * u, .8 * u); }
+}
+const spots = { alice: () => [W * by(.155, .2) - by(46, 40) * u * near, tree.water - by(62, 58) * u], ariel: () => [W * by(.84, .79) + by(46, 40) * u * near, tree.water + by(82, 80) * u] };
 function girls(o = {}) {
   const a = spots.alice(), b = spots.ariel(), hop = who => (o.joy === who || o.joy === 'duo') ? abs(sin(T * 6)) * 13 * u : 0;
   shine(TANGERINE, a[0], a[1], 95 * u, .3); at(a[0], a[1] - hop('alice'), .74 * u, 0, () => drawAlice({ t: T, wave: !o.joy || o.joy === 'alice' || o.joy === 'duo', look: .8, mood: o.joy ? 'joy' : '', style: o.style && o.joy === 'alice' ? o.style : save.style.alice, seed: .3 }));
@@ -2125,13 +2178,13 @@ function whereLeft() {
 /* who holds this phone: asked once, answered with one tap */
 const Who = () => {
   const self = {
-    name: 'who', pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
+    name: 'who', plate: null, pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
     draw() {
-      homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
-      const y = top + (bottom - top) * by(.44, .5);
+      layoutTree(); const y = top + (bottom - top) * by(.44, .5), at2 = by(min(y - 156 * u, max(catTop() - 24 * u, top + 72 * u)), y - 34 * u); homeScene({ cat: side ? 1 : clamp((catTop() - at2 - 16 * u) / (6 * u)) });   // the question above the cat, or, where the tree is too tall for both, without it
+      g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
       GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); self.pick(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => self.pick(w)); });
       /* the question last, on a plate of its own, so that nothing hangs over it or shows through it: above the tallest hat, or between the two when the phone lies on its side */
-      const x = W / 2, at2 = y - by(156, 34) * u; g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; const wide = g.measureText(SAY.who).width + 28 * u; shape(css(INK, .86), box(x - wide / 2, at2 - 16 * u, wide, 32 * u, 16 * u)); g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, x, at2);
+      const x = W / 2; g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; const wide = g.measureText(SAY.who).width + 28 * u; self.plate = { x: x - wide / 2, y: at2 - 16 * u, w: wide, h: 32 * u }; shape(css(INK, .86), box(x - wide / 2, at2 - 16 * u, wide, 32 * u, 16 * u)); g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, x, at2);
       pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.pick('guest'), 0); soundButton();
     },
   };
@@ -2177,26 +2230,31 @@ const Look = r => {
   let orn = null, off = false; const self = {
     name: 'look', title: r.name, get orn() { return orn || []; },
     enter() {
-      if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; litStamp++; sound.open(); return; }          // her own: what hangs on this phone, which is never behind
+      spin = whirl = 0; if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; litStamp++; sound.open(); return; }          // her own: what hangs on this phone, which is never behind
       peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; });
     },
-    leave() { peek = null; litStamp++; }, over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; }, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); },
+    leave() { peek = null; litStamp++; freeTree(); whirl = 0; }, over: underFinger, down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); grabTree(p, id); }, move: (p, f, id) => pullTree(p, id), up: (p, id) => freeTree(id),
     draw(dt) { homeScene(); title(r.name, top + by(21, 27) * u, by(23, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(45, 54) * u, by(13.5, 15) * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
   };
   return self;
 };
 let whisper = { text: '', t: -9 }; const tell = text => { whisper = { text, t: T }; };
 const Home = () => {
-  let held = '', moved = 0; const own = n => save.orn.find(o => o.n === n);
+  let held = '', hand2 = 0, moved = 0, last = null, first = null; let turnedAt = 0; const lift = () => { lifted = held; last = last || first; turnedAt = spin; sound.tick(); }, drop = () => { held = lifted = ''; last = first = null; carry = 0; }, own = n => save.orn.find(o => o.n === n), hangAt = (o, p) => { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); store(); };
   return {
     name: 'home',
-    over(p) { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o), d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; },
-    down(p) { const o = forest()[this.over(p)]; moved = 0; held = o ? o.n : ''; if (o) ring(o); },
-    move(p) { const o = held && own(held); if (o) { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); moved++; store(); } },
-    up() { const o = held && own(held); if (o && moved) { sound.hang(); hung(); sync(true); } held = ''; },
+    over: underFinger,
+    down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); if (o && own(o.n) && !held && !wheel) { moved = 0; held = o.n; hand2 = id; first = { ...p, t: T }; } else grabTree(p, id); },
+    /* on a full tree there is a decoration under every finger. A quick slide sideways turns the tree all the same; one that she rests her finger on, or pulls up or down, comes off its branch and goes with her */
+    move(p, f, id) {
+      const o = held && id === hand2 && own(held); if (!o) { pullTree(p, id); return; }
+      if (!lifted) { const x = abs(p.x - first.x), y = abs(p.y - first.y); if (hypot(x, y) < 7 * u) return; if (x > 1.5 * y) { held = ''; grabTree(first, id); pullTree(p, id); return; } lift(); }
+      hangAt(o, p); last = p; moved++;
+    },
+    up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave() { drop(); freeTree(); },
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
-      homeScene(); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
+      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && spin !== turnedAt) { turnedAt = spin; hangAt(mineNow, last); moved++; } title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
       const a = spots.alice(), b = spots.ariel(), visitTo = w => () => { sound.tap(); if (mayPlay(w)) visit(Songs(w)); else { tell(SAY.plays(NAMES[w])); forest().forEach(o => { if (o.w === w) rung[o.id] = T; }); sound.chime(w === 'alice' ? 67 : 72, 3); } };
       hit(a[0], a[1], 110 * u, 150 * u, visitTo('alice'), 'alice'); hit(b[0], b[1], 110 * u, 170 * u, visitTo('ariel'), 'ariel');
       pill('alice', a[0] + 6 * u, tree.water + 27 * u, 'ALICE', mayPlay('alice') ? TANGERINE : mix(TANGERINE, INK, .45), visitTo('alice'), mayPlay('alice') ? 1 : 0);
@@ -2214,10 +2272,10 @@ const Home = () => {
 };
 function twoFaces(x, y, r) {
   shine(MINT, x, y, r * 1.7, .3);
-  for (const s of [-1, 1]) {
-    g.save(); g.beginPath(); g.rect(s < 0 ? x - r : x, y - r, r, r * 2); g.clip(); shape(css(s < 0 ? mix(TANGERINE, INK, .5) : mix(MAUVE, INK, .45)), oval(x, y, r));
-    g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); at(x + s * r * .5, y + r * .92, r / 62, 0, () => (s < 0 ? drawAlice : drawAriel)({ t: T, look: -s * .8, style: save.style[s < 0 ? 'alice' : 'ariel'], swim: 0 })); g.restore();
-  }
+  pane('both', x, y, r, () => { for (const s of [-1, 1]) {
+    g.save(); g.beginPath(); g.rect(s < 0 ? -r : 0, -r, r, r * 2); g.clip(); shape(css(s < 0 ? mix(TANGERINE, INK, .5) : mix(MAUVE, INK, .45)), box(-r, -r, r * 2, r * 2));
+    at(s * r * .5, r * .92, r / 62, 0, () => (s < 0 ? drawAlice : drawAriel)({ t: T, look: -s * .8, style: save.style[s < 0 ? 'alice' : 'ariel'], swim: 0 })); g.restore();
+  } });
   shape(null, oval(x, y, r), css(MINT), 3 * u);
 }
 
@@ -2396,8 +2454,8 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   /* the other girl, far or near: a round window into her world. She shines with each catch, and sleeps while her phone does */
   const holeX = () => L + 42 * u, holeY = () => lanes[0].dir > 0 ? bottom - 50 * u : by(top + 104 * u, bottom - 50 * u);
   function porthole() {
-    const x = holeX(), y = holeY(), r = 33 * u, w = link.her, joy = clamp(1 - (T - link.joy) * 2.2), here = link.here ? 1 : .35, c = TINT[w]; if (joy) shine(c, x, y, r * (2 + joy), .7 * joy); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); shape(css(mix(c, INK, .55)), oval(x, y, r)); g.globalAlpha = here;
-    at(x, y + r * .92 - joy * 6 * u, r / 62, joy * sin(T * 30) * .06, () => (w === 'alice' ? drawAlice : drawAriel)({ t: T, look: 0, mood: joy ? 'joy' : '', style: save.style[w], swim: 0 })); g.globalAlpha = 1; g.restore(); shape(null, oval(x, y, r), css(link.here ? c : MUTED), (2.4 + 2 * joy) * u);
+    const x = holeX(), y = holeY(), r = 33 * u, w = link.her, joy = clamp(1 - (T - link.joy) * 2.2), here = link.here ? 1 : .35, c = TINT[w]; if (joy) shine(c, x, y, r * (2 + joy), .7 * joy); pane('her', x, y, r, () => {
+      shape(css(mix(c, INK, .55)), box(-r, -r, r * 2, r * 2)); g.globalAlpha = here; at(0, r * .92 - joy * 6 * u, r / 62, joy * sin(T * 30) * .06, () => (w === 'alice' ? drawAlice : drawAriel)({ t: T, look: 0, mood: joy ? 'joy' : '', style: save.style[w], swim: 0 })); }); shape(null, oval(x, y, r), css(link.here ? c : MUTED), (2.4 + 2 * joy) * u);
     if (!link.here) for (let i = 0; i < 3; i++) shape(css(FG, .3 + .7 * abs(sin(T * 2.4 + i * .7))), oval(x + (i - 1) * 11 * u, y, 3 * u));
   }
   function powerButton() {
@@ -2458,26 +2516,27 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
 
 /* ---------- the tree lights up, then a present ---------- */
 const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten = '', link = null } = {}) => {
-  let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, pos = null, cat = 0; newly = new Set(list); litStamp++;
+  let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, hand2 = 0, pos = null, cat = 0, from = null; newly = new Set(list); litStamp++;
   if (risen) rising = { n: risen, k: 0, turned: false };
   const span = clamp(list.length * .035, .6, 3.2), now = () => save.gifts[0];
   const next = () => { state = now() ? 'gift' : 'end'; t0 = T; open = 0; };
   return {
     name: 'lights', get wire() { return link ? link.line : undefined; }, get state() { return state; }, get present() { return now(); },
-    down(p) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang' && hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; },
-    move(p) { if (held) pos = [p.x, p.y - 26 * u]; },
-    up() {
-      if (!held) return; held = false; if (!now()) return; const q = save.gifts.shift(), o = { n: q.n, id: q.id, ...place(q.w || 'both', pos[0], pos[1]), g: q.g, t: Date.now(), ...(q.of && { of: q.of }), ...(q.s && { s: 1 }) };
-      save.orn.push(o); hung(); sync(true); if (circles()[o.id].length > 1) { ring(o); tell(SAY.ring); } const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
+    down(p, id) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang') { if (hypot(p.x - pos[0], p.y - pos[1]) < 70 * u && !held) { held = true; hand2 = id; } else grabTree(p, id); } },
+    move(p, f, id) { if (held && id === hand2) pos = [p.x, p.y - 26 * u]; else pullTree(p, id); }, leave() { carry = 0; nearTo = ''; freeTree(); },
+    up(p, id) {
+      freeTree(id); if (!held || id !== hand2) return; held = false; carry = 0; if (!now()) return; const q = save.gifts.shift(), o = { n: q.n, id: q.id, ...place(q.w || 'both', pos[0], pos[1]), g: q.g, t: Date.now(), ...(q.of && { of: q.of }), ...(q.s && { s: 1 }) };
+      save.orn.push(o); hung(); sync(true); if (circles()[o.id].length > 1) { ring(o); tell(SAY.ring); } const spot = ornSpot(o); burst(spot[0], spot[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
     },
     draw(dt) {
-      let age = T - t0; homeScene(); girls({ joy: who }); const tx = by(W / 2, W * .2);
+      let age = T - t0; const around = state === 'lights' && list.length && !calm; if (around) { if (from === null) from = spin; spin = from + TAU * ease(clamp(age / (span + 1))); } else if (from !== null) { spin = from; from = null; } carry = held ? edge(pos[0], pos[1]) : 0; { const w = (now() || {}).w; nearTo = state === 'hang' && GIRLS.includes(w) ? w : state === 'hung' ? nearTo : ''; }
+      homeScene({ arrows: state === 'hang' && !held && (now() || {}).w && (now().w === 'ariel' ? 'ariel' : 'alice') }); girls({ joy: who }); const tx = by(W / 2, W * .2);
       if (state === 'lights') {
         const want = floor(clamp((age - .5) / span) * list.length);
-        while (shown < want) { const key = list[shown++], m = /^([a-z]+)(\d+)\.(\d+)$/.exec(key), n = SONGS[+m[2]].melody[+m[3]], p = bulbAt(m[1], +m[2], +m[3], NOEL[+m[2]]); newly.delete(key); shine(FG, p[0], p[1], 16 * u); if (shown % 3 === 1) sound.alice(n.m + 12, .32); if (shown % 4 === 0) burst(p[0], p[1], NOTE_COLOURS[n.deg], 2, .5); }
+        while (shown < want) { const key = list[shown++], m = /^([a-z]+)(\d+)\.(\d+)$/.exec(key), n = SONGS[+m[2]].melody[+m[3]], p = bulbAt(m[1], +m[2], +m[3]); newly.delete(key); if (p[2] > 0) shine(FG, p[0], p[1], 16 * u); if (shown % 3 === 1) sound.alice(n.m + 12, .32); if (shown % 4 === 0 && p[2] > 0) burst(p[0], p[1], NOTE_COLOURS[n.deg], 2, .5); }
         title(GREETING, top + by(33, 26) * u, by(32, 26) * u, clamp(age * 2), tx);
         g.font = `700 ${13 * u}px ${MONO}`; g.textAlign = 'center'; g.fillStyle = css(MINT, clamp(age * 2 - 1)); g.fillText(beaten ? SAY.beat(NAMES[beaten]) : LEVEL + (save.plays[who] + 1), by(W / 2, W * .8), top + by(62, 26) * u);
-        if (age > span + 1.1) { newly = null; if (all && !cat) { cat = T; sound.cat(); } if (!cat || T - cat > 2.6) { cat = 0; if (rising) { state = 'rise'; t0 = T; sound.grow(); } else next(); } }
+        if (age > span + 1.1) { newly = null; if (all && !cat) { cat = T; sound.cat(); } if (!cat || T - cat > 2.6) { cat = 0; if (rising) { state = 'rise'; t0 = T; sound.grow(); if (from !== null) { spin = from; from = null; } const o = save.orn.find(q => q.n === rising.n); if (o && ornSpot(o)[2] < .6) turnTo(o); } else next(); } }
         if (state !== 'lights') age = T - t0;
       }
       if (state === 'rise') {                                 // the decoration from this song comes back richer
@@ -2502,8 +2561,8 @@ const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten
         }
       }
       if (state === 'hang') {
-        const id = q.id, low = q.w === 'ariel', ty = tree.water + (low ? .4 : -.4) * tree.h, f = (T * .55) % 1;
-        shine(FG, tree.x, ty, tree.h * .5 * (1 + .06 * sin(T * 4)), .2); shine(FG, pos[0], pos[1], 74 * u, .55); ornament(id, pos[0], pos[1], (held ? 1.25 : 1.9 + .08 * sin(T * 5)) * u, sin(T * 3) * .1, q.g, q.s);
+        const id = q.id, low = q.w === 'ariel', ty = tree.water + (low ? .4 : -.4) * tree[low ? 'ariel' : 'alice'].h, f = (T * .55) % 1;
+        shine(FG, tree.x, ty, tree[low ? 'ariel' : 'alice'].h * .5 * (1 + .06 * sin(T * 4)), .2); shine(FG, pos[0], pos[1], 74 * u, .55); ornament(id, pos[0], pos[1], (held ? 1.25 : 1.9 + .08 * sin(T * 5)) * u, sin(T * 3) * .1, q.g, q.s);
         if (!held) hand(W / 2 + 10 * u, lerp(pos[1] + 16 * u, ty + (low ? 60 : -30) * u, ease(clamp(f * 1.5))), u);
       }
       if (state === 'hung' && age > 1.1) next();
@@ -2543,12 +2602,12 @@ function arrive(s, heal = true) {
   if (scene.name === 'play' && touched) m.run = save.run; const mine = body(), theirs = JSON.stringify({ ...s, at: 0 });
   save = m; written = body(); const both = written !== mine && written !== theirs || won(save) !== won(s); if (both) save.at++;                     // the two together are a tree neither had: news for the other tab
   if (scene.name === 'waking' || scene.name === 'join' || scene.name === 'invite' || scene.link) return; if (heal || both) settle(); if (sum() === was) return;
-  litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; scene = whereLeft(); veil = 1;
+  litStamp++; sound.on = save.sound; if (touched && !looking) return; newly = rising = null; asItIs(); scene = whereLeft(); veil = 1;
 }
 const again = () => { try { const t = localStorage.getItem(KEY), s = t !== seen && read(t); if (s) { seen = t; arrive(s, false); } } catch (e) { /* blocked */ } };   // played in another tab meanwhile, also in one that began a tree of its own
 const Waking = () => ({ name: 'waking', draw() { layoutTree(); sky(); waters(); snow(); if (T > .4) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, tree.water - 60 * u, 5 * u)); } });
 function start(extra) {
-  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) { save = merge(save, had); written = body(); save.at = max(Date.now(), save.at + 1); } settle(); };
+  fit(); scene = Waking(); const open = () => { if (!save.sid) save.sid = fresh().sid; sound.on = save.sound; litStamp++; asItIs(); scene = whereLeft(); veil = 1; written = body(); let had = null; try { had = read(localStorage.getItem(KEY)); } catch (e) { /* blocked */ } if (had && JSON.stringify({ ...had, at: 0 }) !== written) { save = merge(save, had); written = body(); save.at = max(Date.now(), save.at + 1); } settle(); };
   called = readInvite(window.location && window.location.hash); try { if (called && localStorage.getItem(KEY + '.mine') === called.token) called = null; } catch (e) { /* blocked */ } address('');   // her own invite, opened again on the phone that made it, is no invite
   recall(extra, arrive).then(() => { openShare(); open(); }); watch(); addEventListener('storage', e => { if (e.key === KEY) again(); });
   const turned = () => { if (canvas.width !== round(window.innerWidth * canvas.scale) || canvas.height !== round(window.innerHeight * canvas.scale)) { fit(); tick(0); } };   // drawn again at once: a resized canvas is blank
