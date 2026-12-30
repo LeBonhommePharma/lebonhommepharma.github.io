@@ -111,7 +111,7 @@ jobs:
           path: next
       - run: |
           git fetch -q --depth 1 origin main && git show FETCH_HEAD:arilice/index.html > /tmp/live.html
-          node next/tools/arilice/build.mjs && node arilice-savetest/xr.mjs "$PWD/next" /tmp/live.html
+          node next/tools/arilice/build.mjs && node arilice-savetest/${{ contains(github.event.head_commit.message, 'PROF') && 'prof' || 'xr' }}.mjs "$PWD/next" /tmp/live.html
 
   livepage:
     if: contains(github.event.head_commit.message, 'LIVE')
