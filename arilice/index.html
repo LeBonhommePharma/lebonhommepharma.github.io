@@ -1929,15 +1929,15 @@ const wrap = a => a - TAU * Math.round(a / TAU), girth = d => .1 + .9 * clamp(d)
 function layoutTree() {
   const h = bottom - top, dt = clamp(T - treeAt, 0, .05), c = crowd(), wide = by(.45, .6), far = by(min(h * .53 - 96 * u, W * .7), h * .505 - 27 * u); treeAt = T; tree.x = W / 2;
   if (nearTo) nearAt = nearTo; step2 = calm ? +!!nearTo : clamp(step2 + (nearTo ? dt : -dt) / .45); near = ease(step2);
-  const close = max(far, min(h * .8 - 40 * u, W * .46 / wide)), spare = max(0, h - close - 110 * u) / 2, full = lerp(far, close, near); tree.full = full; tree.water = lerp(top + h * by(.53, .505), nearAt === 'ariel' ? bottom - 34 * u - spare - close : top + 76 * u + spare + close, near);
+  const close = max(far, min(h * .8 - 40 * u, W * .46 / wide)), spare = max(0, h - close - 110 * u) / 2, full = lerp(far, close, near); tree.full = full; tree.water = lerp(top + h * by(.53, .505), nearAt === 'ariel' ? bottom - 34 * u - spare - close : top + 76 * u + spare * by(.3, 1) + close, near);
   tree.u = by(u, far / 256); tree.cells = far * far * wide * hypot(1, wide) / (27 * BIG * tree.u) ** 2; tree.u *= full / far;
   for (const w of GIRLS) { const t = tree[w], gap = c[w] - t.c; t.c = t.c < 0 || grownFor !== peek || abs(gap) < .002 ? c[w] : t.c + gap * (1 - Math.exp(-dt * 5)); t.k = tall(t.c); t.h = full * t.k; t.half = t.h * wide; } grownFor = peek; tree.h = tree.alice.h; tree.half = tree.alice.half;
   if (wheel) { if (dt) { wheel.v = lerp(wheel.v, wheel.sum / dt, .35); wheel.sum = 0; } } else if (carry) spin += carry * dt; else if (aim !== null) { spin += (aim - spin) * (1 - Math.exp(-dt * 6)); if (abs(aim - spin) < .002) { spin = aim; aim = null; } } else if (whirl) { spin += whirl * dt; whirl *= Math.exp(-dt * 2.6); if (abs(whirl) < .04) whirl = 0; }
 }
 const asItIs = () => { tree.alice.c = tree.ariel.c = -1; };   // a tree that has just been opened has its size already; it only grows before her eyes when something is hung
-/* a finger on the tree turns it, and lets it glide on */
-const grabTree = p => { wheel = { x: p.x, v: 0, sum: 0, went: 0 }; whirl = 0; aim = null; }, freeTree = () => { if (wheel) whirl = calm ? 0 : clamp(wheel.v, -9, 9); wheel = null; };
-function pullTree(p) { if (!wheel) return; const d = (p.x - wheel.x) / (tree.half * .62); wheel.x = p.x; wheel.sum += d; wheel.went += abs(d); spin += d; if (wheel.went > 1 && !save.taught.turn) { save.taught.turn = 1; store(); } }
+/* a finger on the tree turns it, and lets it glide on. Only the one that took hold of it: another may be holding a decoration meanwhile */
+const grabTree = (p, id) => { if (wheel) return; wheel = { x: p.x, v: 0, sum: 0, went: 0, id }; whirl = 0; aim = null; }, freeTree = id => { if (wheel && id !== undefined && wheel.id !== id) return; if (wheel) whirl = calm ? 0 : clamp(wheel.v, -9, 9); wheel = null; };
+function pullTree(p, id) { if (!wheel || wheel.id !== id) return; const d = (p.x - wheel.x) / (tree.half * .62); wheel.x = p.x; wheel.sum += d; wheel.went += abs(d); spin += d; if (wheel.went > 1 && !save.taught.turn) { save.taught.turn = 1; store(); } }
 /* what she carries to the edge takes the tree round with it, faster the further out */
 const edge = (x, y) => { const t = tree[y > tree.water ? 'ariel' : 'alice'], v = abs(y - tree.water) / t.h, q = (x - tree.x) / (girth(1 - v) * t.half); return v > 1.1 ? 0 : -Math.sign(q) * 1.9 * clamp((abs(q) - .7) / .4); };
 const TIERS = [.96, .73, .5, .27];                            // where the strings and garlands of the songs hang
@@ -1961,7 +1961,8 @@ function sky() {
   g.strokeStyle = css(FG, .035); g.lineWidth = 1; g.beginPath(); for (let x = -OX - (-OX % 32); x < FULL; x += 32) { g.moveTo(x + .5, 0); g.lineTo(x + .5, tree.water); } for (let y = .5; y < tree.water; y += 32) { g.moveTo(-OX, y); g.lineTo(FULL, y); } g.stroke();
   SONGS.forEach((s, k) => {                                   // each duet lights a ribbon in the sky
     const f = count('duo:' + s.id) / NOEL[k]; if (!f) return; const c = [MINT, AQUA, VIOLET, MAUVE][k % 4], y = top + (72 + (k % 4) * 26 + (k >> 2) * 9) * u;
-    for (let i = 0; i < 26; i++) { const x = -OX + i / 25 * FULL, w = FULL / 25 + 1.5, yy = y + sin(i * .42 + T * .35 + k * 1.7) * 17 * u + sin(i * .17 - T * .2) * 12 * u, a = f * (.2 + .1 * sin(i * .8 + T + k)); g.fillStyle = vgrad(yy - 58 * u, yy + 12 * u, css(c, 0), css(c, a), css(c, 0)); g.fillRect(x - w / 2, yy - 58 * u, w, 70 * u); }
+    const edgeAt = i => round((i / 26 * FULL) * canvas.scale) / canvas.scale - OX;                                                       // fold beside fold, to the very point: where two overlapped there was a hard line
+    for (let i = 0; i < 26; i++) { const x = edgeAt(i), w = edgeAt(i + 1) - x, yy = y + sin(i * .42 + T * .35 + k * 1.7) * 17 * u + sin(i * .17 - T * .2) * 12 * u, a = f * (.2 + .1 * sin(i * .8 + T + k)); g.fillStyle = vgrad(yy - 58 * u, yy + 12 * u, css(c, 0), css(c, a), css(c, 0)); g.fillRect(x, yy - 58 * u, w, 70 * u); }
   });
   for (let i = 0; i < 46; i++) shape(css(FG, (.25 + .5 * rand(i + 5)) * (.7 + .3 * sin(T * 1.4 + i * 2))), oval(-OX + rand(i) * FULL, rand(i + 90) * tree.water * .82, .7 + rand(i + 20) * 1.1));
 }
@@ -2062,6 +2063,7 @@ const seen3 = z => clamp((z + .35) / .5);                     // light that come
 const underFinger = p => { const all = forest(), size = crowd(); let best = -1, near = 1e9; all.forEach((o, i) => { const q = ornSpot(o); if (q[2] < 0) return; const d = hypot(p.x - q[0], p.y - q[1]); if (d <= max(16, 27 * sizeOf(size[o.w])) * u && d <= near) { near = d; best = i; } }); return best; };
 /* turn the tree until a decoration is in front */
 const turnTo = o => { const a = -angleOf(o); wheel = null; whirl = 0; aim = a + TAU * Math.round((spin - a) / TAU); };
+let lifted = '';                                              // the decoration in her hand, off its branch
 let rising = null;                                            // a decoration on its way up a grade: { n, k, turned }
 const crowd = () => { const c = { alice: 0, ariel: 0 }; for (const o of forest()) c[o.w]++; return c; };
 /* Resonance. Two decorations of a kind are two bells tuned to the same note: once both hang, on either tree, they pull each other into step
@@ -2080,7 +2082,7 @@ function ornaments(behind) {
   }
   all.map((o, i) => [o, i, spots2.get(o)]).filter(([o, , p]) => p[2] < 0 === !!behind && !(rising && rising.n === o.n)).sort((a, b) => a[2][2] - b[2][2]).forEach(([o, i, p]) => {   // the nearest last
     const L = locked[o.id], own = sin(T * 1.5 + i) * .08, sway = L ? lerp(own, sin(T * 1.5 * (1 + .1 * five(o.id))) * (.15 + .16 * L.hot), L.together) : own + sin(T * 9) * .2 * clamp(1 - (T - (rung[o.id] || -9)) / 1.2);
-    ornament(o.id, p[0], p[1], k[o.w] * (.84 + .16 * p[2]) * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway - wheeling * .5, o.g, o.s);
+    ornament(o.id, p[0], p[1], k[o.w] * (.84 + .16 * p[2]) * (o.n === lifted ? 1.35 : 1) * (L ? 1 + .06 * L.beat * L.together + .16 * L.hot : 1), sway - wheeling * .5, o.g, o.s);
   });
   const o = !behind && rising && save.orn.find(q => q.n === rising.n); if (o) { const p = ornSpot(o), f = sin(clamp(rising.k) * PI); shine(FG, p[0], p[1], (40 + 120 * f) * u, .7 * f); ornament(o.id, p[0], p[1], k[o.w] * (1 + 1.5 * f), sin(rising.k * 9) * .16 * f, rising.turned ? o.g : o.g - 1, o.s); }
 }
@@ -2096,8 +2098,9 @@ function place(where, x, y) {
 }
 const roams = o => o.id === STAR || /^duo:/.test(o.of || '') ? 'both' : o.w;
 const cat64 = () => sprite('cat', 128, 96, () => g.drawImage(mark, -64, -48, 128, 96));   // the house mark, untouched: 4 to 3
+let catAt = null; const catTop = () => tree.water - tree.h - 35 * tree.u;
 function topper(k = 1, a = 1) {
-  const y = tree.water - tree.h - 15 * u, s = 40 * u * k, all = 1 - Math.exp(-finishes() / 7);
+  const y = tree.water - tree.h - 15 * u, s = 40 * u * k, all = 1 - Math.exp(-finishes() / 7); catAt = a > 0 ? { x: tree.x - s * 2 / 3, y: y - s / 2, w: s * 4 / 3, h: s } : null; if (!catAt) return;
   if (all) for (let q = 0; q < 2; q++) shape(css(q ? mix(GOLD, FG, .5) : GOLD, (.16 + .1 * sin(T * 1.7 + q * 2)) * all * a), star(tree.x, y, (34 + 24 * all) * u, 20 * u, 9 + q * 3, (q ? -1 : 1) * T * .12));   // a glory behind the cat, wider with every song
   shine(FG, tree.x, y, s * 1.35, .35 * a); g.globalAlpha = a; if (mark.width) stamp(cat64(), tree.x, y, s / 96); g.globalAlpha = 1;
 }
@@ -2113,7 +2116,7 @@ function homeScene(o = {}) {
   /* drawn once and kept while it stands still, drawn afresh while it turns or grows */
   const still = () => { treed(() => { for (const w of GIRLS) { skirts(w); garlands(w); } }); shore(); treed(() => { parcels(); bulbs(); }); }, kept = still2 = T - posedAt > .2, glowing = k => treed(() => bulbs(k)); if (kept) layer('still', still); else still();
   for (let k = 0; k < 3; k++) { g.globalAlpha = .72 + .28 * sin(T * 2.4 + k * 2.1); if (kept) layer('glow' + k, () => glowing(k)); else glowing(k); } g.globalAlpha = 1;
-  treed(() => { ornaments(); topper(); }); surface(); snow(); if (hinting || o.arrows) turnSign(o.arrows || 'alice', hinting);
+  treed(() => { ornaments(); topper(1, o.cat ?? 1); }); surface(); snow(); if (hinting || o.arrows) turnSign(o.arrows || 'alice', hinting);
 }
 /* two arrows round the tree, and a hand that shows it: it turns */
 function turnSign(w, taught) {
@@ -2167,13 +2170,13 @@ function whereLeft() {
 /* who holds this phone: asked once, answered with one tap */
 const Who = () => {
   const self = {
-    name: 'who', pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
+    name: 'who', plate: null, pick(w) { iAm(w); sound.grow(); litStamp++; go(whereLeft()); },
     draw() {
-      homeScene(); g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
-      const y = top + (bottom - top) * by(.44, .5);
+      layoutTree(); const y = top + (bottom - top) * by(.44, .5), at2 = by(min(y - 156 * u, max(catTop() - 24 * u, top + 72 * u)), y - 34 * u); homeScene({ cat: side ? 1 : clamp((catTop() - at2 - 16 * u) / (6 * u)) });   // the question above the cat, or, where the tree is too tall for both, without it
+      g.fillStyle = css(INK, .34); g.fillRect(-OX, 0, FULL, H); title('Arilice', top + by(33, 30) * u, by(40, 34) * u, 1, by(W / 2, W * .24));
       GIRLS.forEach((w, i) => { const x = W * (i ? by(.72, .76) : by(.28, .24)), k = pressed === 'im-' + w ? .94 : 1; hit(x, y, W * .4, 210 * u, () => { sound.tap(); self.pick(w); }, 'im-' + w); shine(TINT[w], x, y, 110 * u, .5); at(x, y + sin(T * 1.6 + i) * 4, k * u, 0, () => (i ? drawAriel : drawAlice)({ t: T + i, look: i ? -.8 : .8, mood: 'joy', wave: !i, style: save.style[w] })); pill('im2-' + w, x, y + 104 * u, NAMES[w].toUpperCase(), TINT[w], () => self.pick(w)); });
       /* the question last, on a plate of its own, so that nothing hangs over it or shows through it: above the tallest hat, or between the two when the phone lies on its side */
-      const x = W / 2, at2 = y - by(156, 34) * u; g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; const wide = g.measureText(SAY.who).width + 28 * u; shape(css(INK, .86), box(x - wide / 2, at2 - 16 * u, wide, 32 * u, 16 * u)); g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, x, at2);
+      const x = W / 2; g.font = `700 ${16 * u}px ${MONO}`; g.textAlign = 'center'; const wide = g.measureText(SAY.who).width + 28 * u; self.plate = { x: x - wide / 2, y: at2 - 16 * u, w: wide, h: 32 * u }; shape(css(INK, .86), box(x - wide / 2, at2 - 16 * u, wide, 32 * u, 16 * u)); g.textBaseline = 'middle'; g.fillStyle = css(FG); g.fillText(SAY.who, x, at2);
       pill('look', W / 2, bottom - by(70, 34) * u, SAY.look, MAGNESIUM, () => self.pick('guest'), 0); soundButton();
     },
   };
@@ -2222,23 +2225,28 @@ const Look = r => {
       spin = whirl = 0; if (r.me) { orn = save.orn; peek = { list: orn, lit: save.lit, plays: save.plays }; litStamp++; sound.open(); return; }          // her own: what hangs on this phone, which is never behind
       peek = { list: [], lit: {}, plays: {} }; litStamp++; ask('arilice_look', { mate: r.n }).then(a => { if (scene !== self) return; const d = rowOf(a && a.her); orn = unpack(d); peek = { list: orn, lit: d.lit, plays: d.plays }; litStamp++; sound.open(); }, () => { off = true; });
     },
-    leave() { peek = null; litStamp++; freeTree(); whirl = 0; }, over: underFinger, down(p) { const o = forest()[this.over(p)]; if (o) ring(o); grabTree(p); }, move: pullTree, up: freeTree,
+    leave() { peek = null; litStamp++; freeTree(); whirl = 0; }, over: underFinger, down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); grabTree(p, id); }, move: (p, f, id) => pullTree(p, id), up: (p, id) => freeTree(id),
     draw(dt) { homeScene(); title(r.name, top + by(21, 27) * u, by(23, 24) * u, 1, by(W / 2, W * .24)); words(spell(r.pts), by(W / 2, W * .24), top + by(45, 54) * u, by(13.5, 15) * u, mix(MINT, FG, .4), W * .6, 700); if (off) words(SAY.off, W / 2, bottom - 40 * u, 14 * u, FG, W - 40 * u); else if (!orn) for (let i = 0; i < 3; i++) shape(css(MINT, .35 + .65 * abs(sin(T * 3 + i * .7))), oval(W / 2 + (i - 1) * 22 * u, bottom - 40 * u, 5 * u)); drawBits(dt); roundButton('back', L + 32 * u, top + 32 * u, 22 * u, 'back', () => go(Board()), { glass: true }); soundButton(); },
   };
   return self;
 };
 let whisper = { text: '', t: -9 }; const tell = text => { whisper = { text, t: T }; };
 const Home = () => {
-  let held = '', moved = 0, last = null; const own = n => save.orn.find(o => o.n === n), hangAt = (o, p) => { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); store(); };
+  let held = '', hand2 = 0, moved = 0, last = null, first = null; const lift = () => { lifted = held; sound.tick(); }, drop = () => { held = lifted = ''; last = first = null; carry = 0; freeTree(); }, own = n => save.orn.find(o => o.n === n), hangAt = (o, p) => { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); store(); };
   return {
     name: 'home',
     over: underFinger,
-    down(p) { const o = forest()[this.over(p)]; moved = 0; held = o ? o.n : ''; if (o) ring(o); if (!o || !own(held)) grabTree(p); },
-    move(p) { const o = held && own(held); if (o) { hangAt(o, p); last = p; moved++; } else pullTree(p); },
-    up() { const o = held && own(held); if (o && moved) { sound.hang(); hung(); sync(true); } held = ''; last = null; carry = 0; freeTree(); }, leave() { carry = 0; freeTree(); },
+    down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); if (o && own(o.n) && !held && !wheel) { moved = 0; held = o.n; hand2 = id; first = { ...p, t: T }; } else grabTree(p, id); },
+    /* on a full tree there is a decoration under every finger. A quick slide sideways turns the tree all the same; one that she rests her finger on, or pulls up or down, comes off its branch and goes with her */
+    move(p, f, id) {
+      const o = held && id === hand2 && own(held); if (!o) { pullTree(p, id); return; }
+      if (!lifted) { const x = abs(p.x - first.x), y = abs(p.y - first.y); if (hypot(x, y) < 7 * u) return; if (x > 1.5 * y) { held = ''; grabTree(first, id); pullTree(p, id); return; } lift(); }
+      hangAt(o, p); last = p; moved++;
+    },
+    up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave: drop,
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
-      const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && carry) hangAt(mineNow, last); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
+      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && carry) hangAt(mineNow, last); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
       const a = spots.alice(), b = spots.ariel(), visitTo = w => () => { sound.tap(); if (mayPlay(w)) visit(Songs(w)); else { tell(SAY.plays(NAMES[w])); forest().forEach(o => { if (o.w === w) rung[o.id] = T; }); sound.chime(w === 'alice' ? 67 : 72, 3); } };
       hit(a[0], a[1], 110 * u, 150 * u, visitTo('alice'), 'alice'); hit(b[0], b[1], 110 * u, 170 * u, visitTo('ariel'), 'ariel');
       pill('alice', a[0] + 6 * u, tree.water + 27 * u, 'ALICE', mayPlay('alice') ? TANGERINE : mix(TANGERINE, INK, .45), visitTo('alice'), mayPlay('alice') ? 1 : 0);
@@ -2500,17 +2508,17 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
 
 /* ---------- the tree lights up, then a present ---------- */
 const Lights = (who, k, list, { all = false, risen = '', waiting = false, beaten = '', link = null } = {}) => {
-  let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, pos = null, cat = 0, from = null; newly = new Set(list); litStamp++;
+  let t0 = T, shown = 0, state = waiting ? 'gift' : 'lights', open = 0, held = false, hand2 = 0, pos = null, cat = 0, from = null; newly = new Set(list); litStamp++;
   if (risen) rising = { n: risen, k: 0, turned: false };
   const span = clamp(list.length * .035, .6, 3.2), now = () => save.gifts[0];
   const next = () => { state = now() ? 'gift' : 'end'; t0 = T; open = 0; };
   return {
     name: 'lights', get wire() { return link ? link.line : undefined; }, get state() { return state; }, get present() { return now(); },
-    down(p) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang') { if (hypot(p.x - pos[0], p.y - pos[1]) < 70 * u) held = true; else grabTree(p); } },
-    move(p) { if (held) pos = [p.x, p.y - 26 * u]; else pullTree(p); }, leave() { carry = 0; nearTo = ''; freeTree(); },
-    up() {
-      freeTree(); if (!held) return; held = false; carry = 0; if (!now()) return; const q = save.gifts.shift(), o = { n: q.n, id: q.id, ...place(q.w || 'both', pos[0], pos[1]), g: q.g, t: Date.now(), ...(q.of && { of: q.of }), ...(q.s && { s: 1 }) };
-      save.orn.push(o); hung(); sync(true); if (circles()[o.id].length > 1) { ring(o); tell(SAY.ring); } const p = ornSpot(o); burst(p[0], p[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
+    down(p, id) { if (state === 'gift' && now()) { state = 'open'; open = 0; sound.open(); burst(W / 2, H * .46, now().who === 'ariel' ? MAUVE : TANGERINE, 26, 1.5); } else if (state === 'hang') { if (hypot(p.x - pos[0], p.y - pos[1]) < 70 * u && !held) { held = true; hand2 = id; } else grabTree(p, id); } },
+    move(p, f, id) { if (held && id === hand2) pos = [p.x, p.y - 26 * u]; else pullTree(p, id); }, leave() { carry = 0; nearTo = ''; freeTree(); },
+    up(p, id) {
+      freeTree(id); if (!held || id !== hand2) return; held = false; carry = 0; if (!now()) return; const q = save.gifts.shift(), o = { n: q.n, id: q.id, ...place(q.w || 'both', pos[0], pos[1]), g: q.g, t: Date.now(), ...(q.of && { of: q.of }), ...(q.s && { s: 1 }) };
+      save.orn.push(o); hung(); sync(true); if (circles()[o.id].length > 1) { ring(o); tell(SAY.ring); } const spot = ornSpot(o); burst(spot[0], spot[1], FG, 14 + o.g * 5); sound.hang(); state = 'hung'; t0 = T;
     },
     draw(dt) {
       let age = T - t0; const around = state === 'lights' && list.length && !calm; if (around) { if (from === null) from = spin; spin = from + TAU * ease(clamp(age / (span + 1))); } else if (from !== null) { spin = from; from = null; } carry = held ? edge(pos[0], pos[1]) : 0; { const w = (now() || {}).w; nearTo = state === 'hang' && GIRLS.includes(w) ? w : state === 'hung' ? nearTo : ''; }
