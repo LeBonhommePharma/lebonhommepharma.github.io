@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), want = process.argv.s
   new: ['who', 'mine', 'trees', 'wait', 'carry', 'score', 'gifts', 'power', 'worlds', 'touch', 'match', 'apart', 'clear 0', 'clear 1', 'clear 2', 'clear 3'], board: ['show', 'look', 'cheat'],
   pair: ['live', 'join', 'first', 'alone', 'race', 'drop', 'half', 'stale'], both: ['pay', 'gifts', 'shine', 'chance'],
   turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice', 'slow'],
-  round: ['front', 'turn', 'behind', 'near', 'around', 'full', 'hands', 'lets', 'kept', 'reach', 'grow', 'space', 'fits', 'cat', 'sky', 'quick', 'look', 'show'],
+  round: ['front', 'turn', 'behind', 'near', 'around', 'full', 'hands', 'lets', 'under', 'kept', 'reach', 'grow', 'space', 'fits', 'cat', 'sky', 'quick', 'look', 'show'],
   careful: ['oldtab', 'starts', 'clock', 'strange', 'mate', 'line', 'again', 'copy', 'mic', 'asked', 'lean', 'fingers', 'blank', 'own', 'sideways', 'question', 'round'],
 };
 const jobs = Object.entries(list).flatMap(([f, parts]) => parts.map(p => ({ f, p, name: (f + ' ' + p).trim() }))).filter(j => !want.length || want.some(w => j.name.includes(w)));
