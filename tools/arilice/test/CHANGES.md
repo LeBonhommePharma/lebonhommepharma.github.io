@@ -70,6 +70,14 @@ Asked for: the tree in 3D, so that it can be turned and decorated on every side,
 - `careful.mjs`, part `round`: a tree hung all round, opened, touched and saved by an older page (the one of 26 December, and the one online now), comes back whole, with what hangs behind still behind.
 - `env.mjs`: the tests may look at, and set, how far the tree is turned.
 
+## 30 December 2026, late: harder songs, and a tree that goes on growing
+
+Asked for: even harder songs, because the ones there are seem too easy, and a tree that grows further. First of all, as always: nothing that is lit, won or hung is lost or leaves its place. All of this was written before the songs and the taller tree were.
+
+- `hard.mjs`, new. `same`: the songs there were are the same, in the same places, note for note. `harder`: each new song asks more bits a second of a finger (Fitts, 1954) than every one of the old ones, over the whole song and in its busiest four seconds, for a beginner and after forty songs. `hands`: a slow, a good and a very good hand each miss more in them. `door`: they are one tap from the songs she sees first, and one tap back. `pays`: harder is worth more. `power`: her power fills no slower in the old songs than before. `kept`: no more than 255 lights a song, because the shared copy takes no more. `lights`: what is lit on the tree stays where it is. `invite`: two phones can play every one of them. That each can be played without a miss is asked by `new.mjs`, part `clear`, which goes through every song there is.
+- `climb.mjs`, new: the tree grows past the edge of the screen and she climbs it. `slide`, `end`, `every`: a finger takes her up and down, to the very ends and no further, and brings every decoration in front of her. `still`: a quick slide moves nothing that hangs. `carry`, `deep`, `hang`, `room`: a decoration or a present goes with her to any height. `knows`, `sign`: she can't miss that there is more up there. `back`, `look`, `draw`, `bigger`: home is the foot of the tree, somebody else's tree climbs too, there is a picture everywhere, and nothing is smaller than it was.
+- `env.mjs`: the tests may look at the strings of lights and at how many metres a tree is.
+
 ## Three faults that were on the page until this update, and went with it on 26 December 2026
 
 All three need the game open twice in the same browser. All three were already on the page before pull request 102 (compared on both); none came in with its merge code, which repaired one half of the third.

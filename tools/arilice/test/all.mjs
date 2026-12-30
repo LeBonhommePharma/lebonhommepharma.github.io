@@ -8,6 +8,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), want = process.argv.s
   pair: ['live', 'join', 'first', 'alone', 'race', 'drop', 'half', 'stale'], both: ['pay', 'gifts', 'shine', 'chance'],
   turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice', 'slow'],
   round: ['front', 'turn', 'behind', 'near', 'around', 'full', 'hands', 'lets', 'under', 'kept', 'reach', 'grow', 'space', 'fits', 'cat', 'title', 'sky', 'quick', 'look', 'show'],
+  climb: ['slide', 'end', 'every', 'still', 'carry', 'deep', 'hang', 'room', 'knows', 'sign', 'back', 'bigger', 'look', 'draw'],
+  hard: ['same', 'harder 0', 'harder 1', 'hands 0', 'hands 1', 'hands 2', 'door', 'pays', 'power', 'kept', 'lights', 'invite'],
   careful: ['oldtab', 'starts', 'clock', 'strange', 'mate', 'line', 'again', 'copy', 'mic', 'asked', 'lean', 'fingers', 'blank', 'own', 'sideways', 'question', 'round'],
 };
 const jobs = Object.entries(list).flatMap(([f, parts]) => parts.map(p => ({ f, p, name: (f + ' ' + p).trim() }))).filter(j => !want.length || want.some(w => j.name.includes(w)));
