@@ -2232,7 +2232,7 @@ const Look = r => {
 };
 let whisper = { text: '', t: -9 }; const tell = text => { whisper = { text, t: T }; };
 const Home = () => {
-  let held = '', hand2 = 0, moved = 0, last = null, first = null; const lift = () => { lifted = held; sound.tick(); }, drop = () => { held = lifted = ''; last = first = null; carry = 0; freeTree(); }, own = n => save.orn.find(o => o.n === n), hangAt = (o, p) => { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); store(); };
+  let held = '', hand2 = 0, moved = 0, last = null, first = null; const lift = () => { lifted = held; sound.tick(); }, drop = () => { held = lifted = ''; last = first = null; carry = 0; }, own = n => save.orn.find(o => o.n === n), hangAt = (o, p) => { Object.assign(o, place(roams(o), p.x, p.y), { t: max(Date.now(), (o.t || 0) + 1) }); store(); };
   return {
     name: 'home',
     over: underFinger,
@@ -2243,7 +2243,7 @@ const Home = () => {
       if (!lifted) { const x = abs(p.x - first.x), y = abs(p.y - first.y); if (hypot(x, y) < 7 * u) return; if (x > 1.5 * y) { held = ''; grabTree(first, id); pullTree(p, id); return; } lift(); }
       hangAt(o, p); last = p; moved++;
     },
-    up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave: drop,
+    up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave() { drop(); freeTree(); },
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
       if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && carry) hangAt(mineNow, last); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
