@@ -488,7 +488,7 @@ const Home = () => {
     up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave() { drop(); freeTree(); },
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
-      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && spin !== turnedAt) { turnedAt = spin; hangAt(mineNow, last); moved++; } title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .2)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
+      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; homeScene({ hint: !held }); if (mineNow && spin !== turnedAt) { turnedAt = spin; hangAt(mineNow, last); moved++; } title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .345)); girls(); if (line !== 'off') board(top + by(70, 20) * u);
       const a = spots.alice(), b = spots.ariel(), visitTo = w => () => { sound.tap(); if (mayPlay(w)) visit(Songs(w)); else { tell(SAY.plays(NAMES[w])); forest().forEach(o => { if (o.w === w) rung[o.id] = T; }); sound.chime(w === 'alice' ? 67 : 72, 3); } };
       hit(a[0], a[1], 110 * u, 150 * u, visitTo('alice'), 'alice'); hit(b[0], b[1], 110 * u, 170 * u, visitTo('ariel'), 'ariel');
       pill('alice', a[0] + 6 * u, tree.water + 27 * u, 'ALICE', mayPlay('alice') ? TANGERINE : mix(TANGERINE, INK, .45), visitTo('alice'), mayPlay('alice') ? 1 : 0);
