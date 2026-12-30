@@ -92,6 +92,12 @@ const vgrad = (y0, y1, ...stops) => {
 };
 function at(x, y, s, rot, fn) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (s !== 1) g.scale(s, s); fn(); g.restore(); }
 
+/* a round window: what is in it is drawn on a small canvas of its own and cut there. Cut on the big picture, it costs a whole screen on an iPhone */
+const panes = {};
+function pane(name, x, y, r, draw) {
+  const c = panes[name] = panes[name] || document.createElement('canvas'), k = canvas.scale || 2, n = Math.ceil(r * k) * 2 + 2, keep = g; if (c.width !== n) c.width = c.height = n;
+  g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.save(); g.setTransform(k, 0, 0, k, n / 2, n / 2); draw(); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; shape(css(FG), oval(0, 0, r)); g.restore(); g = keep; g.drawImage(c, x - n / 2 / k, y - n / 2 / k, n / k, n / k);
+}
 /* sprites drawn once, then stamped */
 let spriteScale = 2; const sprites = new Map();
 function sprite(key, w, h, draw) {
@@ -218,9 +224,8 @@ function drawAlice(o) {
   };
   at(0, 5, 1, 0, () => shape(css(mix(FG, TANGERINE, .12)), skirt));
   shape(vgrad(-25, hem + 8, css(mix(TANGERINE, FG, .12)), css(TANGERINE), css(CLEMENTINE), css(dark)), skirt);
-  g.save(); g.beginPath(); skirt(g); g.clip(); g.lineCap = 'round';
-  [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.12, hem + 10); }, css(dark, .55), 2.4));
-  g.restore();
+  const hemAt = X => { const q = clamp((X / w + 1) * 3, 0, 5.99), i = floor(q), r = q - i, edge = j => hem + (j % 6 ? 4 * sin(j / 6 * PI) : 0); return (1 - r) * (1 - r) * edge(i) + 2 * r * (1 - r) * (hem + 9 + 5 * sin((i + .5) / 6 * PI)) + r * r * edge(i + 1); };
+  g.lineCap = 'round'; [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.08, hemAt(a * w * 1.08) - 1.4); }, css(dark, .55), 2.4));   // each fold ends at the hem: nothing to cut off
   // apron with a clementine on the pocket
   shape(css(FG), c => { c.moveTo(-9, -20); c.quadraticCurveTo(0, -17, 9, -20); c.lineTo(11, 0); c.bezierCurveTo(20 + dome * .5, 6, 26, hem - 20, 25, hem - 10); for (let i = 0; i < 4; i++) { const x1 = 25 - (i + 1) * 12.5; c.quadraticCurveTo(x1 + 6.2, hem - 1, x1, hem - (i < 3 ? 6 : 10)); } c.bezierCurveTo(-26, hem - 20, -20 - dome * .5, 6, -11, 0); c.closePath(); });
   shape(css(mix(TANGERINE, INK, .12)), box(-14, -3, 28, 6, 3));

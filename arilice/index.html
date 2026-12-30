@@ -137,6 +137,12 @@ const vgrad = (y0, y1, ...stops) => {
 };
 function at(x, y, s, rot, fn) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (s !== 1) g.scale(s, s); fn(); g.restore(); }
 
+/* a round window: what is in it is drawn on a small canvas of its own and cut there. Cut on the big picture, it costs a whole screen on an iPhone */
+const panes = {};
+function pane(name, x, y, r, draw) {
+  const c = panes[name] = panes[name] || document.createElement('canvas'), k = canvas.scale || 2, n = Math.ceil(r * k) * 2 + 2, keep = g; if (c.width !== n) c.width = c.height = n;
+  g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.save(); g.setTransform(k, 0, 0, k, n / 2, n / 2); draw(); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; shape(css(FG), oval(0, 0, r)); g.restore(); g = keep; g.drawImage(c, x - n / 2 / k, y - n / 2 / k, n / k, n / k);
+}
 /* sprites drawn once, then stamped */
 let spriteScale = 2; const sprites = new Map();
 function sprite(key, w, h, draw) {
@@ -263,9 +269,8 @@ function drawAlice(o) {
   };
   at(0, 5, 1, 0, () => shape(css(mix(FG, TANGERINE, .12)), skirt));
   shape(vgrad(-25, hem + 8, css(mix(TANGERINE, FG, .12)), css(TANGERINE), css(CLEMENTINE), css(dark)), skirt);
-  g.save(); g.beginPath(); skirt(g); g.clip(); g.lineCap = 'round';
-  [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.12, hem + 10); }, css(dark, .55), 2.4));
-  g.restore();
+  const hemAt = X => { const q = clamp((X / w + 1) * 3, 0, 5.99), i = floor(q), r = q - i, edge = j => hem + (j % 6 ? 4 * sin(j / 6 * PI) : 0); return (1 - r) * (1 - r) * edge(i) + 2 * r * (1 - r) * (hem + 9 + 5 * sin((i + .5) / 6 * PI)) + r * r * edge(i + 1); };
+  g.lineCap = 'round'; [-.62, -.3, .3, .62].forEach(a => shape(null, c => { c.moveTo(a * 18, 2); c.quadraticCurveTo(a * w * .9, hem * .4, a * w * 1.08, hemAt(a * w * 1.08) - 1.4); }, css(dark, .55), 2.4));   // each fold ends at the hem: nothing to cut off
   // apron with a clementine on the pocket
   shape(css(FG), c => { c.moveTo(-9, -20); c.quadraticCurveTo(0, -17, 9, -20); c.lineTo(11, 0); c.bezierCurveTo(20 + dome * .5, 6, 26, hem - 20, 25, hem - 10); for (let i = 0; i < 4; i++) { const x1 = 25 - (i + 1) * 12.5; c.quadraticCurveTo(x1 + 6.2, hem - 1, x1, hem - (i < 3 ? 6 : 10)); } c.bezierCurveTo(-26, hem - 20, -20 - dome * .5, 6, -11, 0); c.closePath(); });
   shape(css(mix(TANGERINE, INK, .12)), box(-14, -3, 28, 6, 3));
@@ -1987,8 +1992,11 @@ function skirts(w) {
     /* the ribs between the lobes, and the light along the middle of each, both going round */
     const seen = [], rib = (c, a, end, f) => { const s = sin(a); c.moveTo(x + wd * .2 * s, yt + tier * .42); c.quadraticCurveTo(x + wd * .62 * s, yt + tier * .66, x + wd * f * s, end); }; for (let j = 0; j < n; j++) { const a = wrap(turn + j * step); if (cos(a) > .06) seen.push(a); }
     g.lineCap = 'round'; shape(null, c => seen.forEach(a => rib(c, a, rimY(a) - 1, 1)), css(mix(col, INK, .72), .62), 2 * q); shape(null, c => { for (let j = 0; j < n; j++) { const b = wrap(turn + (j + .5) * step); if (cos(b) > .2) rib(c, b, rimY(b) - droop * .55, .95); } }, css(mix(col, FG, .35), .2), 3.4 * q);
-    g.save(); g.beginPath(); p(g); g.clip(); const round2 = g.createLinearGradient(x - wd, 0, x + wd, 0); round2.addColorStop(0, css(INK, .5)); round2.addColorStop(.26, css(INK, .06)); round2.addColorStop(.42, css(FG, .09)); round2.addColorStop(.62, css(INK, .08)); round2.addColorStop(1, css(INK, .62)); g.fillStyle = round2; g.fillRect(x - wd, yt - 4, wd * 2, tier + droop + 9);
-    if (!coral) shape(css(FG, .9), c => { const r = wd * .19, yc = yt + tier * .2; c.moveTo(x - r * 2, yt - 10); c.lineTo(x + r * 2, yt - 10); c.lineTo(x + r, yc); for (let j = 1; j <= 8; j++) c.lineTo(x + r * (1 - j / 4), yc + tier * .09 * abs(sin(j / 8 * PI * 1.5 - spin * 2)) + tier * .03 * sin(j / 8 * PI)); c.closePath(); }); g.restore();
+    const round2 = g.createLinearGradient(x - wd, 0, x + wd, 0); round2.addColorStop(0, css(INK, .5)); round2.addColorStop(.26, css(INK, .06)); round2.addColorStop(.42, css(FG, .09)); round2.addColorStop(.62, css(INK, .08)); round2.addColorStop(1, css(INK, .62)); shape(round2, p);
+    if (!coral) shape(css(FG, .9), c => {                      // snow on the top of each skirt: down along its two edges to one height, and across in waves
+      const m = .14, n2 = 1 - m, X = [0, .24 * wd, .74 * wd, wd], edge = (sd, end) => { const Y = [yt, yt + tier * .5, end - tier * .2, end], cut = l => { const a = l[0] * n2 + l[1] * m, b = l[1] * n2 + l[2] * m, d2 = a * n2 + b * m; return [a, d2, d2 * n2 + (b * n2 + (l[2] * n2 + l[3] * m) * m) * m]; }, [ax, bx, ex] = cut(X), [ay, by2, ey] = cut(Y); return [x + sd * ax, ay, x + sd * bx, by2, x + sd * ex, ey]; }, r = edge(1, R0[1]), l = edge(-1, L0[1]);
+      c.moveTo(x, yt); c.bezierCurveTo(...r); for (let j = 1; j < 8; j++) c.lineTo(lerp(r[4], l[4], j / 8), lerp(r[5], l[5], j / 8) + tier * .09 * abs(sin(j / 8 * PI * 1.5 - spin * 2)) + tier * .03 * sin(j / 8 * PI)); c.lineTo(l[4], l[5]); c.bezierCurveTo(l[2], l[3], l[0], l[1], x, yt); c.closePath();
+    });
     if (!coral) shape(css(FG, .88), c => { for (let j = 0; j < n; j++) {   // snow along the edge of some branches
       const b = wrap(turn + (j + .5) * step); if (cos(b) < .1 || rand(k * 17 + j) < .45) continue; const deep = droop * (.4 + .3 * rand(k + j * 7)), at2 = (f, lift) => { const a = b + (f - .5) * step * .92; return [x + wd * sin(a), rimY(a) - lift]; };
       for (let i = 0; i <= 8; i++) { const r = at2(i / 8, -q); i ? c.lineTo(r[0], r[1]) : c.moveTo(r[0], r[1]); } for (let i = 8; i >= 0; i--) { const r = at2(i / 8, deep * Math.pow(sin(i / 8 * PI), .7)); c.lineTo(r[0], r[1]); } c.closePath();
@@ -2264,10 +2272,10 @@ const Home = () => {
 };
 function twoFaces(x, y, r) {
   shine(MINT, x, y, r * 1.7, .3);
-  for (const s of [-1, 1]) {
-    g.save(); g.beginPath(); g.rect(s < 0 ? x - r : x, y - r, r, r * 2); g.clip(); shape(css(s < 0 ? mix(TANGERINE, INK, .5) : mix(MAUVE, INK, .45)), oval(x, y, r));
-    g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); at(x + s * r * .5, y + r * .92, r / 62, 0, () => (s < 0 ? drawAlice : drawAriel)({ t: T, look: -s * .8, style: save.style[s < 0 ? 'alice' : 'ariel'], swim: 0 })); g.restore();
-  }
+  pane('both', x, y, r, () => { for (const s of [-1, 1]) {
+    g.save(); g.beginPath(); g.rect(s < 0 ? -r : 0, -r, r, r * 2); g.clip(); shape(css(s < 0 ? mix(TANGERINE, INK, .5) : mix(MAUVE, INK, .45)), box(-r, -r, r * 2, r * 2));
+    at(s * r * .5, r * .92, r / 62, 0, () => (s < 0 ? drawAlice : drawAriel)({ t: T, look: -s * .8, style: save.style[s < 0 ? 'alice' : 'ariel'], swim: 0 })); g.restore();
+  } });
   shape(null, oval(x, y, r), css(MINT), 3 * u);
 }
 
@@ -2446,8 +2454,8 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   /* the other girl, far or near: a round window into her world. She shines with each catch, and sleeps while her phone does */
   const holeX = () => L + 42 * u, holeY = () => lanes[0].dir > 0 ? bottom - 50 * u : by(top + 104 * u, bottom - 50 * u);
   function porthole() {
-    const x = holeX(), y = holeY(), r = 33 * u, w = link.her, joy = clamp(1 - (T - link.joy) * 2.2), here = link.here ? 1 : .35, c = TINT[w]; if (joy) shine(c, x, y, r * (2 + joy), .7 * joy); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); shape(css(mix(c, INK, .55)), oval(x, y, r)); g.globalAlpha = here;
-    at(x, y + r * .92 - joy * 6 * u, r / 62, joy * sin(T * 30) * .06, () => (w === 'alice' ? drawAlice : drawAriel)({ t: T, look: 0, mood: joy ? 'joy' : '', style: save.style[w], swim: 0 })); g.globalAlpha = 1; g.restore(); shape(null, oval(x, y, r), css(link.here ? c : MUTED), (2.4 + 2 * joy) * u);
+    const x = holeX(), y = holeY(), r = 33 * u, w = link.her, joy = clamp(1 - (T - link.joy) * 2.2), here = link.here ? 1 : .35, c = TINT[w]; if (joy) shine(c, x, y, r * (2 + joy), .7 * joy); pane('her', x, y, r, () => {
+      shape(css(mix(c, INK, .55)), box(-r, -r, r * 2, r * 2)); g.globalAlpha = here; at(0, r * .92 - joy * 6 * u, r / 62, joy * sin(T * 30) * .06, () => (w === 'alice' ? drawAlice : drawAriel)({ t: T, look: 0, mood: joy ? 'joy' : '', style: save.style[w], swim: 0 })); }); shape(null, oval(x, y, r), css(link.here ? c : MUTED), (2.4 + 2 * joy) * u);
     if (!link.here) for (let i = 0; i < 3; i++) shape(css(FG, .3 + .7 * abs(sin(T * 2.4 + i * .7))), oval(x + (i - 1) * 11 * u, y, 3 * u));
   }
   function powerButton() {
