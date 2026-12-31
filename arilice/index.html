@@ -1708,7 +1708,7 @@ function Link(o) {
       if (self.catches && self.mine && self.mine().l.res.includes(1)) meet2(m.j, m.f);                          // a note caught by each of them: they have played together
       if (m.r && m.y === visit2) { const trip = now - sane(m.r, 1e12) - sane(m.d, 1e6); if (trip >= 0) { trips.push({ trip, off: there + trip / 2 - now, at: now }); trips = trips.filter(q => now - q.at < 25000).slice(-40); const b = trips.reduce((x, y) => y.trip < x.trip ? y : x); best = b.trip; off = b.off; } }
       if (m.k === 'bye') { self.here = false; at = null; seen = -1e9; return; } if (m.k === 'knock') return; seen = now; self.here = true;
-      if (!at || there >= at.s) { at = { t: sane(m.t, 1e4, -10), v: sane(m.v, 1.2 * (1.3 + .3 * o.base) / tune.spb / 1000), s: there, on: !!m.on }; self.score = sane(m.p, all * 300) | 0; self.hum = sane(m.h, 99) / 99; self.twin = sane(m.w, all); self.heat = sane(m.q, o.base + 1); self.streak = sane(m.n, all) | 0; self.miss = sane(m.m, 1); }
+      if (!at || there >= at.s) { at = { t: sane(m.t, 1e4, -10), v: sane(m.v, 1.2 * (1.3 + .3 * o.base) * (1 + (tune.rush || 0)) / tune.spb / 1000), s: there, on: !!m.on }; self.score = sane(m.p, all * 300) | 0; self.hum = sane(m.h, 99) / 99; self.twin = sane(m.w, all); self.heat = sane(m.q, o.base + 1); self.streak = sane(m.n, all) | 0; self.miss = sane(m.m, 1); }
       if (typeof m.c === 'string') for (let i = 0; i < all && i * 2 < m.c.length; i++) { if (self.res[i]) continue; const a = m.c[i * 2], b = m.c[i * 2 + 1]; if (a === '-') self.res[i] = 2; else if (CODE.includes(a)) { self.res[i] = 1; self.when[i] = CODE.indexOf(a) / 35; self.sure[i] = CODE.indexOf(b) / 35; self.catches++; self.joy = T; if (self.caught) self.caught(i); } }
       if (m.e !== undefined && self.won === undefined) { self.won = PAIRS.includes(m.e) ? m.e : 0; if (self.ended) self.ended(self.won); }
     },
@@ -1978,13 +1978,15 @@ function layoutTree() {
   tree.water = tree.shore + perch * full;
 }
 const reachOf = () => tree.full ? [-max(0, tree.ariel.h / tree.full - 1), max(0, (tree.alice.h - min(tree.full, tree.shore - top - 37 * tree.u)) / tree.full)] : [0, 0];   // how far down and up there is tree beyond the glass: at the end its tip is where a full-sized tree has it, with room for the cat
+const adrift = () => { const [lo, hi] = reachOf(); return perch < lo || perch > hi; };   // pulled a little beyond an end, and on its way back
 const climbs = () => { const [lo, hi] = reachOf(); return hi > .02 || lo < -.02; }, away = (w, y = tree.water) => w === 'alice' ? tree.water - tree.alice.h - 35 * tree.u < 0 : tree.water + tree.ariel.h > H;   // is there more than fits on the glass; is this end of it out of sight
 const travel = (...stops) => { trip = stops.map(([to, wait = 0]) => ({ to, wait })); if (calm) { perch = clamp(trip.at(-1).to, ...reachOf()); trip = []; } soar = 0; }, foot = () => { perch = soar = 0; trip = []; };
 /* how tall a tree is, for telling her: an empty one is two metres */
 const metres = w => grown(tree[w].c < 0 ? crowd()[w] : tree[w].c) / .35;
 const asItIs = () => { tree.alice.c = tree.ariel.c = -1; };   // a tree that has just been opened has its size already; it only grows before her eyes when something is hung
 /* a finger on the tree turns it, and lets it glide on. Only the one that took hold of it: another may be holding a decoration meanwhile */
-const grabTree = (p, id) => { if (wheel) return; wheel = { x: p.x, y: p.y, x0: p.x, y0: p.y, v: 0, sum: 0, vy: 0, rise: 0, went: 0, way: '', id }; whirl = soar = 0; aim = null; trip = []; };
+const halt = () => { whirl = soar = 0; aim = null; trip = []; ride = ''; };   // a finger on the tree, or on something that hangs on it, stops whatever it was doing by itself
+const grabTree = (p, id) => { if (wheel) return; wheel = { x: p.x, y: p.y, x0: p.x, y0: p.y, v: 0, sum: 0, vy: 0, rise: 0, went: 0, way: '', id }; halt(); };
 const freeTree = id => { if (wheel && id !== undefined && wheel.id !== id) return; if (wheel) { if (wheel.way === 'climb') soar = calm ? 0 : clamp(wheel.vy, -9, 9); else whirl = calm ? 0 : clamp(wheel.v, -9, 9); } wheel = null; };
 /* sideways it turns; up or down, where there is more of it than the glass shows, she climbs. Which of the two is clear after a few points, and stays so until she lets go */
 function pullTree(p, id) {
@@ -2225,8 +2227,8 @@ function roomiest(w) {
   }
   return at2.sort((a, b) => a[0] - b[0])[0][1];
 }
-/* a tree that goes on above the glass goes on into the night: darker towards the top, so that the name of the game can still be read in front of it */
-function overhead() { const [, hi] = reachOf(), k = clamp(hi * 4) * clamp((tree.water - top) / (120 * u)); if (!k) return; const y = top + by(76, 50) * u; g.fillStyle = vgrad(0, y, css(INK, .86 * k), css(INK, .66 * k), css(INK, 0)); g.fillRect(-OX, 0, FULL, y); }
+/* As soon as a tree is taller than the glass, anything can come to stand behind the name of the game: its branches, the snow, the deep. So the picture gets darker towards the top, and the name can always be read. */
+function overhead() { const [lo, hi] = reachOf(), k = clamp(max(hi, -lo) * 4); if (!k) return; const y = top + by(92, 62) * u; g.fillStyle = vgrad(0, y, css(INK, .88 * k), css(INK, .72 * k), css(INK, 0)); g.fillRect(-OX, 0, FULL, y); }
 const spots = { alice: () => [W * by(.155, .2) - by(46, 40) * u * near, tree.shore - by(62, 58) * u], ariel: () => [W * by(.84, .79) + by(46, 40) * u * near, tree.shore + by(82, 80) * u] };
 function girls(o = {}) {
   const a = spots.alice(), b = spots.ariel(), hop = who => (o.joy === who || o.joy === 'duo') ? abs(sin(T * 6)) * 13 * u : 0;
@@ -2293,8 +2295,9 @@ const Who = () => {
 
 /* the score of each girl, counting up, a crown for whoever leads */
 const shown = {}, spell = n => String(floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
+const seenScores = () => { const rows = GIRLS.filter(known).map(w => [w, NAMES[w], score(w), TINT[w], w === 'ariel']); if (!mine()) rows.unshift(['guest', SAY.you, round(save.vpts), MINT, rows.some(r => r[0] === 'alice')]); return rows.slice(0, 2); };
 function board(y) {
-  const me = mine(), rows = GIRLS.filter(known).map(w => [w, NAMES[w], score(w), TINT[w], w === 'ariel']); if (!me) rows.unshift(['guest', SAY.you, round(save.vpts), MINT, rows.some(r => r[0] === 'alice')]); const seen = rows.slice(0, 2), lead = seen.length > 1 && seen[0][2] !== seen[1][2] ? seen[seen[0][2] > seen[1][2] ? 0 : 1][0] : '';
+  const me = mine(), seen = seenScores(), lead = seen.length > 1 && seen[0][2] !== seen[1][2] ? seen[seen[0][2] > seen[1][2] ? 0 : 1][0] : '';
   seen.forEach(([w, name, now, c, right]) => {
     if (!(shown[w] >= 0) || shown[w] > now) shown[w] = now; const gap = now - shown[w]; if (gap > 0) shown[w] = min(now, shown[w] + max(1, gap * .06)); const x = right ? by(W - 14 * u, W - 76 * u) : by(14 * u, W * .64), own = w === me || w === 'guest', bump = gap > 1 ? 1 + .06 * abs(sin(T * 20)) : 1;
     hit(x + (right ? -44 : 44) * u, y + 9 * u, 100 * u, 48 * u, () => { sound.tap(); go(Board()); }, 'board');
@@ -2344,7 +2347,7 @@ const Home = () => {
   return {
     name: 'home', enter() { if (!ride) foot(); },
     over: underFinger,
-    down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); if (o && own(o.n) && !held && !wheel) { moved = 0; held = o.n; hand2 = id; first = { ...p, t: T }; } else grabTree(p, id); },
+    down(p, id) { const o = forest()[this.over(p)]; if (o) ring(o); if (o && own(o.n) && !held && !wheel) { halt(); moved = 0; held = o.n; hand2 = id; first = { ...p, t: T }; } else grabTree(p, id); },
     /* on a full tree there is a decoration under every finger. A quick slide sideways turns the tree all the same; on a tree taller than the glass a quick one up or down climbs. One that she rests her finger on comes off its branch and goes with her; on a small tree a pull up or down takes it off as well */
     move(p, f, id) {
       const o = held && id === hand2 && own(held); if (!o) { pullTree(p, id); return; }
@@ -2354,7 +2357,7 @@ const Home = () => {
     up(p, id) { freeTree(id); if (!held || id !== hand2) return; const o = own(held); if (o && moved) { sound.hang(); hung(); sync(true); } drop(); }, leave() { drop(); freeTree(); },
     get held() { return held && own(held) ? save.orn.indexOf(own(held)) : -1; },
     draw() {
-      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); carry = mineNow ? edge(last.x, last.y) : 0; lift2 = mineNow && lifted && first && hypot(last.x - first.x, last.y - first.y) > 14 * u ? ferry(last.y, roams(mineNow)) : 0; homeScene({ hint: !held && !trip.length, ride: true }); if (mineNow && where() !== turnedAt) { turnedAt = where(); hangAt(mineNow, last); moved++; } overhead(); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .345)); girls(); if (line !== 'off') { const k = clamp((top + 160 * u - tree.water) / (50 * u)); if (k) for (const x of GIRLS.filter(w => known(w) || w === 'alice').map((w, i) => i)) shape(css(INK, .62 * k), box(by(x ? W - 104 * u : 6 * u, x ? W - 170 * u : W * .64 - 8 * u), top + by(60, 10) * u, 98 * u, 58 * u, 12 * u)); board(top + by(70, 20) * u); }
+      if (held && !lifted && first && T - first.t > .3 && own(held)) lift(); const mineNow = held && last && own(held); const taken = mineNow && first && hypot(last.x - first.x, last.y - first.y) > 14 * u; carry = taken ? edge(last.x, last.y) : 0; lift2 = taken && lifted ? ferry(last.y, roams(mineNow)) : 0; homeScene({ hint: !held && !trip.length, ride: !held }); if (mineNow && where() !== turnedAt && (lift2 || !adrift())) { turnedAt = where(); hangAt(mineNow, last); moved++; } overhead(); title('Arilice', top + by(33, 27) * u, by(40, 36) * u, 1, by(W / 2, W * .345)); girls(); if (line !== 'off') { const k = clamp((top + 160 * u - tree.water) / (50 * u)); if (k) for (const [, , , , x] of seenScores()) shape(css(INK, .62 * k), box(by(x ? W - 104 * u : 6 * u, x ? W - 170 * u : W * .64 - 8 * u), top + by(60, 10) * u, 98 * u, 58 * u, 12 * u)); board(top + by(70, 20) * u); }
       const a = spots.alice(), b = spots.ariel(), visitTo = w => () => { sound.tap(); if (mayPlay(w)) visit(Songs(w)); else { tell(SAY.plays(NAMES[w])); forest().forEach(o => { if (o.w === w) rung[o.id] = T; }); sound.chime(w === 'alice' ? 67 : 72, 3); } };
       hit(a[0], a[1], 110 * u, 150 * u, visitTo('alice'), 'alice'); hit(b[0], b[1], 110 * u, 170 * u, visitTo('ariel'), 'ariel');
       ends(); pill('alice', a[0] + 6 * u, tree.shore + 27 * u, 'ALICE', mayPlay('alice') ? TANGERINE : mix(TANGERINE, INK, .45), visitTo('alice'), mayPlay('alice') ? 1 : 0);
