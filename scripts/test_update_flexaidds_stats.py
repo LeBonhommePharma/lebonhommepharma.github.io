@@ -8,10 +8,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import update_flexaidds_stats as stats  # noqa: E402
+import verify_live_flexaidds_stats as verify  # noqa: E402
 
 
 SAMPLE = (
@@ -176,6 +178,41 @@ class TestFailsLoudOnZero(unittest.TestCase):
             (root / "flexaid-ds" / "index.html").write_text(SAMPLE, encoding="utf-8")
             again = stats.apply_snapshot(str(root), {**self.SNAP, "lastUpdated": "2026-09-09"})
             self.assertEqual([Path(p).parent.name for p in again], ["flexaid-ds"])
+
+
+
+class TestLiveVerify(unittest.TestCase):
+    """The live check must cover the file the visible page reads."""
+
+    PAGE = Path(__file__).resolve().parent.parent / "flexaid-ds" / "sections.jsx"
+    FIRST = "/FlexAIDdS/assets/repo-stats.json"
+    EXPECTED = {"stat-commits": "2750", "stat-langs": "18", "stat-stars": "11", "latest-release": "v2.2.0"}
+
+    def run_check(self, stale: str = "") -> list[str]:
+        def fake(url: str, timeout: int = 30) -> str:
+            commits = 2749 if stale and url.endswith(stale) else 2750
+            if url.endswith(".json"):
+                return json.dumps(
+                    {"commits": commits, "languageCount": 18, "stars": 11, "latestRelease": "v2.2.0"}
+                )
+            return stats.patch_html_markers(SAMPLE, commits, 18, stars=11, release="v2.2.0")
+
+        with mock.patch.object(verify, "fetch_text", fake):
+            return verify.check_once(self.EXPECTED)
+
+    def test_all_current_passes(self) -> None:
+        self.assertEqual(self.run_check(), [])
+
+    def test_each_stale_surface_fails(self) -> None:
+        for surface in ("com" + self.FIRST, "com/assets/repo-stats.json", "com/flexaid-ds/", "com/FlexAIDdS/"):
+            with self.subTest(surface=surface):
+                self.assertTrue(any("2749" in e for e in self.run_check(stale=surface)))
+
+    def test_page_reads_the_merge_fresh_file_first(self) -> None:
+        source = self.PAGE.read_text(encoding="utf-8")
+        first, fallback = source.index(f'read("{self.FIRST}")'), source.index('read("../assets/repo-stats.json")')
+        self.assertLess(first, fallback)
+        self.assertIn("https://thebonhomme.com" + self.FIRST, verify.LIVE_JSON)
 
 
 if __name__ == "__main__":

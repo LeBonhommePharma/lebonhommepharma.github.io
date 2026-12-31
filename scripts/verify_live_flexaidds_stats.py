@@ -2,9 +2,11 @@
 """Fail closed if live thebonhomme.com FlexAIDdS stats drift from GitHub.
 
 Checks, in order:
-  1. /assets/repo-stats.json  (what live /FlexAIDdS/sections.jsx fetches)
-  2. /flexaid-ds/ HTML markers (served from this repo)
-  3. /FlexAIDdS/ HTML markers (FlexAIDdS project Pages overlay)
+  1. /FlexAIDdS/assets/repo-stats.json (what visitors to /flexaid-ds/ see;
+     FlexAIDdS project Pages, republished on every merge there)
+  2. /assets/repo-stats.json (this repo; the page's fallback)
+  3. /flexaid-ds/ HTML markers (served from this repo)
+  4. /FlexAIDdS/ HTML markers (FlexAIDdS project Pages overlay)
 
 A green FlexAIDdS update-site.yml is not enough: that job swallows a 403 on
 the usersite push and does not call deploy-pages. This script is the gate
@@ -25,7 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import update_flexaidds_stats as stats  # noqa: E402
 
-LIVE_JSON = "https://thebonhomme.com/assets/repo-stats.json"
+LIVE_JSON = (
+    "https://thebonhomme.com/FlexAIDdS/assets/repo-stats.json",
+    "https://thebonhomme.com/assets/repo-stats.json",
+)
 LIVE_HTML = {
     "flexaid-ds": "https://thebonhomme.com/flexaid-ds/",
     "FlexAIDdS": "https://thebonhomme.com/FlexAIDdS/",
@@ -65,15 +70,15 @@ def compare_fields(actual: dict[str, str], expected: dict[str, str], label: str)
 def check_once(expected: dict[str, str]) -> list[str]:
     errors: list[str] = []
 
-    raw = fetch_text(LIVE_JSON)
-    payload = json.loads(raw)
-    live_json = {
-        "stat-commits": str(payload.get("commits")),
-        "stat-langs": str(payload.get("languageCount")),
-        "stat-stars": str(payload.get("stars")),
-        "latest-release": str(payload.get("latestRelease")),
-    }
-    errors.extend(compare_fields(live_json, expected, LIVE_JSON))
+    for url in LIVE_JSON:
+        payload = json.loads(fetch_text(url))
+        live_json = {
+            "stat-commits": str(payload.get("commits")),
+            "stat-langs": str(payload.get("languageCount")),
+            "stat-stars": str(payload.get("stars")),
+            "latest-release": str(payload.get("latestRelease")),
+        }
+        errors.extend(compare_fields(live_json, expected, url))
 
     for name, url in LIVE_HTML.items():
         markers = stats.parse_html_markers(fetch_text(url))
@@ -117,7 +122,7 @@ def main() -> int:
         try:
             last = check_once(expected)
             if not last:
-                print("live JSON + /flexaid-ds/ + /FlexAIDdS/ match GitHub")
+                print("both live JSON files + /flexaid-ds/ + /FlexAIDdS/ match GitHub")
                 return 0
             print("not yet:", "; ".join(last), flush=True)
         except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, TimeoutError) as exc:

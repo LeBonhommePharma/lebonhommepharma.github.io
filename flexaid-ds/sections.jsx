@@ -372,9 +372,15 @@ function RepoStatsSection() {
     if (!isNaN(c) && c > 0) setCommits(c);
     if (!isNaN(l) && l > 0) setNumLangs(l);
 
-    fetch("../assets/repo-stats.json", { cache: "no-store" })
+    // The FlexAIDdS repository republishes the first file within minutes of
+    // every merge (its update-site.yml). The copy in this repository moves once
+    // a day and after a deploy here, so it is only the fallback.
+    const read = (url) => fetch(url, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => { if (data) apply(data); })
+      .then((data) => { if (!data || !(data.commits > 0)) throw new Error("no stats at " + url); return data; });
+    read("/FlexAIDdS/assets/repo-stats.json")
+      .catch(() => read("../assets/repo-stats.json"))
+      .then(apply)
       .catch(() => {});
   }, []);
   return (
