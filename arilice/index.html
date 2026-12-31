@@ -2473,7 +2473,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
   const goal = () => { const both = link && link.here, n = both ? (run.streak + link.streak) / 2 : run.streak, m = both ? (run.miss + link.miss) / 2 : run.miss; return (base + .55 * clamp((run.t - LEAD) / (song.end - LEAD)) + .35 * (1 - Math.exp(-n / 24))) * (1 - (song.hard ? 1 : .55) * m); };   // two phones, one song: what either of them does moves it for both
   const hers = () => link && link.here ? link.hum : 0, choir = () => chorus(me.hum, hers());
   const pace = () => (1 + (song.rush || 0) * clamp((run.t - LEAD) / (song.end - LEAD))) * (1 + .3 * run.heat) * (1 + .15 * (link && link.here ? (me.hum + hers()) / 2 : me.hum));   // times the carol's own tempo; a voice right on the tune carries it along faster, and two phones go by both voices, so that they stay together
-  const sway = () => song.hard ? min(run.heat, baseOf(0, songIndex, false) + .9) : run.heat;   // in a hard song the notes and the grumpy ones never rock more than for somebody who plays it for the first time: with practice it gets faster and finer, and stays a tune that can be caught note for note
+  const sway = () => min(run.heat, baseOf(0, songIndex, false) + .9);   // the notes and the grumpy ones never rock more than for somebody who plays the song for the first time: with practice it gets faster and finer, and stays a tune that can be caught note for note
   const spot = n => clamp(.5 + (n.p - .5) * (1 - .24 * Math.exp(-1.4 * run.heat)) + sin(run.t * 1.1 + n.t * .9) * .07 * sway() * sway() / (1 + sway()), -.04, 1.04);
   const bumps = []; if (!duo) {
     const gap = (3 + 3 / (base + .001)) / (over ? 2 : 1), v = lanes[0].notes; let next = LEAD + 8;
@@ -2526,7 +2526,7 @@ const Play = (who, songIndex, saved, over = false, link = null) => {
     }
     lanes.forEach((l, j) => {
       l.live = l.to !== l.was || [...fingers.values()].some(f => !f.on && f.lane === j) ? 1 : max(0, l.live - dt * pace() / song.spb / song.bar); l.was = l.to;
-      const k = 1 - Math.exp(-dt * 17 * (song.hard ? 1 + run.heat : 1)), before = l.x; l.x += (clamp(l.to + current(), -.04, 1.04) - l.x) * k; l.lean = lerp(l.lean, clamp((l.x - before) / max(dt, .001) * .5, -.5, .5), .2); l.joy -= dt; l.oops -= dt;
+      const k = 1 - Math.exp(-dt * 17 * (1 + run.heat)), before = l.x; l.x += (clamp(l.to + current(), -.04, 1.04) - l.x) * k; l.lean = lerp(l.lean, clamp((l.x - before) / max(dt, .001) * .5, -.5, .5), .2); l.joy -= dt; l.oops -= dt;
       const late = .15 / (1 + .5 * run.heat) * pace() / song.spb;                            // a little forgiveness
       for (let i = l.i; i < l.notes.length; i++) {
         const n = l.notes[i]; if (n.t > run.t) break; if (l.res[i]) { if (i === l.i) l.i++; continue; }
