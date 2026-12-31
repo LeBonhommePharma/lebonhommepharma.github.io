@@ -8,8 +8,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), want = process.argv.s
   pair: ['live', 'join', 'first', 'alone', 'race', 'drop', 'half', 'stale'], both: ['pay', 'gifts', 'shine', 'chance'],
   turn: ['song', 'play', 'screens', 'smooth'], tilt: ['lean', 'hold', 'turn', 'finger', 'ask', 'first', 'play'], feel: ['buzz', 'burst', 'sound', 'steady', 'voice', 'slow'],
   round: ['front', 'turn', 'behind', 'near', 'around', 'full', 'hands', 'lets', 'under', 'kept', 'reach', 'grow', 'space', 'fits', 'cat', 'title', 'sky', 'quick', 'look', 'show'],
-  climb: ['slide', 'end', 'every', 'still', 'carry', 'deep', 'hang', 'room', 'knows', 'sign', 'back', 'bigger', 'look', 'draw'],
-  hard: ['same', 'harder 0', 'harder 1', 'hands 0', 'hands 1', 'hands 2', 'hands 3', 'steeper 0', 'steeper 1', 'steeper 2', 'steeper 3', 'clean 0', 'clean 1', 'clean 2', 'clean 3', 'clean 4', 'clean 5', 'clean 6', 'clean 7', 'door', 'pays', 'power', 'kept', 'lights', 'invite', 'update'],
+  climb: ['slide', 'end', 'every', 'still', 'rests', 'carry', 'deep', 'hang', 'room', 'knows', 'sign', 'back', 'bigger', 'look', 'draw', 'name 0', 'name 1', 'name 2', 'name 3', 'scores 0', 'scores 1'],
+  hard: ['same', 'harder 0', 'harder 1', 'hands 0', 'hands 1', 'hands 2', 'hands 3', 'steeper 0', 'steeper 1', 'steeper 2', 'steeper 3', 'clean 0', 'clean 1', 'clean 2', 'clean 3', 'clean 4', 'clean 5', 'clean 6', 'clean 7', 'door', 'pays', 'power', 'kept', 'lights', 'invite', 'line', 'update'],
   careful: ['oldtab', 'starts', 'clock', 'strange', 'mate', 'line', 'again', 'copy', 'mic', 'asked', 'lean', 'fingers', 'blank', 'own', 'sideways', 'question', 'round'],
 };
 const jobs = Object.entries(list).flatMap(([f, parts]) => parts.map(p => ({ f, p, name: (f + ' ' + p).trim() }))).filter(j => !want.length || want.some(w => j.name.includes(w)));
