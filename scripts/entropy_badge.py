@@ -21,6 +21,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -81,6 +82,19 @@ def github_token() -> tuple[str | None, str]:
     return None, "public"
 
 
+def redact_repo(text: str) -> str:
+    """Replace owner/repo paths with a placeholder.
+
+    This repository is public, so its Actions logs are public too. Nothing
+    that names one of LP's repositories may reach a log or an error.
+    """
+    return re.sub(
+        rf"/repos/{re.escape(OWNER)}/[^/?#\s]+",
+        f"/repos/{OWNER}/<repo>",
+        text,
+    )
+
+
 def api_get(path: str, token: str | None) -> tuple[object, dict[str, str]]:
     url = path if path.startswith("http") else f"https://api.github.com{path}"
     req = urllib.request.Request(url)
@@ -95,7 +109,9 @@ def api_get(path: str, token: str | None) -> tuple[object, dict[str, str]]:
             return json.loads(resp.read().decode()), headers
     except urllib.error.HTTPError as exc:
         body = exc.read().decode(errors="replace")[:300]
-        raise RuntimeError(f"GitHub API {exc.code} for {url}: {body}") from exc
+        raise RuntimeError(
+            f"GitHub API {exc.code} for {redact_repo(url)}: {redact_repo(body)}"
+        ) from exc
 
 
 def next_link(headers: dict[str, str]) -> str | None:
@@ -177,7 +193,7 @@ def fetch_repo_commits(repo: str, token: str | None, since: datetime) -> list[di
     except RuntimeError as exc:
         # Empty repos return 409. Skip them rather than failing the badge.
         if "409" in str(exc):
-            print(f"skip empty repo {repo}", file=sys.stderr)
+            print("skip empty repo", file=sys.stderr)
             return []
         raise
     for raw in raw_list:
@@ -196,7 +212,7 @@ def collect_commits(token: str | None, scope: str, since: datetime) -> tuple[lis
             continue
         name = repo["name"]
         names.append(name)
-        print(f"fetch {name}", file=sys.stderr)
+        print(f"fetch repo {len(names)} of {len(repos)}", file=sys.stderr)
         commits.extend(fetch_repo_commits(name, token, since))
     names.sort(key=str.lower)
     return commits, names
@@ -367,8 +383,8 @@ def build_report(
             "start": window_start.isoformat(),
             "end": window_end.isoformat(),
         },
-        "repos_scanned": repos,
-        "repos_with_commits": repos_with_commits,
+        "repos_scanned": len(repos),
+        "repos_with_commits": len(repos_with_commits),
         "n": trailing_stats["n"],
         "h_hour": trailing_stats["h_hour"],
         "h_hour_max": HOUR_MAX,
@@ -382,7 +398,6 @@ def build_report(
         "delta_h_hour_week": delta,
         "validation_2026": {
             "n": year_stats["n"],
-            "repos": year_repos,
             "repo_count": len(year_repos),
             "h_hour": year_stats["h_hour"],
             "h_hour_pct": year_stats["h_hour_pct"],
@@ -511,7 +526,7 @@ def render_svg(report: dict) -> str:
   <text x="732" y="250" text-anchor="end" fill="{delta_color}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{delta_label}</text>
   <text x="732" y="266" text-anchor="end" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">gap = no commits · dot = one week</text>
 
-  <text x="28" y="286" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{report["n"]} commits  ·  {len(report["repos_with_commits"])} repos  ·  {scope}  ·  trailing 12 months  ·  {generated}</text>
+  <text x="28" y="286" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{report["n"]} commits  ·  {report["repos_with_commits"]} repos  ·  {scope}  ·  trailing 12 months  ·  {generated}</text>
 </svg>
 '''
 
@@ -549,7 +564,6 @@ def json_ready(report: dict) -> dict:
         "delta_h_hour_week": round_or_none(report["delta_h_hour_week"], 4),
         "validation_2026": {
             "n": year["n"],
-            "repos": year["repos"],
             "repo_count": year["repo_count"],
             "h_hour": round(year["h_hour"], 4),
             "h_hour_pct": round(year["h_hour_pct"], 2),

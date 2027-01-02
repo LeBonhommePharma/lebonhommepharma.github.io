@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 import math
 import sys
 import tempfile
@@ -73,7 +76,7 @@ class TestBadgeRender(unittest.TestCase):
         now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
         report = badge.build_report(self._commits(), ["FlexAIDdS"], "public", now=now)
         self.assertEqual(report["n"], 28 * 3)
-        self.assertEqual(report["repos_with_commits"], ["FlexAIDdS"])
+        self.assertEqual(report["repos_with_commits"], 1)
         # 1 Apr 2026 is a Wednesday, so the delta uses the last two finished weeks.
         self.assertIsNotNone(report["delta_h_hour_week"])
         svg = badge.render_svg(report)
@@ -145,7 +148,7 @@ class TestBadgeRender(unittest.TestCase):
         )
         now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
         report = badge.build_report(rows, ["FlexAIDdS", "OldRepo"], "public", now=now)
-        self.assertEqual(report["repos_with_commits"], ["FlexAIDdS"])
+        self.assertEqual(report["repos_with_commits"], 1)
 
     def test_cli_writes_svg_and_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -173,6 +176,85 @@ class TestBadgeRender(unittest.TestCase):
             payload = __import__("json").loads(json_path.read_text())
             self.assertEqual(payload["n"], 84)
             self.assertEqual(payload["scope"], "public")
+
+
+class TestRepositoryNamesStayPrivate(unittest.TestCase):
+    """This repository is public. No repository name may reach an output or a log."""
+
+    SENTINEL = "zzz-sentinel-private-repo"
+
+    def _commits(self) -> list[dict]:
+        return [
+            {
+                "repo": self.SENTINEL,
+                "sha": f"s{day}",
+                "login": "LeBonhommePharma",
+                "name": "LP",
+                "email": "lp@thebonhomme.com",
+                "date": datetime(2026, 3, day, 9, 0, tzinfo=TZ).isoformat(),
+                "bot": False,
+            }
+            for day in range(1, 15)
+        ]
+
+    def _report(self) -> dict:
+        now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
+        return badge.build_report(self._commits(), [self.SENTINEL], "public+private", now=now)
+
+    def test_no_repository_name_reaches_the_json(self) -> None:
+        payload = json.dumps(badge.json_ready(self._report()))
+        self.assertNotIn(self.SENTINEL, payload)
+
+    def test_no_repository_name_reaches_the_svg(self) -> None:
+        self.assertNotIn(self.SENTINEL, badge.render_svg(self._report()))
+
+    def test_counts_replace_the_name_lists(self) -> None:
+        report = self._report()
+        self.assertEqual(report["repos_scanned"], 1)
+        self.assertEqual(report["repos_with_commits"], 1)
+        self.assertEqual(report["validation_2026"]["repo_count"], 1)
+        self.assertNotIn("repos", report["validation_2026"])
+        self.assertIn("1 repos", badge.render_svg(report))
+
+    def test_api_errors_do_not_name_the_repository(self) -> None:
+        url = f"https://api.github.com/repos/{badge.OWNER}/{self.SENTINEL}/commits?per_page=100"
+        self.assertNotIn(self.SENTINEL, badge.redact_repo(url))
+        self.assertIn("<repo>", badge.redact_repo(url))
+
+    def test_api_get_redacts_the_repository_in_its_error(self) -> None:
+        import urllib.error
+
+        def boom(req, timeout=0):  # noqa: ANN001, ANN202
+            raise urllib.error.HTTPError(
+                req.full_url, 404, "Not Found", {}, io.BytesIO(b'{"message":"Not Found"}')
+            )
+
+        original = badge.urllib.request.urlopen
+        badge.urllib.request.urlopen = boom
+        try:
+            with self.assertRaises(RuntimeError) as caught:
+                badge.api_get(f"/repos/{badge.OWNER}/{self.SENTINEL}/commits", None)
+        finally:
+            badge.urllib.request.urlopen = original
+        self.assertNotIn(self.SENTINEL, str(caught.exception))
+        self.assertIn("<repo>", str(caught.exception))
+
+    def test_the_empty_repo_line_does_not_name_it(self) -> None:
+        def conflict(path: str, token: str | None) -> list:
+            raise RuntimeError(f"GitHub API 409 for /repos/{badge.OWNER}/<repo>: empty")
+
+        original = badge.paginate
+        badge.paginate = conflict
+        try:
+            buffer = io.StringIO()
+            with contextlib.redirect_stderr(buffer):
+                rows = badge.fetch_repo_commits(
+                    self.SENTINEL, None, datetime(2026, 1, 1, tzinfo=TZ)
+                )
+        finally:
+            badge.paginate = original
+        self.assertEqual(rows, [])
+        self.assertNotIn(self.SENTINEL, buffer.getvalue())
 
 
 if __name__ == "__main__":

@@ -24,6 +24,10 @@ sprint packed into a few hours.
 Headline numbers use a trailing 12-month window. The JSON also stores the
 calendar-year 2026 totals used for validation.
 
+The outputs carry counts, never repository names: this repository is public, so
+`entropy.json`, `entropy.svg` and the workflow's own log are public too.
+`scripts/test_entropy_badge.py` fails if a repository name reaches any of them.
+
 ## Embed
 
 GitHub profile README, this site, or any page that can show an image:
