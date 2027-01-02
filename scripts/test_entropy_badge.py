@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Tests for scripts/entropy_badge.py."""
+
+from __future__ import annotations
+
+import math
+import sys
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import entropy_badge as badge  # noqa: E402
+
+TZ = ZoneInfo("America/Toronto")
+
+
+class TestEntropyMath(unittest.TestCase):
+    def test_uniform_hours_hit_the_maximum(self) -> None:
+        moments = [datetime(2026, 6, 1, hour, 0, tzinfo=TZ) for hour in range(24)]
+        stats = badge.entropy_pair(moments)
+        self.assertAlmostEqual(stats["h_hour"], math.log2(24), places=9)
+        self.assertAlmostEqual(stats["h_hour_pct"], 100.0, places=6)
+
+    def test_single_hour_is_zero(self) -> None:
+        moments = [datetime(2026, 6, 1, 15, i, tzinfo=TZ) for i in range(10)]
+        stats = badge.entropy_pair(moments)
+        self.assertEqual(stats["h_hour"], 0.0)
+        self.assertEqual(stats["h_weekday"], 0.0)
+
+    def test_bots_are_excluded(self) -> None:
+        self.assertTrue(badge.is_bot("dependabot[bot]", "dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com"))
+        self.assertTrue(badge.is_bot("claude", "Claude", "noreply@anthropic.com"))
+        self.assertTrue(badge.is_bot("github-actions[bot]", "github-actions[bot]", "github-actions[bot]@users.noreply.github.com"))
+        self.assertFalse(badge.is_bot("LeBonhommePharma", "LP++", "2154608+lmorency@users.noreply.github.com"))
+        self.assertFalse(badge.is_bot("BonhommePharma", "LP", "lp@thebonhomme.com"))
+        self.assertFalse(badge.is_bot(None, "LP++", "lp.more@users.noreply.github.com"))
+
+
+class TestBadgeRender(unittest.TestCase):
+    def _commits(self) -> list[dict]:
+        rows = []
+        for day in range(1, 29):
+            for hour in (9, 14, 21):
+                rows.append(
+                    {
+                        "repo": "FlexAIDdS",
+                        "sha": f"{day:02d}{hour:02d}",
+                        "login": "LeBonhommePharma",
+                        "name": "LP",
+                        "email": "lp@thebonhomme.com",
+                        "date": datetime(2026, 3, day, hour, 0, tzinfo=TZ).isoformat(),
+                        "bot": False,
+                    }
+                )
+        rows.append(
+            {
+                "repo": "FlexAIDdS",
+                "sha": "bot",
+                "login": "dependabot[bot]",
+                "name": "dependabot[bot]",
+                "email": "49699333+dependabot[bot]@users.noreply.github.com",
+                "date": datetime(2026, 3, 2, 4, 0, tzinfo=TZ).isoformat(),
+                "bot": True,
+            }
+        )
+        return rows
+
+    def test_report_and_svg_explain_the_measure(self) -> None:
+        now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
+        report = badge.build_report(self._commits(), ["FlexAIDdS"], "public", now=now)
+        self.assertEqual(report["n"], 28 * 3)
+        svg = badge.render_svg(report)
+        self.assertIn("Shannon entropy", svg)
+        self.assertIn("bits", svg)
+        self.assertIn("Higher H", svg)
+        self.assertIn("Lower H", svg)
+        self.assertIn("collapse", svg)
+        self.assertIn("Δ week", svg)
+        self.assertIn("gap = no commits", svg)
+        self.assertIn("dot = one week", svg)
+        self.assertNotIn("Najmanovich", svg)
+        self.assertNotIn("NRGlab", svg)
+        self.assertNotRegex(svg, r"[\U0001F300-\U0001FAFF]")
+        self.assertIn(badge.TOKENS["bg"], svg)
+        self.assertIn(badge.TOKENS["violet"], svg)
+
+    def test_cli_writes_svg_and_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            commits_path = tmp_path / "commits.json"
+            svg_path = tmp_path / "entropy.svg"
+            json_path = tmp_path / "entropy.json"
+            commits_path.write_text(__import__("json").dumps(self._commits()))
+            rc = badge.main(
+                [
+                    "--commits-json",
+                    str(commits_path),
+                    "--scope",
+                    "public",
+                    "--svg",
+                    str(svg_path),
+                    "--json",
+                    str(json_path),
+                    "--now",
+                    "2026-04-01T12:00:00-04:00",
+                ]
+            )
+            self.assertEqual(rc, 0)
+            self.assertTrue(svg_path.read_text().startswith("<?xml"))
+            payload = __import__("json").loads(json_path.read_text())
+            self.assertEqual(payload["n"], 84)
+            self.assertEqual(payload["scope"], "public")
+
+
+if __name__ == "__main__":
+    unittest.main()
