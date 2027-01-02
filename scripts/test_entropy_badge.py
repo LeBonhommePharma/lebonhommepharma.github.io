@@ -50,7 +50,7 @@ class TestBadgeRender(unittest.TestCase):
             for hour in (9, 14, 21):
                 rows.append(
                     {
-                        "repo": "FlexAIDdS",
+                        "repo": "SampleRepo",
                         "sha": f"{day:02d}{hour:02d}",
                         "login": "LeBonhommePharma",
                         "name": "LP",
@@ -61,7 +61,7 @@ class TestBadgeRender(unittest.TestCase):
                 )
         rows.append(
             {
-                "repo": "FlexAIDdS",
+                "repo": "SampleRepo",
                 "sha": "bot",
                 "login": "dependabot[bot]",
                 "name": "dependabot[bot]",
@@ -74,7 +74,7 @@ class TestBadgeRender(unittest.TestCase):
 
     def test_report_and_svg_explain_the_measure(self) -> None:
         now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
-        report = badge.build_report(self._commits(), ["FlexAIDdS"], "public", now=now)
+        report = badge.build_report(self._commits(), ["SampleRepo"], "public", now=now)
         self.assertEqual(report["n"], 28 * 3)
         self.assertEqual(report["repos_with_commits"], 1)
         # 1 Apr 2026 is a Wednesday, so the delta uses the last two finished weeks.
@@ -100,7 +100,7 @@ class TestBadgeRender(unittest.TestCase):
         for hour in range(8):
             rows.append(
                 {
-                    "repo": "FlexAIDdS",
+                    "repo": "SampleRepo",
                     "login": "LeBonhommePharma",
                     "name": "LP",
                     "email": "lp@thebonhomme.com",
@@ -111,7 +111,7 @@ class TestBadgeRender(unittest.TestCase):
         for hour in (10, 11):
             rows.append(
                 {
-                    "repo": "FlexAIDdS",
+                    "repo": "SampleRepo",
                     "login": "LeBonhommePharma",
                     "name": "LP",
                     "email": "lp@thebonhomme.com",
@@ -121,7 +121,7 @@ class TestBadgeRender(unittest.TestCase):
             )
         rows.append(
             {
-                "repo": "FlexAIDdS",
+                "repo": "SampleRepo",
                 "login": "LeBonhommePharma",
                 "name": "LP",
                 "email": "lp@thebonhomme.com",
@@ -130,7 +130,7 @@ class TestBadgeRender(unittest.TestCase):
             }
         )
         now = datetime(2026, 3, 30, 12, 0, tzinfo=TZ)  # Monday of the stub week
-        report = badge.build_report(rows, ["FlexAIDdS"], "public", now=now)
+        report = badge.build_report(rows, ["SampleRepo"], "public", now=now)
         # Finished weeks: 16 Mar (8 hours) vs 23 Mar (2 hours). Stub Monday is ignored.
         self.assertAlmostEqual(report["delta_h_hour_week"], 1.0 - 3.0, places=6)
 
@@ -147,7 +147,7 @@ class TestBadgeRender(unittest.TestCase):
             }
         )
         now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
-        report = badge.build_report(rows, ["FlexAIDdS", "OldRepo"], "public", now=now)
+        report = badge.build_report(rows, ["SampleRepo", "OldRepo"], "public", now=now)
         self.assertEqual(report["repos_with_commits"], 1)
 
     def test_cli_writes_svg_and_json(self) -> None:
