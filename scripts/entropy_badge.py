@@ -625,7 +625,7 @@ def render_svg(report: dict) -> str:
     }}
     @media (prefers-reduced-motion: reduce) {{
       .wedge, .peak, .hand, .spark {{ animation: none !important; }}
-      #sheen animate {{ display: none; }}
+      .headline {{ fill: {t["violet"]}; filter: none; }}
     }}
     @keyframes wedge-in {{
       from {{ transform: scale(0.55); opacity: 0.35; }}

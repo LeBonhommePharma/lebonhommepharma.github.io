@@ -140,10 +140,6 @@
     }).join("");
   }
 
-  function chartX(i, n, x, w) {
-    return x + (n <= 1 ? w / 2 : w * i / (n - 1));
-  }
-
   function drawChart() {
     var data = state.data;
     var svg = $("chart");
@@ -152,6 +148,25 @@
     var w = 920, h = 240, x0 = 48, y0 = 18, cw = 850, ch = 180;
     var maxH = HOUR_MAX;
     function yOf(v) { return y0 + ch - (v / maxH) * ch; }
+    function dayValue(iso) {
+      var parts = String(iso).slice(0, 10).split("-");
+      return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2] || 1));
+    }
+    var t0 = dayValue(data.window.start);
+    var t1 = dayValue(data.window.end);
+    function xOf(iso) {
+      var span = Math.max(t1 - t0, 1);
+      var t = Math.min(Math.max(dayValue(iso), t0), t1);
+      return x0 + cw * (t - t0) / span;
+    }
+    function monthDate(month) {
+      var start = month + "-01";
+      var windowStart = String(data.window.start).slice(0, 10);
+      var windowEnd = String(data.window.end).slice(0, 10);
+      if (start < windowStart) return windowStart;
+      if (start > windowEnd) return windowEnd;
+      return start;
+    }
     var html = "";
     html += '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="transparent"/>';
     html += '<line x1="' + x0 + '" y1="' + yOf(maxH) + '" x2="' + (x0 + cw) + '" y2="' + yOf(maxH) +
@@ -163,9 +178,9 @@
     function line(series, key) {
       var d = "";
       var drawing = false;
-      series.forEach(function (point, i) {
+      series.forEach(function (point) {
         if (point.h_hour == null) { drawing = false; return; }
-        var x = chartX(i, series.length, x0, cw);
+        var x = xOf(point.week_start);
         var y = yOf(point.h_hour);
         d += (drawing ? " L" : " M") + x.toFixed(1) + "," + y.toFixed(1);
         drawing = true;
@@ -177,7 +192,7 @@
 
     months.forEach(function (point, i) {
       if (point.h_hour == null) return;
-      var x = chartX(i, months.length, x0, cw);
+      var x = xOf(monthDate(point.month));
       var y = yOf(point.h_hour);
       html += '<circle class="month-dot" tabindex="0" data-kind="month" data-index="' + i +
         '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
@@ -186,7 +201,7 @@
     });
 
     weeks.forEach(function (point, i) {
-      var x = chartX(i, weeks.length, x0, cw);
+      var x = xOf(point.week_start);
       var y = point.h_hour == null ? y0 + ch : yOf(point.h_hour);
       var prevEmpty = i === 0 || weeks[i - 1].h_hour == null;
       var nextEmpty = i === weeks.length - 1 || weeks[i + 1].h_hour == null;
@@ -203,17 +218,17 @@
     if (state.mode === "week") {
       var mark = weeks[state.index];
       if (mark) {
-        var mx = chartX(state.index, weeks.length, x0, cw);
+        var mx = xOf(mark.week_start);
         html += '<line x1="' + mx.toFixed(1) + '" y1="' + y0 + '" x2="' + mx.toFixed(1) +
           '" y2="' + (y0 + ch) + '" stroke="var(--tangerine)" stroke-opacity="0.7"/>';
       }
     }
 
     html += '<text x="' + x0 + '" y="' + (h - 8) + '" fill="var(--fg-muted)" font-size="12" font-family="var(--font-mono)">' +
-      weeks[0].week_start + "</text>";
+      String(data.window.start).slice(0, 10) + "</text>";
     html += '<text x="' + (x0 + cw) + '" y="' + (h - 8) +
       '" text-anchor="end" fill="var(--fg-muted)" font-size="12" font-family="var(--font-mono)">' +
-      weeks[weeks.length - 1].week_start + "</text>";
+      String(data.window.end).slice(0, 10) + "</text>";
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.innerHTML = html;
   }

@@ -89,6 +89,7 @@ class TestBadgeRender(unittest.TestCase):
         self.assertIn("gap = no commits", svg)
         self.assertIn("dot = one week", svg)
         self.assertIn("prefers-reduced-motion", svg)
+        self.assertIn('.headline { fill: #8B5CF6; filter: none; }', svg)
         self.assertIn("@keyframes wedge-in", svg)
         self.assertIn("@keyframes sweep", svg)
         self.assertIn("@keyframes draw", svg)
