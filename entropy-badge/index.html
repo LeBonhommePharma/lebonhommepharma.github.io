@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commit rhythm entropy · LP · Le Bonhomme Pharma</title>
+  <meta name="description" content="Shannon entropy of LP's commit rhythm: hour-of-day and weekday spread in bits, with a live clock and a 12-month collapse line.">
+  <meta name="theme-color" content="#08091A">
+  <link rel="canonical" href="https://thebonhomme.com/entropy-badge/">
+  <link rel="icon" href="/assets/brand/bonhomme-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/interaction.css">
+  <link rel="stylesheet" href="/entropy-badge/rhythm.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the clock</a>
+  <div class="wrap">
+    <header class="mast">
+      <a class="brand" href="/">le bonhomme <span>pharma.</span></a>
+      <div class="mast-tools">
+        <a href="/entropy.svg">Badge SVG</a>
+        <a href="/entropy.json">JSON</a>
+        <span data-theme-mount></span>
+      </div>
+    </header>
+
+    <main id="main">
+      <p class="eyebrow">Commit rhythm · Shannon entropy</p>
+      <h1>How evenly the hours are used.</h1>
+      <p class="formula">H = −Σ p log₂ p</p>
+      <p class="lede">Each authored commit, bots excluded, falls into one of 24 hour bins in America/Toronto, and one of 7 weekday bins. H is the Shannon entropy of that distribution, in bits. The hour maximum is log₂(24) = 4.585 bits. The weekday maximum is log₂(7) = 2.807 bits.</p>
+      <p class="note">Higher H means the rhythm is spread across more hours or days. Lower H means the rhythm narrowed. A drop on the weekly line is a collapse, as in a sprint packed into a few hours.</p>
+
+      <div id="fallback" class="fallback panel">
+        <p>The live clock needs JavaScript. The badge below is the same measurement, served as a static SVG.</p>
+        <img src="/entropy.svg" width="760" height="360" alt="LP commit rhythm entropy badge: hour and weekday Shannon entropy in bits, a 24-hour clock, and a 12-month sparkline">
+        <p><a href="/entropy.json">Open entropy.json</a></p>
+      </div>
+
+      <div id="app" hidden>
+        <p class="meta">Window: <strong id="window-label">Trailing 12 months</strong> · <span id="scope">repos</span> · generated <span id="generated">—</span></p>
+
+        <section class="stats" aria-label="Entropy readout">
+          <div class="panel stat"><small>Hour of day</small><strong id="h-hour">—</strong><span>bits</span><div id="h-hour-pct"></div></div>
+          <div class="panel stat"><small>Weekday</small><strong id="h-weekday">—</strong><span>bits</span><div id="h-weekday-pct"></div></div>
+          <div class="panel stat"><small>Commits in view</small><strong id="n-commits">—</strong><span>authored, bots excluded</span></div>
+          <div class="panel stat"><small>Hour maximum</small><strong>4.585</strong><span>bits · log₂(24)</span></div>
+        </section>
+
+        <section class="panel controls" aria-labelledby="scrub-heading">
+          <h2 id="scrub-heading" class="eyebrow">Scrub time</h2>
+          <div class="modes" role="group" aria-label="Time window">
+            <button type="button" class="mode" id="mode-year" aria-pressed="true">Trailing year</button>
+            <button type="button" class="mode" id="mode-month" aria-pressed="false">By month</button>
+            <button type="button" class="mode" id="mode-week" aria-pressed="false">By week</button>
+          </div>
+          <div class="transport">
+            <button type="button" id="play" disabled>Play</button>
+            <label class="scrub" for="scrub"><span id="scrub-label">Trailing 12 months</span>
+              <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Scrub through months or weeks">
+            </label>
+          </div>
+        </section>
+
+        <section class="stage">
+          <div class="panel clock-wrap">
+            <h2 class="eyebrow">24-hour clock</h2>
+            <p class="note">Wedge length is commit count. Hover or focus an hour for the count and share.</p>
+            <svg id="clock" class="clock" viewBox="0 0 320 320" role="img" aria-label="Radial clock of commits by hour of day"></svg>
+            <div id="tip" class="tooltip" hidden></div>
+          </div>
+          <div class="panel bars-wrap">
+            <h2 class="eyebrow">Weekday</h2>
+            <p class="note">Bar length is commit count for the window in view.</p>
+            <div id="bars" class="bars"></div>
+          </div>
+        </section>
+
+        <section class="panel chart-wrap">
+          <h2 class="eyebrow">Hour entropy over time</h2>
+          <p class="note">Violet is weekly H_hour. Mint dots are monthly H_hour. The magnesium line is the 4.585-bit maximum. Click a point to load that window on the clock.</p>
+          <svg id="chart" class="chart" viewBox="0 0 920 240" role="img" aria-label="Weekly and monthly hour entropy with the maximum reference"></svg>
+          <p class="legend"><span><i class="swatch"></i>Weekly H_hour</span><span><i class="swatch month"></i>Monthly H_hour</span><span><i class="swatch max"></i>Maximum 4.585 bits</span></p>
+          <div id="chart-tip" class="tooltip" hidden></div>
+        </section>
+
+        <details class="table panel">
+          <summary>Hour table for the window in view</summary>
+          <table>
+            <thead><tr><th>Hour</th><th>Commits</th><th>Share</th></tr></thead>
+            <tbody id="hour-table"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <p id="live" class="live" aria-live="polite"></p>
+    </main>
+
+    <footer class="site">
+      <p>The badge at <a href="/entropy.svg">/entropy.svg</a> refreshes weekly from the same JSON. Repository names stay off this public site.</p>
+    </footer>
+  </div>
+  <script src="/entropy-badge/rhythm.js" defer></script>
+</body>
+</html>

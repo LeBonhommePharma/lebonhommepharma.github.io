@@ -4,6 +4,9 @@ Self-updating SVG badge of LP's commit rhythm, served from this GitHub Pages
 site at [`/entropy.svg`](https://thebonhomme.com/entropy.svg). The numbers
 live beside it in [`/entropy.json`](https://thebonhomme.com/entropy.json).
 
+The live clock is at [`/entropy-badge/`](https://thebonhomme.com/entropy-badge/).
+`/entropy/` is a different page on this site.
+
 The generator is MIT licensed (`entropy-badge/LICENSE`). It uses the GitHub
 API only. No third-party badge service.
 
@@ -33,15 +36,15 @@ The outputs carry counts, never repository names: this repository is public, so
 GitHub profile README, this site, or any page that can show an image:
 
 ```html
-<a href="https://thebonhomme.com/entropy.svg">
-  <img src="https://thebonhomme.com/entropy.svg" alt="LP commit rhythm entropy: hour and weekday Shannon entropy in bits, with a 12-month sparkline" width="760" height="300">
+<a href="https://thebonhomme.com/entropy-badge/">
+  <img src="https://thebonhomme.com/entropy.svg" alt="LP commit rhythm entropy: hour and weekday Shannon entropy in bits, with a 12-month sparkline" width="760" height="360">
 </a>
 ```
 
 Markdown:
 
 ```markdown
-[![LP commit rhythm entropy](https://thebonhomme.com/entropy.svg)](https://thebonhomme.com/entropy.svg)
+[![LP commit rhythm entropy](https://thebonhomme.com/entropy.svg)](https://thebonhomme.com/entropy-badge/)
 ```
 
 The same files are also at

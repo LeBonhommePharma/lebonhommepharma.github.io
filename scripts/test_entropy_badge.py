@@ -88,11 +88,19 @@ class TestBadgeRender(unittest.TestCase):
         self.assertIn("Δ completed week", svg)
         self.assertIn("gap = no commits", svg)
         self.assertIn("dot = one week", svg)
+        self.assertIn("prefers-reduced-motion", svg)
+        self.assertIn("@keyframes wedge-in", svg)
+        self.assertIn("@keyframes sweep", svg)
+        self.assertIn("@keyframes draw", svg)
+        self.assertNotIn("<script", svg)
         self.assertNotIn("Najmanovich", svg)
         self.assertNotIn("NRGlab", svg)
+        self.assertNotIn("chunk", svg.lower())
         self.assertNotRegex(svg, r"[\U0001F300-\U0001FAFF]")
         self.assertIn(badge.TOKENS["bg"], svg)
         self.assertIn(badge.TOKENS["violet"], svg)
+        self.assertTrue(any(point["month"] == "2026-03" and point["n"] for point in report["months"]))
+        self.assertEqual(len(report["sparkline_weekly_h_hour"][0]["hour_bins"]), 24)
 
     def test_delta_ignores_the_partial_current_week(self) -> None:
         rows = []
@@ -206,6 +214,9 @@ class TestBadgeRender(unittest.TestCase):
             payload = __import__("json").loads(json_path.read_text())
             self.assertEqual(payload["n"], 84)
             self.assertEqual(payload["scope"], "public")
+            self.assertEqual(len(payload["weeks"][0]["hour_bins"]), 24)
+            self.assertEqual(len(payload["months"][0]["hour_bins"]), 24)
+            self.assertTrue(payload["months"])
 
 
 class TestRepositoryNamesStayPrivate(unittest.TestCase):
@@ -232,8 +243,11 @@ class TestRepositoryNamesStayPrivate(unittest.TestCase):
         return badge.build_report(self._commits(), [self.SENTINEL], "public+private", now=now)
 
     def test_no_repository_name_reaches_the_json(self) -> None:
-        payload = json.dumps(badge.json_ready(self._report()))
+        ready = badge.json_ready(self._report())
+        payload = json.dumps(ready)
         self.assertNotIn(self.SENTINEL, payload)
+        self.assertEqual(len(ready["weeks"][0]["hour_bins"]), 24)
+        self.assertTrue(ready["months"])
 
     def test_no_repository_name_reaches_the_svg(self) -> None:
         self.assertNotIn(self.SENTINEL, badge.render_svg(self._report()))
