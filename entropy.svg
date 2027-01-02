@@ -24,10 +24,10 @@
   <text x="28" y="202" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">A drop in the weekly hour-entropy line is a collapse, as in a sprint.</text>
 
   <text x="28" y="222" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WEEKLY H_hour  ·  LAST 12 MONTHS</text>
-  <line x1="28" y1="268" x2="588" y2="268" stroke="#8D8CB0" stroke-opacity="0.35" stroke-width="1"/>
-  <path d="M115.8,239.6 L126.8,241.9 L137.8,247.7 L148.8,242.5 L159.8,235.0 L170.7,237.2 L181.7,236.9 L192.7,244.8 L203.7,246.7 L214.7,253.5 L225.6,247.1 L236.6,238.8 L247.6,236.1 L258.6,232.8 L269.6,234.3 L280.5,232.0 L291.5,240.0 L302.5,238.8 L313.5,233.5 L324.5,235.8 L335.5,235.7 L346.4,234.9 L357.4,244.7 L368.4,235.3 L379.4,234.4 L390.4,235.8 L401.3,237.9 L412.3,234.5 L423.3,234.8 L434.3,246.7 L445.3,251.7 M500.2,254.5 L511.1,249.6 L522.1,246.5 L533.1,246.0 M555.1,235.1 L566.0,236.3 L577.0,232.4 L588.0,240.4" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="467.2" cy="268.0" r="2.2" fill="#8B5CF6"/>
-  <text x="732" y="250" text-anchor="end" fill="#FF9300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Δ week  −0.911 bits</text>
+  <line x1="28" y1="268" x2="498" y2="268" stroke="#8D8CB0" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M101.7,239.6 L110.9,241.9 L120.2,247.7 L129.4,242.5 L138.6,235.0 L147.8,237.2 L157.0,236.9 L166.2,244.8 L175.5,246.7 L184.7,253.5 L193.9,247.1 L203.1,238.8 L212.3,236.1 L221.5,232.8 L230.7,234.3 L240.0,232.0 L249.2,240.0 L258.4,238.8 L267.6,233.5 L276.8,235.8 L286.0,235.7 L295.3,234.9 L304.5,244.7 L313.7,235.3 L322.9,234.4 L332.1,235.8 L341.3,237.9 L350.5,234.5 L359.8,234.8 L369.0,246.7 L378.2,251.7 M424.3,254.5 L433.5,249.6 L442.7,246.5 L451.9,246.0 M470.4,235.1 L479.6,236.3 L488.8,232.4 L498.0,240.4" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="396.6" cy="268.0" r="2.2" fill="#8B5CF6"/>
+  <text x="732" y="250" text-anchor="end" fill="#45E0A8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Δ completed week  +0.445 bits</text>
   <text x="732" y="266" text-anchor="end" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">gap = no commits · dot = one week</text>
 
   <text x="28" y="286" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">3723 commits  ·  21 repos  ·  public and private repos  ·  trailing 12 months  ·  2027-01-02</text>

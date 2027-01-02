@@ -73,13 +73,16 @@ class TestBadgeRender(unittest.TestCase):
         now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
         report = badge.build_report(self._commits(), ["FlexAIDdS"], "public", now=now)
         self.assertEqual(report["n"], 28 * 3)
+        self.assertEqual(report["repos_with_commits"], ["FlexAIDdS"])
+        # 1 Apr 2026 is a Wednesday, so the delta uses the last two finished weeks.
+        self.assertIsNotNone(report["delta_h_hour_week"])
         svg = badge.render_svg(report)
         self.assertIn("Shannon entropy", svg)
         self.assertIn("bits", svg)
         self.assertIn("Higher H", svg)
         self.assertIn("Lower H", svg)
         self.assertIn("collapse", svg)
-        self.assertIn("Δ week", svg)
+        self.assertIn("Δ completed week", svg)
         self.assertIn("gap = no commits", svg)
         self.assertIn("dot = one week", svg)
         self.assertNotIn("Najmanovich", svg)
@@ -87,6 +90,62 @@ class TestBadgeRender(unittest.TestCase):
         self.assertNotRegex(svg, r"[\U0001F300-\U0001FAFF]")
         self.assertIn(badge.TOKENS["bg"], svg)
         self.assertIn(badge.TOKENS["violet"], svg)
+
+    def test_delta_ignores_the_partial_current_week(self) -> None:
+        rows = []
+        # Two finished weeks with different hour spreads, then a Monday stub.
+        for hour in range(8):
+            rows.append(
+                {
+                    "repo": "FlexAIDdS",
+                    "login": "LeBonhommePharma",
+                    "name": "LP",
+                    "email": "lp@thebonhomme.com",
+                    "date": datetime(2026, 3, 16, hour, 0, tzinfo=TZ).isoformat(),
+                    "bot": False,
+                }
+            )
+        for hour in (10, 11):
+            rows.append(
+                {
+                    "repo": "FlexAIDdS",
+                    "login": "LeBonhommePharma",
+                    "name": "LP",
+                    "email": "lp@thebonhomme.com",
+                    "date": datetime(2026, 3, 23, hour, 0, tzinfo=TZ).isoformat(),
+                    "bot": False,
+                }
+            )
+        rows.append(
+            {
+                "repo": "FlexAIDdS",
+                "login": "LeBonhommePharma",
+                "name": "LP",
+                "email": "lp@thebonhomme.com",
+                "date": datetime(2026, 3, 30, 9, 0, tzinfo=TZ).isoformat(),
+                "bot": False,
+            }
+        )
+        now = datetime(2026, 3, 30, 12, 0, tzinfo=TZ)  # Monday of the stub week
+        report = badge.build_report(rows, ["FlexAIDdS"], "public", now=now)
+        # Finished weeks: 16 Mar (8 hours) vs 23 Mar (2 hours). Stub Monday is ignored.
+        self.assertAlmostEqual(report["delta_h_hour_week"], 1.0 - 3.0, places=6)
+
+    def test_repo_count_uses_the_trailing_window(self) -> None:
+        rows = self._commits()
+        rows.append(
+            {
+                "repo": "OldRepo",
+                "login": "LeBonhommePharma",
+                "name": "LP",
+                "email": "lp@thebonhomme.com",
+                "date": datetime(2025, 3, 1, 12, 0, tzinfo=TZ).isoformat(),
+                "bot": False,
+            }
+        )
+        now = datetime(2026, 4, 1, 12, 0, tzinfo=TZ)
+        report = badge.build_report(rows, ["FlexAIDdS", "OldRepo"], "public", now=now)
+        self.assertEqual(report["repos_with_commits"], ["FlexAIDdS"])
 
     def test_cli_writes_svg_and_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

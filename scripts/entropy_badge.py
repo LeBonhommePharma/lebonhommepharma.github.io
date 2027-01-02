@@ -337,11 +337,26 @@ def build_report(
     trailing_stats = entropy_pair(trailing)
     year_stats = entropy_pair(year_moments)
     spark = weekly_hour_entropy(trailing, now, weeks=52)
-    spark_vals = [p["h_hour"] for p in spark if p["h_hour"] is not None]
-    latest = spark_vals[-1] if spark_vals else None
-    previous = spark_vals[-2] if len(spark_vals) >= 2 else None
+    # Compare completed weeks only. The current Monday-start week is partial
+    # on the scheduled Monday run, so using it would fake a collapse.
+    completed = []
+    for point in spark:
+        week_begin = datetime.fromisoformat(point["week_start"]).replace(tzinfo=TZ)
+        if point["h_hour"] is None:
+            continue
+        if week_begin + timedelta(weeks=1) <= now:
+            completed.append(point["h_hour"])
+    latest = completed[-1] if completed else None
+    previous = completed[-2] if len(completed) >= 2 else None
     delta = None if latest is None or previous is None else latest - previous
-    repos_with_commits = sorted({c["repo"] for c in kept}, key=str.lower)
+    repos_with_commits = sorted(
+        {
+            c["repo"]
+            for c in kept
+            if window_start <= to_toronto(c["date"]) <= window_end
+        },
+        key=str.lower,
+    )
     return {
         "generated_at": now.isoformat(),
         "timezone": "America/Toronto",
@@ -436,18 +451,18 @@ def render_svg(report: dict) -> str:
     h_week = report["h_weekday"]
     delta = report["delta_h_hour_week"]
     if delta is None:
-        delta_label = "Δ week  n/a"
+        delta_label = "Δ completed week  n/a"
         delta_color = t["muted"]
     else:
         sign = "+" if delta >= 0 else "−"
-        delta_label = f"Δ week  {sign}{abs(delta):.3f} bits"
+        delta_label = f"Δ completed week  {sign}{abs(delta):.3f} bits"
         # A drop is the collapse the sparkline is meant to show.
         delta_color = t["mint"] if delta >= 0 else TOKENS_TANGERINE
     scope = "public and private repos" if report["scope"] == "public+private" else "public repos"
     generated = report["generated_at"][:10]
-    path, dots = sparkline_geometry(report["sparkline_weekly_h_hour"], 28, 232, 560, 36)
+    path, dots = sparkline_geometry(report["sparkline_weekly_h_hour"], 28, 232, 470, 36)
     baseline = (
-        f'<line x1="28" y1="268" x2="588" y2="268" stroke="{t["muted"]}" '
+        f'<line x1="28" y1="268" x2="498" y2="268" stroke="{t["muted"]}" '
         f'stroke-opacity="0.35" stroke-width="1"/>'
     )
     spark_bits = [baseline]
