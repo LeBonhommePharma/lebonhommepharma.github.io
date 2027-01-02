@@ -88,18 +88,18 @@
     $("live").textContent = text;
   }
 
-  function drawClock(hours) {
+  function drawClock(hours, hHour) {
     var svg = $("clock");
     var peak = Math.max.apply(null, hours.concat([0]));
     var total = sum(hours);
     var cx = 160, cy = 160;
+    var inner = 54;
     var html = "";
     html += '<circle cx="160" cy="160" r="148" fill="none" stroke="currentColor" stroke-opacity="0.18"/>';
-    html += '<circle cx="160" cy="160" r="42" fill="var(--bg)" stroke="currentColor" stroke-opacity="0.28"/>';
     for (var hour = 0; hour < 24; hour++) {
       var raw = hours[hour] || 0;
       var count = Math.round(raw);
-      var outer = 50 + (peak ? 86 * raw / peak : 0);
+      var outer = 62 + (peak ? 74 * raw / peak : 0);
       var a0 = hour * 15 - 6.7;
       var a1 = hour * 15 + 6.7;
       var share = total ? (100 * count / total) : 0;
@@ -107,17 +107,22 @@
       html += '<path class="wedge' + peakClass + '" tabindex="0" role="img" ' +
         'data-hour="' + hour + '" data-count="' + count + '" data-share="' + share.toFixed(1) + '" ' +
         'aria-label="' + String(hour).padStart(2, "0") + ':00, ' + count + ' commits, ' + share.toFixed(1) + ' percent" ' +
-        'd="' + wedgePath(cx, cy, 46, outer, a0, a1) + '" fill="' +
+        'd="' + wedgePath(cx, cy, inner + 4, outer, a0, a1) + '" fill="' +
         (peakClass ? "var(--tangerine)" : "var(--violet)") + '" fill-opacity="0.88"/>';
     }
+    html += '<circle cx="160" cy="160" r="' + inner + '" fill="var(--bg)" stroke="currentColor" stroke-opacity="0.28"/>';
     [[0, "00"], [6, "06"], [12, "12"], [18, "18"]].forEach(function (pair) {
       var p = polar(cx, cy, 142, pair[0] * 15);
       html += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) +
         '" text-anchor="middle" fill="var(--fg-muted)" font-size="12" font-family="var(--font-mono)">' +
         pair[1] + "</text>";
     });
-    html += '<text x="160" y="156" text-anchor="middle" fill="var(--fg)" font-size="13" font-family="var(--font-mono)">hour</text>';
-    html += '<text x="160" y="174" text-anchor="middle" fill="var(--fg-muted)" font-size="12" font-family="var(--font-mono)">America/Toronto</text>';
+    var centre = hHour == null ? "n/a" : fmt(hHour, 3);
+    html += '<text x="160" y="156" text-anchor="middle" fill="var(--violet-fg)" font-size="18" font-weight="700" font-family="var(--font-mono)">' +
+      centre + "</text>";
+    html += '<text x="160" y="174" text-anchor="middle" fill="var(--fg-muted)" font-size="12" font-family="var(--font-mono)">bits</text>';
+    svg.setAttribute("aria-label", "Radial clock of commits by hour of day. Hour entropy " +
+      (hHour == null ? "unavailable" : centre + " bits") + ".");
     svg.innerHTML = html;
   }
 
@@ -233,7 +238,7 @@
     $("h-weekday").textContent = hDay == null ? "n/a" : fmt(hDay, 3);
     $("h-weekday-pct").textContent = hDay == null ? "no commits in this window" :
       fmt(100 * hDay / WEEKDAY_MAX, 1) + "% of " + fmt(WEEKDAY_MAX, 3);
-    drawClock(hours);
+    drawClock(hours, hHour);
     drawBars(days);
     fillTable(slice);
     drawChart();

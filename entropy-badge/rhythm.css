@@ -193,6 +193,14 @@ svg.clock, svg.chart {
   color: var(--violet);
 }
 
+.clock-tz {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
 label.scrub { flex: 1; min-width: 180px; }
 
 .clock .wedge {
