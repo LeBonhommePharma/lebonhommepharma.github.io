@@ -353,17 +353,16 @@ def build_report(
     trailing_stats = entropy_pair(trailing)
     year_stats = entropy_pair(year_moments)
     spark = weekly_hour_entropy(trailing, now, weeks=52)
-    # Compare completed weeks only. The current Monday-start week is partial
-    # on the scheduled Monday run, so using it would fake a collapse.
-    completed = []
+    # Compare the two immediately preceding calendar weeks. Skip the current
+    # partial week, and do not reach back past an empty week: a gap means the
+    # weekly change is undefined, not a comparison with an older active week.
+    completed_points = []
     for point in spark:
         week_begin = datetime.fromisoformat(point["week_start"]).replace(tzinfo=TZ)
-        if point["h_hour"] is None:
-            continue
         if week_begin + timedelta(weeks=1) <= now:
-            completed.append(point["h_hour"])
-    latest = completed[-1] if completed else None
-    previous = completed[-2] if len(completed) >= 2 else None
+            completed_points.append(point)
+    latest = completed_points[-1]["h_hour"] if completed_points else None
+    previous = completed_points[-2]["h_hour"] if len(completed_points) >= 2 else None
     delta = None if latest is None or previous is None else latest - previous
     repos_with_commits = sorted(
         {

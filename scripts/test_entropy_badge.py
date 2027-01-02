@@ -134,6 +134,36 @@ class TestBadgeRender(unittest.TestCase):
         # Finished weeks: 16 Mar (8 hours) vs 23 Mar (2 hours). Stub Monday is ignored.
         self.assertAlmostEqual(report["delta_h_hour_week"], 1.0 - 3.0, places=6)
 
+    def test_delta_is_undefined_when_a_completed_week_is_empty(self) -> None:
+        rows = []
+        for hour in range(4):
+            rows.append(
+                {
+                    "repo": "SampleRepo",
+                    "login": "LeBonhommePharma",
+                    "name": "LP",
+                    "email": "lp@thebonhomme.com",
+                    "date": datetime(2026, 12, 7, hour, 0, tzinfo=TZ).isoformat(),
+                    "bot": False,
+                }
+            )
+        for hour in (10, 11):
+            rows.append(
+                {
+                    "repo": "SampleRepo",
+                    "login": "LeBonhommePharma",
+                    "name": "LP",
+                    "email": "lp@thebonhomme.com",
+                    "date": datetime(2026, 12, 14, hour, 0, tzinfo=TZ).isoformat(),
+                    "bot": False,
+                }
+            )
+        # 4 Jan 2027 is a Monday. The two completed weeks before it are empty.
+        now = datetime(2027, 1, 4, 12, 0, tzinfo=TZ)
+        report = badge.build_report(rows, ["SampleRepo"], "public", now=now)
+        self.assertIsNone(report["delta_h_hour_week"])
+        self.assertIn("Δ completed week  n/a", badge.render_svg(report))
+
     def test_repo_count_uses_the_trailing_window(self) -> None:
         rows = self._commits()
         rows.append(
