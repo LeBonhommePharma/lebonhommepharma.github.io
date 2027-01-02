@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-labelledby="title desc">
+  <title id="title">LP commit rhythm entropy</title>
+  <desc id="desc">Shannon entropy of LP authored commits in America/Toronto. Hour entropy 4.401 bits of 4.585. Weekday entropy 2.760 bits of 2.807. Higher means a more even rhythm. Lower means a collapse.</desc>
+  <rect width="760" height="300" fill="#08091A"/>
+  <rect x="0.5" y="0.5" width="759" height="299" fill="none" stroke="#8B5CF6" stroke-opacity="0.35"/>
+  <text x="28" y="36" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.6">COMMIT RHYTHM  ·  SHANNON ENTROPY</text>
+  <text x="732" y="36" text-anchor="end" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">LP  ·  America/Toronto</text>
+  <text x="28" y="62" fill="#E4E3F5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">H = −Σ pᵢ log₂ pᵢ   over authored commits, bots excluded</text>
+
+  <text x="28" y="100" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">HOUR OF DAY</text>
+  <text x="28" y="132" fill="#8B5CF6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700">4.401</text>
+  <text x="118" y="132" fill="#E4E3F5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">bits</text>
+  <text x="168" y="132" fill="#DCDCE4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">96.0% of 4.585</text>
+  <text x="28" y="154" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">24 hourly bins  ·  max log₂(24)</text>
+
+  <text x="400" y="100" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">WEEKDAY</text>
+  <text x="400" y="132" fill="#8B5CF6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700">2.760</text>
+  <text x="490" y="132" fill="#E4E3F5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">bits</text>
+  <text x="540" y="132" fill="#DCDCE4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">98.3% of 2.807</text>
+  <text x="400" y="154" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">7 weekday bins  ·  max log₂(7)</text>
+
+  <text x="28" y="184" fill="#E4E3F5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Higher H: hours or days used more evenly.  Lower H: rhythm narrowed.</text>
+  <text x="28" y="202" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">A drop in the weekly hour-entropy line is a collapse, as in a sprint.</text>
+
+  <text x="28" y="222" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WEEKLY H_hour  ·  LAST 12 MONTHS</text>
+  <line x1="28" y1="268" x2="498" y2="268" stroke="#8D8CB0" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M101.7,239.6 L110.9,241.9 L120.2,247.7 L129.4,242.5 L138.6,235.0 L147.8,237.2 L157.0,236.9 L166.2,244.8 L175.5,246.7 L184.7,253.5 L193.9,247.1 L203.1,238.8 L212.3,236.1 L221.5,232.8 L230.7,234.3 L240.0,232.0 L249.2,240.0 L258.4,238.8 L267.6,233.5 L276.8,235.8 L286.0,235.7 L295.3,234.9 L304.5,244.7 L313.7,235.3 L322.9,234.4 L332.1,235.8 L341.3,237.9 L350.5,234.5 L359.8,234.8 L369.0,246.7 L378.2,251.7 M424.3,254.5 L433.5,249.6 L442.7,246.5 L451.9,246.0 M470.4,235.1 L479.6,236.3 L488.8,232.4 L498.0,240.4" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="396.6" cy="268.0" r="2.2" fill="#8B5CF6"/>
+  <text x="732" y="250" text-anchor="end" fill="#45E0A8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Δ completed week  +0.445 bits</text>
+  <text x="732" y="266" text-anchor="end" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">gap = no commits · dot = one week</text>
+
+  <text x="28" y="286" fill="#8D8CB0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">3723 commits  ·  21 repos  ·  public and private repos  ·  trailing 12 months  ·  2027-01-02</text>
+</svg>

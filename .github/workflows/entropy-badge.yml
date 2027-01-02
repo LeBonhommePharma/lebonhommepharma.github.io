@@ -1,0 +1,95 @@
+name: Update entropy badge
+
+# Recompute LP's commit-rhythm Shannon entropy and land entropy.svg +
+# entropy.json on main. main is protected, so the commit goes through
+# scripts/land-via-pr.sh with the bot App token, same as the other bots.
+#
+# ENTROPY_TOKEN is optional. When set, private LeBonhommePharma repos are
+# included. When unset, the generator reads public repos only.
+
+on:
+  schedule:
+    - cron: "20 12 * * 1"  # Mondays 12:20 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/entropy_badge.py"
+      - "scripts/test_entropy_badge.py"
+      - ".github/workflows/entropy-badge.yml"
+      - "entropy.svg"
+      - "entropy.json"
+      - "entropy-badge/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entropy-badge
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Entropy badge tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run generator tests
+        run: python3 scripts/test_entropy_badge.py
+
+  update:
+    name: Regenerate entropy badge
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Compute entropy and write the badge
+        env:
+          ENTROPY_TOKEN: ${{ secrets.ENTROPY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/entropy_badge.py
+
+      - name: Commit if the badge changed
+        id: commit
+        run: |
+          set -euo pipefail
+          git add -- entropy.svg entropy.json
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No entropy badge changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh commit-rhythm entropy badge"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Bot landing token — preflight
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          APP_ID: ${{ vars.BOT_APP_ID }}
+          HAS_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY != '' }}
+        run: |
+          set -euo pipefail
+          [ -n "$APP_ID" ] || { echo "::error::repository variable BOT_APP_ID is not set — see DEPLOY.md, 'Bot landing token'"; exit 1; }
+          [ "$HAS_KEY" = "true" ] || { echo "::error::repository secret BOT_APP_PRIVATE_KEY is not set — see DEPLOY.md, 'Bot landing token'"; exit 1; }
+
+      - name: Bot landing token
+        id: app
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+
+      - name: Land on main via PR
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          scripts/land-via-pr.sh land entropy-badge "chore: refresh commit-rhythm entropy badge"
