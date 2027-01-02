@@ -299,6 +299,28 @@ def week_start(moment: datetime) -> datetime:
     return monday.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
+def month_start(moment: datetime) -> datetime:
+    local = moment.astimezone(TZ)
+    return local.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def next_month(moment: datetime) -> datetime:
+    if moment.month == 12:
+        return moment.replace(year=moment.year + 1, month=1)
+    return moment.replace(month=moment.month + 1)
+
+
+def _period_point(label_key: str, label: str, pair: dict) -> dict:
+    return {
+        label_key: label,
+        "n": pair["n"],
+        "h_hour": pair["h_hour"] if pair["n"] else None,
+        "h_weekday": pair["h_weekday"] if pair["n"] else None,
+        "hour_bins": pair["hour_bins"],
+        "weekday_bins": pair["weekday_bins"],
+    }
+
+
 def weekly_hour_entropy(moments: list[datetime], end: datetime, weeks: int = 52) -> list[dict]:
     last_monday = week_start(end)
     first_monday = last_monday - timedelta(weeks=weeks - 1)
@@ -311,14 +333,23 @@ def weekly_hour_entropy(moments: list[datetime], end: datetime, weeks: int = 52)
     cursor = first_monday
     while cursor <= last_monday:
         pair = entropy_pair(buckets.get(cursor, []))
-        series.append(
-            {
-                "week_start": cursor.date().isoformat(),
-                "n": pair["n"],
-                "h_hour": pair["h_hour"] if pair["n"] else None,
-            }
-        )
+        series.append(_period_point("week_start", cursor.date().isoformat(), pair))
         cursor += timedelta(weeks=1)
+    return series
+
+
+def monthly_hour_entropy(moments: list[datetime], start: datetime, end: datetime) -> list[dict]:
+    first = month_start(start)
+    last = month_start(end)
+    buckets: dict[datetime, list[datetime]] = defaultdict(list)
+    for moment in moments:
+        buckets[month_start(moment)].append(moment)
+    series = []
+    cursor = first
+    while cursor <= last:
+        pair = entropy_pair(buckets.get(cursor, []))
+        series.append(_period_point("month", cursor.strftime("%Y-%m"), pair))
+        cursor = next_month(cursor)
     return series
 
 
@@ -353,6 +384,7 @@ def build_report(
     trailing_stats = entropy_pair(trailing)
     year_stats = entropy_pair(year_moments)
     spark = weekly_hour_entropy(trailing, now, weeks=52)
+    months = monthly_hour_entropy(trailing, window_start, window_end)
     # Compare the two immediately preceding calendar weeks. Skip the current
     # partial week, and do not reach back past an empty week: a gap means the
     # weekly change is undefined, not a comparison with an older active week.
@@ -394,6 +426,7 @@ def build_report(
         "hour_bins": trailing_stats["hour_bins"],
         "weekday_bins": trailing_stats["weekday_bins"],
         "sparkline_weekly_h_hour": spark,
+        "months": months,
         "delta_h_hour_week": delta,
         "validation_2026": {
             "n": year_stats["n"],
@@ -422,12 +455,12 @@ def fmt_pct(value: float) -> str:
 
 def sparkline_geometry(
     series: list[dict], x: float, y: float, w: float, h: float
-) -> tuple[str, list[tuple[float, float]]]:
-    """Return an SVG path and isolated-week dots. Empty weeks stay gaps."""
+) -> tuple[str, list[tuple[float, float]], float]:
+    """Return an SVG path, isolated-week dots, and path length. Empty weeks stay gaps."""
     values = [p["h_hour"] for p in series]
     known = [v for v in values if v is not None]
     if not known:
-        return "", []
+        return "", [], 0.0
     lo = min(known)
     hi = max(known)
     span = max(hi - lo, 0.15)
@@ -443,20 +476,82 @@ def sparkline_geometry(
     points: list[str] = []
     dots: list[tuple[float, float]] = []
     drawing = False
+    length = 0.0
+    prev: tuple[float, float] | None = None
     for i, coord in enumerate(coords):
         if coord is None:
             drawing = False
+            prev = None
             continue
         prev_empty = i == 0 or coords[i - 1] is None
         next_empty = i == len(coords) - 1 or coords[i + 1] is None
         if prev_empty and next_empty:
             dots.append(coord)
             drawing = False
+            prev = None
             continue
         cmd = "M" if not drawing else "L"
         points.append(f"{cmd}{coord[0]:.1f},{coord[1]:.1f}")
+        if drawing and prev is not None:
+            length += math.hypot(coord[0] - prev[0], coord[1] - prev[1])
         drawing = True
-    return " ".join(points), dots
+        prev = coord
+    return " ".join(points), dots, length
+
+
+def polar(cx: float, cy: float, radius: float, angle_deg: float) -> tuple[float, float]:
+    rad = math.radians(angle_deg - 90.0)
+    return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
+
+
+def wedge_path(cx: float, cy: float, r0: float, r1: float, a0: float, a1: float) -> str:
+    x0, y0 = polar(cx, cy, r1, a0)
+    x1, y1 = polar(cx, cy, r1, a1)
+    x2, y2 = polar(cx, cy, r0, a1)
+    x3, y3 = polar(cx, cy, r0, a0)
+    large = 1 if (a1 - a0) > 180 else 0
+    return (
+        f"M{x0:.2f},{y0:.2f} A{r1:.2f},{r1:.2f} 0 {large} 1 {x1:.2f},{y1:.2f} "
+        f"L{x2:.2f},{y2:.2f} A{r0:.2f},{r0:.2f} 0 {large} 0 {x3:.2f},{y3:.2f} Z"
+    )
+
+
+def render_clock(hour_bins: list[int], cx: float, cy: float) -> str:
+    t = TOKENS
+    peak = max(hour_bins) if hour_bins else 0
+    peak_hour = hour_bins.index(peak) if peak else 0
+    parts = [
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="74" fill="{t["panel"]}" stroke="{t["violet"]}" stroke-opacity="0.28"/>',
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="22" fill="{t["bg"]}" stroke="{t["violet"]}" stroke-opacity="0.35"/>',
+    ]
+    for hour, count in enumerate(hour_bins):
+        a0 = hour * 15.0 - 6.6
+        a1 = hour * 15.0 + 6.6
+        outer = 26.0 + (42.0 * count / peak if peak else 0.0)
+        klass = "wedge peak" if hour == peak_hour and peak else "wedge"
+        delay = hour * 0.028
+        fill = t["tangerine"] if hour == peak_hour and peak else t["violet"]
+        opacity = "0.95" if hour == peak_hour and peak else "0.82"
+        parts.append(
+            f'<path class="{klass}" style="animation-delay:{delay:.3f}s" '
+            f'd="{wedge_path(cx, cy, 24.0, outer, a0, a1)}" fill="{fill}" fill-opacity="{opacity}"/>'
+        )
+    for hour, label in ((0, "00"), (6, "06"), (12, "12"), (18, "18")):
+        lx, ly = polar(cx, cy, 82.0, hour * 15.0)
+        parts.append(
+            f'<text x="{lx:.1f}" y="{ly + 3:.1f}" text-anchor="middle" fill="{t["muted"]}" '
+            f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">{label}</text>'
+        )
+    parts.append(
+        f'<g class="hand"><line x1="{cx:.1f}" y1="{cy:.1f}" x2="{cx:.1f}" y2="{cy - 70:.1f}" '
+        f'stroke="{t["mint"]}" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>'
+        f'<circle cx="{cx:.1f}" cy="{cy - 70:.1f}" r="2.4" fill="{t["mint"]}"/></g>'
+    )
+    parts.append(
+        f'<text x="{cx:.1f}" y="{cy + 4:.1f}" text-anchor="middle" fill="{t["fg"]}" '
+        f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">24h</text>'
+    )
+    return "\n  ".join(parts)
 
 
 def render_svg(report: dict) -> str:
@@ -474,16 +569,18 @@ def render_svg(report: dict) -> str:
         delta_color = t["mint"] if delta >= 0 else TOKENS_TANGERINE
     scope = "public and private repos" if report["scope"] == "public+private" else "public repos"
     generated = report["generated_at"][:10]
-    path, dots = sparkline_geometry(report["sparkline_weekly_h_hour"], 28, 232, 470, 36)
+    path, dots, path_len = sparkline_geometry(report["sparkline_weekly_h_hour"], 28, 292, 470, 34)
+    dash = max(path_len, 1.0)
     baseline = (
-        f'<line x1="28" y1="268" x2="498" y2="268" stroke="{t["muted"]}" '
+        f'<line x1="28" y1="326" x2="498" y2="326" stroke="{t["muted"]}" '
         f'stroke-opacity="0.35" stroke-width="1"/>'
     )
     spark_bits = [baseline]
     if path:
         spark_bits.append(
-            f'<path d="{path}" fill="none" stroke="{t["violet"]}" stroke-width="1.8" '
-            f'stroke-linejoin="round" stroke-linecap="round"/>'
+            f'<path class="spark" d="{path}" fill="none" stroke="{t["violet"]}" stroke-width="1.8" '
+            f'stroke-linejoin="round" stroke-linecap="round" '
+            f'style="stroke-dasharray:{dash:.1f};stroke-dashoffset:0"/>'
         )
     for dx, dy in dots:
         spark_bits.append(
@@ -491,55 +588,108 @@ def render_svg(report: dict) -> str:
         )
     if not path and not dots:
         spark_bits.append(
-            f'<text x="28" y="252" fill="{t["muted"]}" font-size="12">not enough weekly data</text>'
+            f'<text x="28" y="312" fill="{t["muted"]}" font-size="12">not enough weekly data</text>'
         )
     spark_el = "\n  ".join(spark_bits)
-    # U+0394 is used for every delta mark. No emoji.
+    clock = render_clock(report["hour_bins"], 638.0, 146.0)
+    peak = max(report["hour_bins"]) if report["hour_bins"] else 0
+    peak_hour = report["hour_bins"].index(peak) if peak else 0
+    # U+0394 is used for every delta mark. No emoji. No JavaScript.
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" role="img" aria-labelledby="title desc">
   <title id="title">LP commit rhythm entropy</title>
-  <desc id="desc">Shannon entropy of LP authored commits in America/Toronto. Hour entropy {fmt_bits(h_hour)} bits of {fmt_bits(HOUR_MAX)}. Weekday entropy {fmt_bits(h_week)} bits of {fmt_bits(WEEKDAY_MAX)}. Higher means a more even rhythm. Lower means a collapse.</desc>
-  <rect width="760" height="300" fill="{t["bg"]}"/>
-  <rect x="0.5" y="0.5" width="759" height="299" fill="none" stroke="{t["violet"]}" stroke-opacity="0.35"/>
+  <desc id="desc">Shannon entropy of LP authored commits in America/Toronto. Hour entropy {fmt_bits(h_hour)} bits of {fmt_bits(HOUR_MAX)}. Weekday entropy {fmt_bits(h_week)} bits of {fmt_bits(WEEKDAY_MAX)}. Higher means a more even rhythm. Lower means a collapse. Peak hour {peak_hour:02d}:00 America/Toronto.</desc>
+  <defs>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{t["violet"]}"/>
+      <stop offset="42%" stop-color="{t["violet"]}"/>
+      <stop offset="50%" stop-color="{t["fg"]}"/>
+      <stop offset="58%" stop-color="{t["violet"]}"/>
+      <stop offset="100%" stop-color="{t["violet"]}"/>
+      <animate attributeName="x1" values="-1;1;-1" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0;2;0" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .wedge {{ transform-box: view-box; transform-origin: 638px 146px; }}
+    .hand {{ transform-box: view-box; transform-origin: 638px 146px; }}
+    @media (prefers-reduced-motion: no-preference) {{
+      .wedge {{ animation: wedge-in 0.7s ease-out both; }}
+      .peak {{ animation: wedge-in 0.7s ease-out both, peak-pulse 2.6s ease-in-out 0.8s infinite; }}
+      .hand {{ animation: sweep 18s linear infinite; }}
+      .spark {{ animation: draw 1.5s ease-out both; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .wedge, .peak, .hand, .spark {{ animation: none !important; }}
+      .headline {{ fill: {t["violet"]}; filter: none; }}
+    }}
+    @keyframes wedge-in {{
+      from {{ transform: scale(0.55); opacity: 0.35; }}
+      to {{ transform: scale(1); opacity: 1; }}
+    }}
+    @keyframes peak-pulse {{
+      0%, 100% {{ opacity: 1; }}
+      50% {{ opacity: 0.62; }}
+    }}
+    @keyframes sweep {{
+      from {{ transform: rotate(0deg); }}
+      to {{ transform: rotate(360deg); }}
+    }}
+    @keyframes draw {{
+      from {{ stroke-dashoffset: {dash:.1f}; }}
+      to {{ stroke-dashoffset: 0; }}
+    }}
+  </style>
+  <rect width="760" height="360" fill="{t["bg"]}"/>
+  <rect x="0.5" y="0.5" width="759" height="359" fill="none" stroke="{t["violet"]}" stroke-opacity="0.35"/>
   <text x="28" y="36" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.6">COMMIT RHYTHM  ·  SHANNON ENTROPY</text>
   <text x="732" y="36" text-anchor="end" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">LP  ·  America/Toronto</text>
   <text x="28" y="62" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">H = −Σ pᵢ log₂ pᵢ   over authored commits, bots excluded</text>
 
   <text x="28" y="100" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">HOUR OF DAY</text>
-  <text x="28" y="132" fill="{t["violet"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700">{fmt_bits(h_hour)}</text>
+  <text class="headline" x="28" y="132" fill="url(#sheen)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700" filter="url(#glow)">{fmt_bits(h_hour)}</text>
   <text x="118" y="132" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">bits</text>
   <text x="168" y="132" fill="{t["magnesium"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">{fmt_pct(report["h_hour_pct"])} of {fmt_bits(HOUR_MAX)}</text>
   <text x="28" y="154" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">24 hourly bins  ·  max log₂(24)</text>
 
-  <text x="400" y="100" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">WEEKDAY</text>
-  <text x="400" y="132" fill="{t["violet"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700">{fmt_bits(h_week)}</text>
-  <text x="490" y="132" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">bits</text>
-  <text x="540" y="132" fill="{t["magnesium"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">{fmt_pct(report["h_weekday_pct"])} of {fmt_bits(WEEKDAY_MAX)}</text>
-  <text x="400" y="154" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">7 weekday bins  ·  max log₂(7)</text>
+  <text x="28" y="188" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">WEEKDAY</text>
+  <text x="28" y="220" fill="{t["violet"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700">{fmt_bits(h_week)}</text>
+  <text x="118" y="220" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">bits</text>
+  <text x="168" y="220" fill="{t["magnesium"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">{fmt_pct(report["h_weekday_pct"])} of {fmt_bits(WEEKDAY_MAX)}</text>
+  <text x="28" y="242" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">7 weekday bins  ·  max log₂(7)  ·  peak {peak_hour:02d}:00</text>
 
-  <text x="28" y="184" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Higher H: hours or days used more evenly.  Lower H: rhythm narrowed.</text>
-  <text x="28" y="202" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">A drop in the weekly hour-entropy line is a collapse, as in a sprint.</text>
+  {clock}
 
-  <text x="28" y="222" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WEEKLY H_hour  ·  LAST 12 MONTHS</text>
+  <text x="28" y="262" fill="{t["fg"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Higher H: hours or days used more evenly.  Lower H: rhythm narrowed.</text>
+  <text x="28" y="276" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">A drop in the weekly hour-entropy line is a collapse, as in a sprint.</text>
+
+  <text x="28" y="288" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WEEKLY H_hour  ·  LAST 12 MONTHS</text>
   {spark_el}
-  <text x="732" y="250" text-anchor="end" fill="{delta_color}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{delta_label}</text>
-  <text x="732" y="266" text-anchor="end" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">gap = no commits · dot = one week</text>
+  <text x="732" y="308" text-anchor="end" fill="{delta_color}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{delta_label}</text>
+  <text x="732" y="324" text-anchor="end" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">gap = no commits · dot = one week</text>
 
-  <text x="28" y="286" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{report["n"]} commits  ·  {report["repos_with_commits"]} repos  ·  {scope}  ·  trailing 12 months  ·  {generated}</text>
+  <text x="28" y="346" fill="{t["muted"]}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">{report["n"]} commits  ·  {report["repos_with_commits"]} repos  ·  {scope}  ·  trailing 12 months  ·  {generated}</text>
 </svg>
 '''
 
 
 def json_ready(report: dict) -> dict:
-    spark = []
-    for point in report["sparkline_weekly_h_hour"]:
-        spark.append(
-            {
-                "week_start": point["week_start"],
-                "n": point["n"],
-                "h_hour": round_or_none(point["h_hour"], 4),
-            }
-        )
+    def period_ready(point: dict, label_key: str) -> dict:
+        return {
+            label_key: point[label_key],
+            "n": point["n"],
+            "h_hour": round_or_none(point["h_hour"], 4),
+            "h_weekday": round_or_none(point["h_weekday"], 4),
+            "hour_bins": point["hour_bins"],
+            "weekday_bins": point["weekday_bins"],
+        }
+
+    spark = [period_ready(point, "week_start") for point in report["sparkline_weekly_h_hour"]]
+    months = [period_ready(point, "month") for point in report["months"]]
     year = report["validation_2026"]
     return {
         "generated_at": report["generated_at"],
@@ -560,6 +710,8 @@ def json_ready(report: dict) -> dict:
         "weekday_bins": report["weekday_bins"],
         "sparkline_weekly_h_hour": spark,
         "sparkline": spark,
+        "weeks": spark,
+        "months": months,
         "delta_h_hour_week": round_or_none(report["delta_h_hour_week"], 4),
         "validation_2026": {
             "n": year["n"],
@@ -581,6 +733,7 @@ def write_outputs(report: dict, svg_path: Path, json_path: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commits-json", type=Path, help="Use a local commit list instead of the API")
+    parser.add_argument("--repos-json", type=Path, help="Optional repo list used only for the scanned-repo count")
     parser.add_argument("--scope", default=None, help="Override scope label written to the JSON")
     parser.add_argument("--svg", type=Path, default=SVG_PATH)
     parser.add_argument("--json", type=Path, default=JSON_PATH)
@@ -595,6 +748,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.commits_json:
         commits = load_commits_json(args.commits_json)
         repos = sorted({c["repo"] for c in commits}, key=str.lower)
+        if args.repos_json:
+            listed = json.loads(args.repos_json.read_text())
+            if not isinstance(listed, list):
+                raise RuntimeError("repos JSON must be a list")
+            repos = [str(name) for name in listed]
     else:
         # Fetch a little more than a year so the 2026 validation window is complete
         # even when the badge is generated in early January.
